@@ -27,12 +27,16 @@ const BUCKETS = [
 const colorOf = (rank) => (BUCKETS.find((b) => rank <= b.to) || BUCKETS[4]).color;
 const verdict = (rank) => (rank >= 19 ? { key: "soft", label: "Soft spot" } : rank <= 12 ? { key: "tough", label: "Tough spot" } : { key: "even", label: "Even" });
 
-// Half court, 10 units a foot, baseline at the bottom. The corners are drawn
-// a little wider than life so their numbers fit.
-const HOOP = { x: 250, y: 418 };
-const ARC = "M60 470 L60 300 A224 224 0 0 1 440 300 L440 470";
-const RA = `M200 470 L200 ${HOOP.y} A50 50 0 0 1 300 ${HOOP.y} L300 470`;
-const LABELS = { ab3: [250, 108], c3l: [30, 392], c3r: [470, 392], mid: [250, 238], paint: [250, 322], ra: [250, 432] };
+// Half court, baseline at the bottom, drawn to the usual shot-chart
+// proportions: the three-point line a "U" about 60% of the width with
+// straight sides to the baseline, corner boxes outside it, a narrow paint and
+// a small restricted-area arc.
+const W = 500;
+const H = 400;
+const ARC = "M95 400 L95 233 A155 155 0 0 1 405 233 L405 400";
+const PAINT = { x: 173, y: 190, w: 156, h: 210 };
+const RA = "M201 400 L201 341 A49 49 0 0 1 299 341 L299 400";
+const LABELS = { ab3: [250, 42], c3l: [47, 344], c3r: [453, 344], mid: [250, 136], paint: [250, 244], ra: [250, 364] };
 
 function weighted(keys, shots, zd) {
   let made = 0;
@@ -94,25 +98,25 @@ export function ShotChart({ playerId, opp, delay }) {
         }
       />
       <div className="court">
-        <svg viewBox="0 0 500 470" role="img" aria-label={`Share of made shots by zone, colored by ${opp}'s defense rank in each zone`}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Share of made shots by zone, colored by ${opp}'s defense rank in each zone`}>
           <motion.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
-            <rect x="0" y="0" width="500" height="470" style={fill("ab3")} />
-            <rect x="0" y="300" width="60" height="170" style={fill("c3l")} />
-            <rect x="440" y="300" width="60" height="170" style={fill("c3r")} />
+            <rect x="0" y="0" width={W} height={H} style={fill("ab3")} />
+            <rect x="0" y="287" width="95" height="113" style={fill("c3l")} />
+            <rect x="405" y="287" width="95" height="113" style={fill("c3r")} />
             <path d={`${ARC} Z`} style={fill("mid")} />
-            <rect x="170" y="280" width="160" height="190" style={fill("paint")} />
+            <rect x={PAINT.x} y={PAINT.y} width={PAINT.w} height={PAINT.h} style={fill("paint")} />
             <path d={`${RA} Z`} style={fill("ra")} />
           </motion.g>
           <g className="court-lines">
-            <rect x="2" y="2" width="496" height="466" rx="14" />
+            <rect x="2" y="2" width={W - 4} height={H - 4} rx="8" />
             <path d={ARC} />
-            <rect x="170" y="280" width="160" height="190" />
+            <path d="M0 287 H95 M405 287 H500" />
+            <rect x={PAINT.x} y={PAINT.y} width={PAINT.w} height={PAINT.h} />
             <path d={RA} />
-            <path d="M226 470 h48" className="court-rim" />
           </g>
           {Object.entries(LABELS).map(([k, [x, y]], i) => {
             const corner = k.startsWith("c3");
-            const w = corner ? 52 : 66;
+            const w = corner ? 58 : 66;
             return (
               <motion.g key={k} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...t, delay: reduce ? 0 : 0.08 + i * 0.04 }}>
                 <rect className="court-pill" x={x - w / 2} y={y - 27} width={w} height="52" rx="13" />

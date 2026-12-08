@@ -1,8 +1,9 @@
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { useState } from "react";
+import { ArrowDown, ArrowUp, Check, ChevronDown } from "lucide-react";
+import { useRef, useState } from "react";
 import { demon, goblin, standard as standardIcon } from "@/assets/prizepicks";
 import { Glass, PanelHead } from "@/components/ui/Glass";
+import { Popover } from "@/components/ui/Popover";
 import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -20,41 +21,75 @@ function Move({ from, to, size = 11 }) {
   );
 }
 
-// Tonight's PrizePicks lines for this stat: goblins (lower), the standard
-// line, demons (higher). Tap one to check it against his games. The standard
-// line shows its move since it opened. The nearest goblin and demon show
-// first; "+" opens the rest.
-export function LineChips({ board, line, onPick }) {
-  const [all, setAll] = useState(false);
+// Tonight's PrizePicks lines for this stat in one dropdown: goblins (lower),
+// the standard line, demons (higher), each with how often he cleared it in
+// the games on screen. The button shows the line in use with its icon, and
+// the standard line's move since it opened.
+export function LineDropdown({ board, line, onPick, values }) {
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef(null);
   if (!board) return null;
-  const goblins = board.goblins.slice().sort((a, b) => a - b);
-  const demons = board.demons.slice().sort((a, b) => a - b);
-  const extra = Math.max(0, goblins.length - 1) + Math.max(0, demons.length - 1);
-  const shownGoblins = all ? goblins : goblins.slice(-1);
-  const shownDemons = all ? demons : demons.slice(0, 1);
-  const items = [...shownGoblins.map((value) => ({ kind: "goblin", value })), { kind: "standard", value: board.standard }, ...shownDemons.map((value) => ({ kind: "demon", value }))];
+  const items = [
+    ...board.goblins.map((value) => ({ kind: "goblin", value })),
+    { kind: "standard", value: board.standard },
+    ...board.demons.map((value) => ({ kind: "demon", value })),
+  ].sort((a, b) => a.value - b.value);
+  const current = items.find((item) => item.value === line);
+  const moved = board.opened !== board.standard;
   return (
-    <div className="pp-lines" role="group" aria-label="PrizePicks lines">
-      {items.map((item) => (
-        <button
-          key={`${item.kind}-${item.value}`}
-          type="button"
-          className={cn("pp-chip", `pp-${item.kind}`, line === item.value && "is-on")}
-          aria-pressed={line === item.value}
-          title={`${NAMES[item.kind]} ${fmt(item.value)}`}
-          onClick={() => onPick(item.value)}
-        >
-          <img src={ICONS[item.kind]} alt={NAMES[item.kind]} width="18" height="18" />
-          <span>{fmt(item.value)}</span>
-          {item.kind === "standard" && board.opened !== board.standard ? <Move from={board.opened} to={board.standard} size={10} /> : null}
-        </button>
-      ))}
-      {extra ? (
-        <button type="button" className="pp-chip pp-more" aria-expanded={all} aria-label={all ? "Fewer lines" : `${extra} more lines`} onClick={() => setAll(!all)}>
-          {all ? "−" : `+${extra}`}
-        </button>
-      ) : null}
-    </div>
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        className={cn("fbtn pp-btn", current && "is-active", open && "is-open")}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="PrizePicks lines"
+        onClick={() => setOpen(!open)}
+      >
+        <img src={ICONS[current?.kind || "standard"]} alt="" width="18" height="18" />
+        <span>{current ? fmt(current.value) : fmt(board.standard)}</span>
+        {(!current || current.kind === "standard") && moved ? <Move from={board.opened} to={board.standard} size={10} /> : null}
+        <ChevronDown size={14} strokeWidth={2} className="fbtn-chev" />
+      </button>
+      <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label="PrizePicks lines" width={290}>
+        <div className="pop-head">PrizePicks lines</div>
+        <div className="pop-list" role="listbox" aria-label="PrizePicks lines">
+          {items.map((item) => {
+            const hits = values.filter((v) => v > item.value).length;
+            const pct = values.length ? Math.round((hits / values.length) * 100) : null;
+            const tone = pct === null ? "" : pct >= 60 ? "good" : pct <= 40 ? "bad" : "";
+            return (
+              <button
+                key={`${item.kind}-${item.value}`}
+                type="button"
+                role="option"
+                aria-selected={item.value === line}
+                className={cn("pop-item pp-item", item.value === line && "is-on")}
+                onClick={() => {
+                  onPick(item.value);
+                  setOpen(false);
+                }}
+              >
+                <span className="pop-item-l">
+                  <img src={ICONS[item.kind]} alt="" width="20" height="20" />
+                  <span className="pp-item-name">
+                    <b>{fmt(item.value)}</b>
+                    <small>{NAMES[item.kind]}</small>
+                  </span>
+                  {item.kind === "standard" && moved ? <Move from={board.opened} to={board.standard} size={10} /> : null}
+                </span>
+                <span className={cn("pp-item-rate", tone)}>
+                  {hits}/{values.length}
+                  {pct !== null ? <small> · {pct}%</small> : null}
+                </span>
+                <span className="pop-check">{item.value === line ? <Check size={15} strokeWidth={2.4} /> : null}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Popover>
+    </>
   );
 }
 

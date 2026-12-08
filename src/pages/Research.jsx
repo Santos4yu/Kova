@@ -8,7 +8,7 @@ import { TrendChart, WindowCards } from "@/research/Chart";
 import { FilterBar, NO_FILTERS, passes } from "@/research/Filters";
 import { Numbers, PlayerHead, StatChips } from "@/research/Hero";
 import { HeadToHead, LastTen, LikeTonight } from "@/research/Panels";
-import { LineChips } from "@/research/PrizePicks";
+import { LineDropdown } from "@/research/PrizePicks";
 import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
 
@@ -107,7 +107,7 @@ function PlayerResearch({ player, start }) {
           <div className="controls">
             <FilterBar log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
             <div className="line-row">
-              <LineChips board={board} line={line} onPick={setLine} />
+              <LineDropdown board={board} line={line} onPick={setLine} values={values} />
               <div className="stepper c-line" aria-label="Line">
                 <span className="stepper-l">Line</span>
                 <button type="button" aria-label="Lower the line" onClick={() => setLine((l) => Math.max(0.5, l - 1))}>

@@ -12,7 +12,7 @@ export function Dropdown({ label, options, value, onChange, display, active }) {
     <>
       <button ref={btnRef} type="button" className={cn("fbtn", active && "is-active", open && "is-open")} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{display || label}</span>
-        <ChevronDown size={14} strokeWidth={2} />
+        <ChevronDown size={14} strokeWidth={2} className="fbtn-chev" />
       </button>
       <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label={label} width={250}>
         <div className="pop-head">{label}</div>

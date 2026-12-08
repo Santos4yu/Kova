@@ -8,7 +8,9 @@ import { TrendChart, WindowCards } from "@/research/Chart";
 import { FilterBar, NO_FILTERS, passes } from "@/research/Filters";
 import { Numbers, PlayerHead, StatChips } from "@/research/Hero";
 import { HeadToHead, LastTen, LikeTonight } from "@/research/Panels";
+import { GradeCard } from "@/research/Grade";
 import { LineDropdown } from "@/research/PrizePicks";
+import { gradeProp } from "@/lib/model";
 import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
 
@@ -122,6 +124,7 @@ function PlayerResearch({ player, start }) {
           </div>
           <TrendChart games={shown} stat={stat} line={line} league={player.league} tonight={win === "h2h" ? null : tonight} />
         </Glass>
+        <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} />
         <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} />
         <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} />
         <LastTen games={log} stat={stat} delay={0.14} />

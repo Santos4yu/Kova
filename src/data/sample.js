@@ -141,6 +141,19 @@ export const ZONE_DEFENSE = {
   LAL: { ra: [67.8, 26], paint: [45.3, 25], mid: [40.2, 12], c3l: [38.4, 18], c3r: [37.0, 15], ab3: [36.4, 19] },
 };
 
+// League field-goal % by zone (league context `leagueZones`).
+export const LEAGUE_ZONES = { ra: 65.4, paint: 43.8, mid: 42.0, c3l: 38.6, c3r: 38.4, ab3: 36.1 };
+export const LEAGUE_PACE = 99.6;
+
+// Usage rate (box scores: shots, trips to the line and turnovers per team
+// play while he's on the floor; context.usage_rate), season and last 5.
+export const USAGE = {
+  "nba-brunson": { season: 31.4, l5: 33.1 },
+  "nba-jokic": { season: 29.6, l5: 28.8 },
+  "nba-curry": { season: 30.2, l5: 31.5 },
+  "nba-tatum": { season: 29.1, l5: 28.4 },
+};
+
 export const DEFAULT_LINES = { pts: 26.5, reb: 3.5, ast: 6.5, tpm: 2.5, pra: 36.5, pr: 29.5, pa: 33.5, ra: 10.5, stl: 0.5, blk: 0.5, tov: 2.5 };
 
 export const TRENDS = [

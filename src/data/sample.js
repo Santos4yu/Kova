@@ -61,13 +61,49 @@ function makeLog(id) {
 
 export const GAME_LOGS = Object.fromEntries(Object.keys(BASE).map((id) => [id, makeLog(id)]));
 
-// Same shape as the existing league context: what each team allows to each
-// position, per game, and its rank (1 = allows the fewest of 30).
+// Same shape as the existing Defense vs position data: per team and
+// position, each stat's allowed-per-game and rank (1 = allows the fewest of
+// 30) for the season, last 10 and last 5 games.
+const dv = (szn, l10, l5) => ({ szn, l10, l5 });
 export const DVP = {
-  BOS: { G: { pts: [54.28, 3], reb: [15.85, 13], ast: [15.48, 10], tpm: [7.93, 20], stl: [3.46, 1], blk: [1.37, 11] }, F: { pts: [41.2, 9], reb: [17.1, 18], ast: [7.6, 15], tpm: [4.1, 7], stl: [2.6, 9], blk: [1.9, 20] } },
-  NYK: { F: { pts: [44.9, 22], reb: [18.6, 26], ast: [8.3, 21], tpm: [4.9, 19], stl: [2.9, 17], blk: [2.2, 24] } },
-  NOP: { G: { pts: [61.7, 27], reb: [17.2, 22], ast: [17.9, 26], tpm: [9.4, 28], stl: [4.1, 15], blk: [1.6, 18] } },
-  LAL: { C: { pts: [24.8, 26], reb: [14.9, 28], ast: [4.6, 24], tpm: [1.2, 17], stl: [1.4, 19], blk: [2.1, 25] } },
+  BOS: {
+    G: { pts: dv([54.3, 3], [51.8, 2], [49.6, 1]), reb: dv([15.9, 13], [16.4, 16], [17.2, 21]), ast: dv([15.5, 10], [15.1, 8], [16.8, 17]), tpm: dv([7.9, 20], [8.4, 24], [8.9, 26]), stl: dv([3.5, 1], [3.6, 2], [3.2, 1]), blk: dv([1.4, 11], [1.2, 7], [1.5, 13]) },
+    F: { pts: dv([41.2, 9], [43.0, 13], [45.1, 18]), reb: dv([17.1, 18], [17.9, 22], [18.4, 25]), ast: dv([7.6, 15], [7.2, 11], [8.1, 19]), tpm: dv([4.1, 7], [4.4, 10], [4.0, 6]), stl: dv([2.6, 9], [2.5, 8], [2.9, 14]), blk: dv([1.9, 20], [2.0, 22], [2.3, 26]) },
+    C: { pts: dv([19.4, 12], [20.2, 15], [22.5, 23]), reb: dv([13.2, 19], [13.9, 23], [14.6, 27]), ast: dv([3.6, 16], [3.9, 19], [4.1, 21]), tpm: dv([1.0, 12], [1.1, 14], [1.3, 18]), stl: dv([1.1, 14], [1.0, 10], [1.2, 16]), blk: dv([1.5, 13], [1.7, 18], [1.6, 15]) },
+  },
+  NYK: {
+    F: { pts: dv([44.9, 22], [46.2, 25], [47.0, 27]), reb: dv([18.6, 26], [18.1, 24], [19.2, 28]), ast: dv([8.3, 21], [8.0, 18], [8.9, 24]), tpm: dv([4.9, 19], [5.2, 22], [5.6, 26]), stl: dv([2.9, 17], [3.1, 20], [3.0, 19]), blk: dv([2.2, 24], [2.1, 22], [2.4, 26]) },
+  },
+  NOP: {
+    G: { pts: dv([61.7, 27], [63.1, 29], [64.8, 30]), reb: dv([17.2, 22], [17.6, 24], [18.0, 26]), ast: dv([17.9, 26], [18.4, 28], [18.1, 27]), tpm: dv([9.4, 28], [9.9, 29], [10.2, 30]), stl: dv([4.1, 15], [4.3, 18], [4.6, 22]), blk: dv([1.6, 18], [1.5, 16], [1.4, 12]) },
+  },
+  LAL: {
+    C: { pts: dv([24.8, 26], [25.9, 28], [27.1, 29]), reb: dv([14.9, 28], [15.3, 29], [15.0, 28]), ast: dv([4.6, 24], [4.9, 26], [5.2, 28]), tpm: dv([1.2, 17], [1.4, 21], [1.1, 15]), stl: dv([1.4, 19], [1.3, 17], [1.5, 21]), blk: dv([2.1, 25], [2.3, 27], [2.0, 24]) },
+  },
+};
+
+// Team ranks, as in the existing league context (teamStats / opportunity):
+// offense 1 = scores the most; defense 1 = allows the fewest.
+export const TEAM_RANKS = {
+  NYK: { off: { pts: [118.4, 6], reb: [45.1, 9], ast: [26.9, 11], tpp: [37.2, 7], pace: [99.1, 21] }, def: { pts: [111.2, 8], reb: [43.0, 6], ast: [24.8, 9], tpp: [35.1, 9], pace: [99.1, 21] } },
+  BOS: { off: { pts: [119.9, 3], reb: [44.2, 14], ast: [26.1, 15], tpp: [37.9, 3], pace: [97.4, 27] }, def: { pts: [109.6, 3], reb: [42.1, 4], ast: [23.9, 5], tpp: [34.4, 4], pace: [97.4, 27] } },
+  GSW: { off: { pts: [116.0, 12], reb: [44.8, 11], ast: [29.4, 2], tpp: [36.9, 9], pace: [101.2, 8] }, def: { pts: [114.0, 15], reb: [44.6, 17], ast: [26.0, 16], tpp: [36.0, 16], pace: [101.2, 8] } },
+  NOP: { off: { pts: [110.3, 26], reb: [43.9, 18], ast: [24.2, 27], tpp: [34.6, 25], pace: [100.4, 12] }, def: { pts: [121.8, 29], reb: [47.2, 27], ast: [28.9, 28], tpp: [38.4, 29], pace: [100.4, 12] } },
+  DEN: { off: { pts: [120.5, 2], reb: [46.9, 3], ast: [30.1, 1], tpp: [37.0, 8], pace: [98.6, 23] }, def: { pts: [114.8, 17], reb: [43.9, 11], ast: [25.6, 13], tpp: [36.2, 18], pace: [98.6, 23] } },
+  LAL: { off: { pts: [115.1, 15], reb: [43.5, 20], ast: [26.4, 13], tpp: [36.1, 15], pace: [100.0, 14] }, def: { pts: [116.9, 23], reb: [46.4, 26], ast: [27.1, 22], tpp: [36.9, 22], pace: [100.0, 14] } },
+};
+
+// Who's out or doubtful, as the existing injury notes give it.
+export const INJURIES = {
+  NYK: [{ name: "Karl-Anthony Towns", pos: "C", status: "Out", note: "Knee · missed 2 games" }],
+  BOS: [
+    { name: "Kristaps Porzingis", pos: "C", status: "Out", note: "Ankle · missed 5 games" },
+    { name: "Jrue Holiday", pos: "G", status: "Doubtful", note: "Hamstring" },
+  ],
+  GSW: [{ name: "Draymond Green", pos: "F", status: "Out", note: "Back" }],
+  NOP: [],
+  DEN: [],
+  LAL: [{ name: "Jarred Vanderbilt", pos: "F", status: "Questionable", note: "Foot" }],
 };
 
 export const DEFAULT_LINES = { pts: 26.5, reb: 3.5, ast: 6.5, tpm: 2.5, pra: 36.5, pr: 29.5, pa: 33.5, ra: 10.5, stl: 0.5, blk: 0.5, tov: 2.5 };

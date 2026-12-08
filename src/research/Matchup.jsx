@@ -1,0 +1,201 @@
+import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
+import { Glass, PanelHead } from "@/components/ui/Glass";
+import { Segmented } from "@/components/ui/Segmented";
+import * as api from "@/data/api";
+import { partsOf } from "@/data/stats";
+import { soft } from "@/lib/motion";
+import { cn, one, ordinal } from "@/lib/utils";
+
+const DVP_STATS = [
+  ["pts", "Points"],
+  ["reb", "Rebounds"],
+  ["ast", "Assists"],
+  ["tpm", "3-Pointers"],
+  ["stl", "Steals"],
+  ["blk", "Blocks"],
+];
+const POS_NAME = { G: "Guards", F: "Forwards", C: "Centers" };
+
+// Rank 1 allows the fewest, 30 the most: a high rank is a soft spot.
+const strength = (rank) => (rank >= 21 ? { key: "soft", label: "Soft" } : rank <= 10 ? { key: "tough", label: "Tough" } : { key: "even", label: "Average" });
+
+// Defense vs position: what tonight's opponent allows to the player's
+// position, for the season and its last 10 and 5 games.
+export function DefenseVsPosition({ opp, pos, stat, delay }) {
+  const positions = api.positionsFor(opp);
+  const [position, setPosition] = useState(positions.includes(pos) ? pos : positions[0]);
+  const [win, setWin] = useState("szn");
+  const rows = api.matchup(opp, position);
+  const picked = partsOf(stat);
+  const reduce = useReducedMotion();
+  return (
+    <Glass className="panel o-dvp" delay={delay}>
+      <PanelHead title="Defense vs position" aside={api.team(opp).name} />
+      <div className="dvp-tools">
+        {positions.length > 1 ? (
+          <Segmented label="Position" size="sm" options={positions.map((p) => ({ value: p, label: POS_NAME[p] || p }))} value={position} onChange={setPosition} />
+        ) : (
+          <span className="dvp-pos">{POS_NAME[position] || position}</span>
+        )}
+        <Segmented
+          label="Window"
+          size="sm"
+          options={[
+            { value: "szn", label: "Season" },
+            { value: "l10", label: "L10" },
+            { value: "l5", label: "L5" },
+          ]}
+          value={win}
+          onChange={setWin}
+        />
+      </div>
+      {rows ? (
+        <div className="dvp">
+          <div className="dvp-row dvp-top">
+            <span>Stat</span>
+            <span />
+            <span className={cn(win === "szn" && "is-on")}>Szn</span>
+            <span className={cn(win === "l10" && "is-on")}>L10</span>
+            <span className={cn(win === "l5" && "is-on")}>L5</span>
+            <span />
+          </div>
+          {DVP_STATS.map(([key, name]) => {
+            const row = rows[key];
+            if (!row) return null;
+            const [value, rank] = row[win];
+            const s = strength(rank);
+            return (
+              <div className={cn("dvp-row", picked.includes(key) && "is-picked")} key={key}>
+                <span className="dvp-stat">
+                  <strong>{name}</strong>
+                  <small>{one(value)} allowed</small>
+                </span>
+                <span className="dvp-bar">
+                  <motion.i className={`is-${s.key}`} initial={reduce ? false : { width: 0 }} animate={{ width: `${(rank / 30) * 100}%` }} transition={soft} />
+                </span>
+                {["szn", "l10", "l5"].map((w) => (
+                  <span key={w} className={cn("dvp-rank", `is-${strength(row[w][1]).key}`, w === win && "is-on")}>
+                    {ordinal(row[w][1])}
+                  </span>
+                ))}
+                <span className={cn("tag", `tag-${s.key}`)}>{s.label}</span>
+              </div>
+            );
+          })}
+          <div className="dvp-scale" aria-hidden="true">
+            <span>Tough</span>
+            <i />
+            <span>Soft</span>
+          </div>
+        </div>
+      ) : (
+        <p className="empty">No numbers for this matchup yet.</p>
+      )}
+    </Glass>
+  );
+}
+
+const OVD = [
+  ["pts", "Points"],
+  ["reb", "Rebounds"],
+  ["ast", "Assists"],
+  ["tpp", "3-point %"],
+  ["pace", "Pace"],
+];
+
+// Offense vs defense: the player's team on offense against tonight's
+// opponent on defense, rank for rank. The longer side of each bar has the
+// edge.
+export function OffenseVsDefense({ team, opp, delay }) {
+  const ours = api.teamRanks(team);
+  const theirs = api.teamRanks(opp);
+  const reduce = useReducedMotion();
+  if (!ours || !theirs) return null;
+  const a = api.team(team);
+  const b = api.team(opp);
+  return (
+    <Glass className="panel o-ovd" delay={delay}>
+      <PanelHead title="Offense vs defense" />
+      <div className="ovd-head">
+        <span>
+          <i style={{ background: a.color }} />
+          {team} offense
+        </span>
+        <span>
+          {opp} defense
+          <i style={{ background: b.color }} />
+        </span>
+      </div>
+      <div className="ovd">
+        {OVD.map(([key, name]) => {
+          const [offValue, offRank] = ours.off[key];
+          const [defValue, defRank] = theirs.def[key];
+          // Offense rank 1 is best; defense rank 1 is best. Turn both into
+          // "how strong" from 0 to 1 and split the bar by strength.
+          const offStrength = (31 - offRank) / 30;
+          const defStrength = (31 - defRank) / 30;
+          const share = offStrength / (offStrength + defStrength);
+          const edge = share >= 0.5 ? team : opp;
+          return (
+            <div className="ovd-row" key={key}>
+              <div className="ovd-labels">
+                <span>
+                  <b>{ordinal(offRank)}</b> {key === "tpp" ? `${one(offValue)}%` : one(offValue)}
+                </span>
+                <strong>{name}</strong>
+                <span>
+                  {key === "tpp" ? `${one(defValue)}%` : one(defValue)} <b>{ordinal(defRank)}</b>
+                </span>
+              </div>
+              <div className="ovd-bar" aria-label={`Edge ${edge}`}>
+                <motion.i className="ovd-off" initial={reduce ? false : { width: "50%" }} animate={{ width: `${share * 100}%` }} transition={soft} />
+                <i className="ovd-def" />
+                <span className="ovd-mid" />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Glass>
+  );
+}
+
+const STATUS_KEY = { Out: "out", Doubtful: "doubt", Questionable: "q" };
+
+export function Injuries({ team, opp, delay }) {
+  const [side, setSide] = useState(opp);
+  const list = api.injuries(side);
+  const counts = { [team]: api.injuries(team).length, [opp]: api.injuries(opp).length };
+  return (
+    <Glass className="panel o-inj" delay={delay}>
+      <PanelHead title="Injuries" />
+      <Segmented
+        label="Team"
+        size="sm"
+        stretch
+        options={[opp, team].map((t) => ({ value: t, label: `${t} · ${counts[t]}` }))}
+        value={side}
+        onChange={setSide}
+        className="inj-switch"
+      />
+      {list.length ? (
+        <div className="inj">
+          {list.map((p) => (
+            <div className="inj-row" key={p.name}>
+              <span className="inj-who">
+                <strong>
+                  {p.name} <small>{p.pos}</small>
+                </strong>
+                <small>{p.note}</small>
+              </span>
+              <span className={cn("tag", `tag-${STATUS_KEY[p.status] || "q"}`)}>{p.status}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="empty">No injuries reported.</p>
+      )}
+    </Glass>
+  );
+}

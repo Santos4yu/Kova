@@ -5,12 +5,12 @@ import { Glass, PanelHead } from "@/components/ui/Glass";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
 import { statByKey, valueOf } from "@/data/stats";
-import { TrendChart } from "@/research/Chart";
+import { TrendChart, WindowCards } from "@/research/Chart";
 import { Numbers, PlayerHead, StatChips } from "@/research/Hero";
-import { HeadToHead, LastTen, LikeTonight, Matchup, SplitTiles } from "@/research/Panels";
+import { DefenseVsPosition, Injuries, OffenseVsDefense } from "@/research/Matchup";
+import { HeadToHead, LastTen, LikeTonight } from "@/research/Panels";
 import { avg } from "@/lib/utils";
 
-const POS_LABEL = { G: "guards", F: "forwards", C: "centers" };
 const REST = [
   { key: "rest:0", label: "Back-to-back", test: (g) => g.rest === 0 },
   { key: "rest:1", label: "1 day rest", test: (g) => g.rest === 1 },
@@ -28,34 +28,51 @@ function filterTests(log) {
   return { names, tests };
 }
 
+const median = (list) => {
+  if (!list.length) return 0;
+  const sorted = list.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
 function PlayerResearch({ player, start }) {
   const log = api.gameLog(player.id);
   const [stat, setStat] = useState(start?.stat || "pts");
-  const [line, setLine] = useState(start?.line ?? api.defaultLine(stat));
+  const [line, setLine] = useState(start?.line ?? api.defaultLine(start?.stat || "pts"));
   const [where, setWhere] = useState("All");
-  const [win, setWin] = useState(10);
+  const [win, setWin] = useState("l10");
   const [active, setActive] = useState(() => new Set());
   const { names, tests } = useMemo(() => filterTests(log), [log]);
-  const vsOpp = `vs ${player.opp}`;
 
   const pool = useMemo(() => {
-    let games = log.filter((g) => where === "All" || (where === "Home" ? g.home : where === "Away" ? !g.home : g.opp === player.opp));
+    let games = log.filter((g) => where === "All" || (where === "Home" ? g.home : !g.home));
     for (const key of active) games = games.filter(tests[key]);
     return games;
-  }, [log, where, active, tests, player.opp]);
+  }, [log, where, active, tests]);
 
-  const shown = win ? pool.slice(0, win) : pool;
+  const windowGames = {
+    l5: pool.slice(0, 5),
+    l10: pool.slice(0, 10),
+    l15: pool.slice(0, 15),
+    szn: pool,
+    h2h: pool.filter((g) => g.opp === player.opp),
+  };
+  const windows = [
+    ["l5", "L5"],
+    ["l10", "L10"],
+    ["l15", "L15"],
+    ["szn", "Season"],
+    ["h2h", "H2H"],
+  ].map(([key, label]) => {
+    const values = windowGames[key].map((g) => valueOf(g, stat));
+    return { key, label, games: values.length, hits: values.filter((v) => v > line).length, avg: avg(values) };
+  });
+  const shown = windowGames[win];
   const values = shown.map((g) => valueOf(g, stat));
   const hits = values.filter((v) => v > line).length;
-  const unit = statByKey(stat).short;
-  const caption = `Average, ${win ? `last ${shown.length}` : "season"}${where !== "All" ? ` · ${where}` : ""}`;
-  const split = (label, games) => ({ label, games: games.length, value: avg(games.map((g) => valueOf(g, stat))) });
-  const tiles = [
-    split("Home", log.filter((g) => g.home)),
-    split("Away", log.filter((g) => !g.home)),
-    split(vsOpp, log.filter((g) => g.opp === player.opp)),
-    split("Season", log),
-  ];
+  const info = statByKey(stat);
+  const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp}` }[win];
+  const caption = `Average, ${label}${where !== "All" ? ` · ${where}` : ""}`;
   const count = (test) => log.filter(test).length;
   const groups = [
     names.length && {
@@ -77,48 +94,41 @@ function PlayerResearch({ player, start }) {
       return next;
     });
   const matchTonight = () => setActive(new Set([...player.out.filter((n) => names.includes(n)).map((n) => `out:${n}`), "rest:1"]));
+  const tonight = { label: `${player.home ? "" : "@"}${player.opp}` };
 
   return (
-    <>
-      <Glass className="panel panel-main">
-        <PlayerHead player={player} teamColor={api.team(player.team).color} />
-        <StatChips value={stat} onChange={pickStat} />
-        <Numbers average={avg(values)} unit={unit} caption={caption} hits={hits} total={shown.length} line={line} />
-        <div className="controls">
-          <Segmented label="Games" options={["All", "Home", "Away", vsOpp]} value={where} onChange={setWhere} className="c-where" />
-          <Segmented
-            label="Window"
-            options={[
-              { value: 5, label: "L5" },
-              { value: 10, label: "L10" },
-              { value: 20, label: "L20" },
-              { value: 0, label: "Season" },
-            ]}
-            value={win}
-            onChange={setWin}
-            className="c-win"
-          />
-          <div className="stepper c-line" aria-label="Line">
-            <span className="stepper-l">Line</span>
-            <button type="button" aria-label="Lower the line" onClick={() => setLine((l) => Math.max(0.5, l - 1))}>
-              <Minus size={15} />
-            </button>
-            <output>{line}</output>
-            <button type="button" aria-label="Raise the line" onClick={() => setLine((l) => l + 1)}>
-              <Plus size={15} />
-            </button>
+    <div className="research">
+      <div className="research-main">
+        <Glass className="panel panel-main">
+          <PlayerHead player={player} teamColor={api.team(player.team).color} line={line} statLabel={info.label} />
+          <StatChips value={stat} onChange={pickStat} />
+          <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
+          <WindowCards windows={windows} value={win} onChange={setWin} />
+          <div className="controls">
+            <Segmented label="Games" options={["All", "Home", "Away"]} value={where} onChange={setWhere} className="c-where" />
+            <div className="stepper c-line" aria-label="Line">
+              <span className="stepper-l">Line</span>
+              <button type="button" aria-label="Lower the line" onClick={() => setLine((l) => Math.max(0.5, l - 1))}>
+                <Minus size={15} />
+              </button>
+              <output>{line}</output>
+              <button type="button" aria-label="Raise the line" onClick={() => setLine((l) => l + 1)}>
+                <Plus size={15} />
+              </button>
+            </div>
           </div>
-        </div>
-        <TrendChart games={shown} stat={stat} line={line} />
-        <SplitTiles tiles={tiles} line={line} />
-      </Glass>
-      <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} />
-      <div className="duo">
-        <Matchup opp={player.opp} posLabel={POS_LABEL[player.pos] || player.position.toLowerCase() + "s"} rows={api.matchup(player.opp, player.pos)} stat={stat} delay={0.1} />
-        <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.13} />
+          <TrendChart games={shown} stat={stat} line={line} tonight={win === "h2h" ? null : tonight} />
+        </Glass>
+        <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} />
+        <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} />
+        <LastTen games={log} stat={stat} delay={0.14} />
       </div>
-      <LastTen games={log} stat={stat} delay={0.16} />
-    </>
+      <aside className="research-side">
+        <DefenseVsPosition opp={player.opp} pos={player.pos} stat={stat} delay={0.06} />
+        <OffenseVsDefense team={player.team} opp={player.opp} delay={0.1} />
+        <Injuries team={player.team} opp={player.opp} delay={0.14} />
+      </aside>
+    </div>
   );
 }
 

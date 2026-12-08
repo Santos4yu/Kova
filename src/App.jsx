@@ -16,6 +16,25 @@ const TABS = [
   { value: "moneylines", title: "Moneylines", icon: CircleDollarSign },
 ];
 
+// Palette: ?theme=ocean|dusk|ember, remembered on this device.
+const THEMES = ["ocean", "dusk", "ember"];
+function useTheme() {
+  const [theme] = useState(() => {
+    const asked = new URLSearchParams(location.search).get("theme");
+    let saved = null;
+    try {
+      saved = localStorage.getItem("kova_theme");
+      if (THEMES.includes(asked)) localStorage.setItem("kova_theme", asked);
+    } catch {
+      /* storage off: the palette just isn't remembered */
+    }
+    return THEMES.includes(asked) ? asked : THEMES.includes(saved) ? saved : "ocean";
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+}
+
 const fromHash = () => {
   const tab = location.hash.replace("#", "");
   return TABS.some((t) => t.value === tab) ? tab : "research";
@@ -36,6 +55,7 @@ export default function App() {
   const [playerId, setPlayerId] = useState("nba-brunson");
   const [start, setStart] = useState(null);
   const reduce = useReducedMotion();
+  useTheme();
 
   useEffect(() => {
     const sync = () => setTab(fromHash());
@@ -76,7 +96,7 @@ export default function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={tab}
-          className="page"
+          className={`page page-${tab}`}
           initial={reduce ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? undefined : { opacity: 0, y: -4 }}

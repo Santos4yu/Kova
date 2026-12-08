@@ -24,21 +24,26 @@ export function StatChips({ value, onChange }) {
   );
 }
 
-export function PlayerHead({ player, teamColor }) {
+export function PlayerHead({ player, teamColor, line, statLabel }) {
   return (
     <div className="who">
-      <Avatar name={player.name} src={player.headshot} team={player.team} color={teamColor} size={56} />
+      <Avatar name={player.name} src={player.headshot} team={player.team} color={teamColor} size={60} />
       <div className="who-copy">
-        <h1>{player.name}</h1>
-        <p>
-          {player.team} · {player.position} · <b>{player.next}</b>
+        <p className="who-game">
+          {player.team} · {player.next}
+        </p>
+        <h1>
+          {player.name} <small>{player.pos}</small>
+        </h1>
+        <p className="who-line">
+          {statLabel} · <b>Over {line}</b>
         </p>
       </div>
     </div>
   );
 }
 
-export function Numbers({ average, unit, caption, hits, total, line }) {
+export function Numbers({ average, median, unit, caption, hits, total, line }) {
   const pct = total ? Math.round((hits / total) * 100) : 0;
   const tone = pct >= 60 ? "good" : pct <= 40 ? "bad" : "";
   return (
@@ -48,7 +53,9 @@ export function Numbers({ average, unit, caption, hits, total, line }) {
           <CountUp value={average} digits={1} ms={520} />
           <small>{unit}</small>
         </div>
-        <div className="caption">{caption}</div>
+        <div className="caption">
+          {caption} · Median <b>{median}</b>
+        </div>
       </div>
       <div className="record">
         <div className={cn("record-main", tone)}>

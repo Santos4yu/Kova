@@ -29,7 +29,7 @@ export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay }) 
   const [open, setOpen] = useState(true);
   const reduce = useReducedMotion();
   return (
-    <Glass className="panel" delay={delay}>
+    <Glass className="panel o-like" delay={delay}>
       <div className="like-head">
         <button type="button" className="like-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
           <span>
@@ -120,7 +120,7 @@ const H2H_COLS = [
 export function HeadToHead({ opp, games, stat, delay }) {
   const picked = partsOf(stat);
   return (
-    <Glass className="panel" delay={delay}>
+    <Glass className="panel o-h2h" delay={delay}>
       <PanelHead title="Head to head" aside={`vs ${opp}`} />
       {games.length ? (
         <div className="h2h">
@@ -172,7 +172,7 @@ export function LastTen({ games, stat, delay }) {
   const picked = partsOf(stat);
   const last = games.slice(0, 10);
   return (
-    <Glass className="panel" delay={delay}>
+    <Glass className="panel o-l10" delay={delay}>
       <PanelHead title="Last 10 games" aside="Averages" />
       <div className="l10">
         {L10_COLS.map(([key, label]) => (

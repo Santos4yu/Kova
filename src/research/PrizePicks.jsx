@@ -106,7 +106,7 @@ export function LineMoves({ board, statLabel, delay }) {
     );
   }
   const oldestFirst = board.moves.slice().reverse();
-  const points = [{ at: board.posted, value: board.opened, label: "Posted" }, ...oldestFirst.map((m) => ({ at: m.at, value: m.to }))];
+  const points = [{ at: board.posted || "Open", value: board.opened, label: "Posted" }, ...oldestFirst.map((m) => ({ at: m.at, value: m.to }))];
   const values = points.map((p) => p.value);
   const lo = Math.min(...values) - 1;
   const hi = Math.max(...values) + 1;
@@ -171,12 +171,13 @@ export function LineMoves({ board, statLabel, delay }) {
         </div>
       ) : (
         <p className="empty">
-          No moves today. It has held at {fmt(board.standard)} since {board.posted}.
+          No moves seen yet. It has held at {fmt(board.standard)}{board.posted ? ` since ${board.posted}` : ""}.
         </p>
       )}
       <div className="lm-alts">
         <span className="lm-k">Also tonight</span>
         <div className="lm-alt-list">
+          {!board.goblins.length && !board.demons.length ? <span className="lm-none">No goblins or demons</span> : null}
           {board.goblins.map((v) => (
             <span key={`g${v}`} className="pp-chip pp-goblin is-static">
               <img src={goblin} alt="Goblin" width="16" height="16" />

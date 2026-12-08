@@ -1,51 +1,204 @@
-// Where Kova gets its data. For now these answer from sample.js; when the
-// existing data code is connected they call it instead, with the same shapes.
-// While SAMPLE is true the site shows a "sample numbers" line at the top.
-export const SAMPLE = true;
-import { DEFAULT_LINES, DVP, FULL_NAMES, GAME_LOGS, INJURIES, LEAGUE_PACE, LEAGUE_ZONES, MONEYLINES, PLAYERS, SHOTS, STARTERS_VS, TEAM_RANKS, TEAMS, TRENDS, USAGE, ZONE_DEFENSE } from "./sample";
+// Where Kova gets its data: the data server's /api/kova (the old site's
+// code on Render, reached through this site's own address by the Worker in
+// src/worker.js). Pages load what they need with the hooks below (each
+// gives { status: "loading" | "ready" | "error", retry }), then read it with
+// the plain functions, which answer from what has been loaded.
+// SAMPLE is false: every number shown is real. Anything without a real
+// source yet (NFL, rebound chances and potential assists per game) shows an
+// empty state instead.
+import { useEffect, useSyncExternalStore } from "react";
 
-export const players = (league) => PLAYERS.filter((p) => !league || p.league === league);
-export const player = (id) => PLAYERS.find((p) => p.id === id);
-export const gameLog = (id) => GAME_LOGS[id] || [];
-export const matchup = (team, pos) => DVP[team]?.[pos] || null;
-export const positionsFor = (team) => Object.keys(DVP[team] || {});
-export const teamRanks = (abbr) => TEAM_RANKS[abbr] || null;
-export const injuries = (abbr) => INJURIES[abbr] || [];
-export const shots = (id) => SHOTS[id] || null;
-export const zoneDefense = (abbr) => ZONE_DEFENSE[abbr] || null;
-export const leagueZones = () => LEAGUE_ZONES;
-export const leaguePace = () => LEAGUE_PACE;
-export const usage = (id) => USAGE[id] || null;
-export const fullName = (short) => FULL_NAMES[short] || short;
-export const startersVs = (team, pos) => STARTERS_VS[team]?.[pos] || [];
-export const team = (abbr) => TEAMS[abbr] || { name: abbr, color: "#2b2d35" };
-export const defaultLine = (stat) => DEFAULT_LINES[stat] ?? 0.5;
-// PrizePicks for one player and stat, in the shapes the existing code gives:
-// prizepicks_export_core's board (the standard line and its goblin / demon
-// alternates) and line_moves.player_moves (the standard line's moves today,
-// newest first). Placeholder numbers built around his season average.
-const half = (x) => Math.max(0.5, Math.floor(x) + 0.5);
-export function prizepicks(id, stat) {
-  const log = gameLog(id);
-  if (!log.length) return null;
-  const parts = { pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"] }[stat] || [stat];
-  const avg = log.reduce((n, g) => n + parts.reduce((m, k) => m + (g[k] ?? 0), 0), 0) / log.length;
-  const standard = half(avg);
-  const step = Math.max(1, Math.round(standard * 0.08));
-  const goblins = [standard - step, standard - 2 * step].filter((x) => x >= 0.5);
-  const demons = [standard + step, standard + 2 * step];
-  const seed = (id.length + stat.length + 1) % 3;
-  const opened = Math.max(0.5, seed === 0 ? standard - 1 : seed === 1 ? standard + 1 : standard);
-  const mid = (opened + standard) / 2;
-  const moves =
-    opened === standard
-      ? []
-      : [
-          { at: "1:42 PM", from: mid, to: standard },
-          { at: "10:18 AM", from: opened, to: mid },
-        ];
-  return { standard, goblins, demons, opened, moves, posted: "9:05 AM", checked: "3 min ago" };
+export const SAMPLE = false;
+const BASE = import.meta.env.VITE_DATA_URL || "/api/kova";
+
+// ------------------------------------------------------------ the store
+
+const store = new Map(); // key -> { status, data, error, at }
+const listeners = new Set();
+let version = 0;
+const emit = () => {
+  version += 1;
+  listeners.forEach((fn) => fn());
+};
+const subscribe = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+// How long a load stays fresh before a page asks again (ms).
+const FRESH = { league: 5 * 60e3, player: 5 * 60e3, starters: 15 * 60e3, trends: 5 * 60e3 };
+
+async function getJson(query) {
+  const res = await fetch(`${BASE}?${query}`, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
 }
 
-export const trends = (league) => TRENDS.filter((t) => !league || t.league === league);
-export const moneylines = (league) => MONEYLINES.filter((g) => !league || g.league === league);
+function load(key, query, kind, force = false) {
+  const now = Date.now();
+  const hit = store.get(key);
+  if (!force && hit && (hit.status === "loading" || (hit.status === "ready" && now - hit.at < FRESH[kind]))) return;
+  store.set(key, { ...(hit || {}), status: hit?.data ? "ready" : "loading", loading: true });
+  emit();
+  getJson(query)
+    .then((data) => store.set(key, { status: "ready", data, at: Date.now() }))
+    .catch((error) => store.set(key, hit?.data ? { ...hit, loading: false } : { status: "error", error, at: Date.now() }))
+    .finally(emit);
+}
+
+const peek = (key) => store.get(key)?.data;
+
+function useResource(key, query, kind) {
+  useSyncExternalStore(subscribe, () => version);
+  useEffect(() => {
+    if (key) load(key, query, kind);
+  }, [key, query, kind]);
+  if (!key) return { status: "idle", retry: () => {} };
+  const hit = store.get(key);
+  return { status: hit?.status || "loading", retry: () => load(key, query, kind, true) };
+}
+
+export const useLeague = () => useResource("league", "resource=league", "league");
+export const usePlayer = (id) => useResource(id ? `player:${id}` : null, `resource=player&id=${encodeURIComponent(id || "")}`, "player");
+export const useStarters = (team) => useResource(team ? `starters:${team}` : null, `resource=starters&team=${encodeURIComponent(team || "")}`, "starters");
+export const useTrends = () => useResource("trends", "resource=trends", "trends");
+// Loads several players' games (the Trends list's scores), a few at a time.
+export function usePlayers(ids) {
+  useSyncExternalStore(subscribe, () => version);
+  const joined = ids.join(",");
+  useEffect(() => {
+    let stop = false;
+    const queue = joined ? joined.split(",") : [];
+    const next = () => {
+      if (stop || !queue.length) return;
+      const id = queue.shift();
+      if (store.get(`player:${id}`)?.status === "ready") return next();
+      load(`player:${id}`, `resource=player&id=${id}`, "player");
+      const wait = () => (stop || store.get(`player:${id}`)?.status !== "loading" ? next() : setTimeout(wait, 120));
+      wait();
+    };
+    for (let i = 0; i < 4; i++) next();
+    return () => {
+      stop = true;
+    };
+  }, [joined]);
+}
+
+// ------------------------------------------------------------ reading it
+
+const league = () => peek("league") || {};
+const STATUS_OUT = /^(out|doubtful|suspension|suspended)$/i;
+
+const clock = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+function dayLabel(iso) {
+  const when = new Date(iso);
+  const today = new Date();
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  if (when.toDateString() === today.toDateString()) return clock(iso);
+  if (when.toDateString() === tomorrow.toDateString()) return `Tomorrow ${clock(iso)}`;
+  return `${when.toLocaleDateString("en-US", { weekday: "short" })} ${clock(iso)}`;
+}
+
+// Each team's next game in the list (today or tomorrow).
+function gameOf(team) {
+  return (league().games || []).find((g) => g.home.team === team || g.away.team === team) || null;
+}
+
+const people = new Map();
+let peopleFrom = null;
+function decorate(p) {
+  const game = gameOf(p.team);
+  const home = game ? game.home.team === p.team : false;
+  const opp = game ? (home ? game.away.team : game.home.team) : null;
+  const out = (league().injuries?.[p.team] || []).filter((i) => STATUS_OUT.test(i.status) && i.name !== p.name).map((i) => i.name);
+  return {
+    ...p,
+    espnId: p.id,
+    league: "NBA",
+    opp,
+    home,
+    startsAt: game?.startsAt || null,
+    next: game ? `${home ? "vs" : "@"} ${opp} · ${dayLabel(game.startsAt)}` : "No game today",
+    out,
+    rest: league().rest?.[p.team] ?? 1,
+  };
+}
+function roster() {
+  const data = peek("league");
+  if (data !== peopleFrom) {
+    people.clear();
+    for (const p of data?.players || []) people.set(p.id, decorate(p));
+    peopleFrom = data;
+  }
+  return people;
+}
+
+export const players = (lg) => (lg && lg !== "NBA" ? [] : [...roster().values()]);
+export const player = (id) => roster().get(String(id)) || null;
+export const playersTonight = () => players("NBA").filter((p) => p.opp);
+export const gameLog = (id) => peek(`player:${id}`)?.games || [];
+export const matchup = (team, pos) => league().dvp?.[team]?.[pos] || null;
+export const positionsFor = (team) => ["G", "F", "C"].filter((p) => league().dvp?.[team]?.[p]);
+export const teamRanks = (abbr) => league().teamRanks?.[abbr] || null;
+export const injuries = (abbr) => league().injuries?.[abbr] || [];
+export const injuriesKnown = (abbr) => Boolean(league().injuries?.[abbr]);
+export const shots = (id) => peek(`player:${id}`)?.shots || null;
+export const zoneDefense = (abbr) => league().zoneDefense?.[abbr] || null;
+export const leagueZones = () => league().leagueZones || {};
+export const leaguePace = () => league().leaguePace || 100;
+export const usage = (id) => peek(`player:${id}`)?.usage || null;
+export const fullName = (name) => name;
+export const startersVs = (team, pos) => peek(`starters:${team}`)?.positions?.[pos] || [];
+export const team = (abbr) => league().teams?.[abbr] || { name: abbr || "", color: "#2b2d35" };
+
+// With no PrizePicks line tonight, the line starts at his last-10 average,
+// rounded to the half point.
+export function defaultLine(stat, id) {
+  const games = gameLog(id).slice(0, 10);
+  if (!games.length) return 0.5;
+  const parts = { pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"] }[stat] || [stat];
+  const avg = games.reduce((n, g) => n + parts.reduce((m, k) => m + (g[k] ?? 0), 0), 0) / games.length;
+  return Math.max(0.5, Math.floor(avg) + 0.5);
+}
+
+function ago(iso) {
+  if (!iso) return "not yet";
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  return h < 24 ? `${h} hr ago` : new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+// PrizePicks for one player and stat: the standard line with its goblins
+// and demons (prizepicks_export_core's board) and the standard line's moves
+// (line_moves), newest first. Null with no standard line tonight.
+export function prizepicks(id, stat) {
+  const entry = peek(`player:${id}`)?.prizepicks?.[stat];
+  if (!entry || entry.standard == null) return null;
+  return {
+    standard: entry.standard,
+    goblins: entry.goblins || [],
+    demons: entry.demons || [],
+    opened: entry.opened ?? entry.standard,
+    moves: (entry.moves || []).map((m) => ({ at: clock(m.at), from: m.from, to: m.to })),
+    posted: null,
+    checked: ago(entry.checked),
+  };
+}
+
+export const trends = (lg) => (lg && lg !== "NBA" ? [] : (peek("trends")?.rows || []).filter((t) => player(t.id)));
+export function moneylines(lg) {
+  if (lg && lg !== "NBA") return [];
+  return (league().games || [])
+    .filter((g) => g.state !== "post")
+    .map((g) => {
+      const chance = (side) => (side.chance != null ? side.chance / 100 : null);
+      return {
+        id: g.id,
+        league: "NBA",
+        time: g.state === "in" ? "Live" : dayLabel(g.startsAt),
+        away: { ...g.away, chance: chance(g.away) },
+        home: { ...g.home, chance: chance(g.home) },
+      };
+    });
+}

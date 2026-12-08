@@ -1,10 +1,19 @@
-// Cloudflare: serve the built site (dist/) as static files. Kova uses
-// #addresses for its pages, so every path falls back to index.html.
+// Cloudflare: the built site (dist/) as static assets, and a small Worker
+// (src/worker.js) that runs first for /api/* and forwards it to the data
+// server on Render. Kova uses #addresses for its pages, so every other path
+// falls back to index.html.
 {
   "name": "kova",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // Not a secret: the data server's public address.
+    "DATA_SERVER": "https://private-research.onrender.com"
   }
 }

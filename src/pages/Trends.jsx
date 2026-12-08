@@ -5,6 +5,7 @@ import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { GradeChip } from "@/research/Grade";
 import { gradeProp } from "@/lib/model";
 import { Glass } from "@/components/ui/Glass";
+import { Empty, Failed, Loading } from "@/components/ui/State";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
 import { partsOf, statByKey } from "@/data/stats";
@@ -35,6 +36,12 @@ const tone = (pct) => (pct >= 70 ? "good" : pct <= 40 ? "bad" : "");
 export function Trends({ league, onOpen }) {
   const [sort, setSort] = useState("grade");
   const reduce = useReducedMotion();
+  const data = api.useTrends();
+  // Each row's score needs his games: loaded a few at a time.
+  api.usePlayers([...new Set(api.trends(league).map((row) => row.id))]);
+  if (league !== "NBA") return <Empty>NFL numbers aren't connected yet. NBA is live.</Empty>;
+  if (data.status === "loading") return <Loading label="Loading trends" rows={5} />;
+  if (data.status === "error") return <Failed onRetry={data.retry} what="trends" />;
   const rows = api
     .trends(league)
     .map((row) => {
@@ -124,7 +131,7 @@ export function Trends({ league, onOpen }) {
             })}
           </>
         ) : (
-          <p className="empty">No trends right now. They show up before tonight's games.</p>
+          <p className="empty">No trends right now. They show up once tonight's PrizePicks lines are posted.</p>
         )}
       </Glass>
     </>

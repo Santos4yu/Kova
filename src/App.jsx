@@ -7,6 +7,7 @@ import { SearchBar } from "@/components/ui/SearchBar";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
 import { ease } from "@/lib/motion";
+import { Failed, Loading } from "@/components/ui/State";
 import { Moneylines } from "@/pages/Moneylines";
 import { Research } from "@/pages/Research";
 import { Trends } from "@/pages/Trends";
@@ -59,10 +60,20 @@ function Logo() {
   );
 }
 
+// The last player opened, remembered on this device.
+const savedPlayer = () => {
+  try {
+    return localStorage.getItem("kova_player");
+  } catch {
+    return null;
+  }
+};
+
 export default function App() {
   const [tab, setTab] = useState(fromHash);
   const [league, setLeague] = useState("NBA");
-  const [playerId, setPlayerId] = useState("nba-brunson");
+  const [playerId, setPlayerId] = useState(savedPlayer);
+  const data = api.useLeague();
   const [start, setStart] = useState(null);
   const reduce = useReducedMotion();
   const [palette, setPalette] = usePalette();
@@ -81,6 +92,11 @@ export default function App() {
   const open = (id, from = null) => {
     setPlayerId(id);
     setStart(from);
+    try {
+      localStorage.setItem("kova_player", id);
+    } catch {
+      /* storage off */
+    }
     const p = api.player(id);
     if (p) setLeague(p.league);
     go("research");
@@ -90,7 +106,7 @@ export default function App() {
   return (
     <div className="app">
       <div className="wallpaper" aria-hidden="true" />
-      {api.SAMPLE || import.meta.env.VITE_PREVIEW ? <div className="preview-note">Preview · sample numbers, not live data</div> : null}
+      {api.SAMPLE ? <div className="preview-note">Preview · sample numbers, not live data</div> : null}
       <header className="topbar glass-bar">
         <div className="topbar-in">
           <Logo />
@@ -111,14 +127,16 @@ export default function App() {
           exit={reduce ? undefined : { opacity: 0, y: -4 }}
           transition={{ duration: 0.22, ease }}
         >
-          {tab === "research" && (
+          {data.status === "loading" && <Loading label="Loading tonight's games" rows={4} />}
+          {data.status === "error" && <Failed onRetry={data.retry} what="tonight's games" />}
+          {data.status === "ready" && tab === "research" && (
             <>
               <div className="page-search">{search}</div>
               <Research league={league} playerId={playerId} start={start} onPick={(id) => open(id)} />
             </>
           )}
-          {tab === "trends" && <Trends league={league} onOpen={open} />}
-          {tab === "moneylines" && <Moneylines league={league} />}
+          {data.status === "ready" && tab === "trends" && <Trends league={league} onOpen={open} />}
+          {data.status === "ready" && tab === "moneylines" && <Moneylines league={league} />}
         </motion.main>
       </AnimatePresence>
 

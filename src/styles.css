@@ -781,3 +781,14 @@ h1, h2 { margin: 0; }
   .ml-side { grid-template-columns: 36px 1fr 40px 56px; }
   .ml-bar { display: none; }
 }
+
+/* loading, empty and error states */
+.state { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.state-lines { display: grid; gap: 10px; width: 100%; }
+.state-lines i { display: block; height: 12px; border-radius: 6px; background: var(--tile); animation: state-pulse 1.4s ease-in-out infinite; }
+.state-lines i:nth-child(2) { animation-delay: 0.15s; }
+.state-lines i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes state-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .state-lines i { animation: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lm-none { color: var(--dim); font-size: 12.5px; }

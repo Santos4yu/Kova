@@ -71,7 +71,12 @@ const BANDS = [
 ];
 
 export function gradeProp(player, stat, line) {
-  const log = api.gameLog(player.id);
+  if (!player?.opp) return null;
+  // This season's games, preseason left out (last season's are there for
+  // head to head); last season's when this one has none yet.
+  const all = api.gameLog(player.id).filter((g) => g.type !== "pre");
+  const current = all.filter((g) => g.current !== false);
+  const log = current.length ? current : all;
   if (!log.length) return null;
   const parts = partsOf(stat);
   const blend = (key) => 0.2 * avg(log.slice(0, 5).map((g) => g[key] ?? 0)) + 0.45 * avg(log.slice(0, 10).map((g) => g[key] ?? 0)) + 0.35 * avg(log.map((g) => g[key] ?? 0));

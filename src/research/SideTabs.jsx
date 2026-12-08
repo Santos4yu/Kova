@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
+import { Glass, PanelHead } from "@/components/ui/Glass";
 import { Segmented } from "@/components/ui/Segmented";
 import { ease } from "@/lib/motion";
 import * as api from "@/data/api";
@@ -15,6 +16,17 @@ import { StartersVs } from "@/research/StartersVs";
 export function SideTabs({ player, stat }) {
   const [tab, setTab] = useState("matchup");
   const reduce = useReducedMotion();
+  if (!player.opp) {
+    return (
+      <div className="side">
+        <Glass className="panel">
+          <PanelHead title="Matchup" />
+          <p className="empty">No game today or tomorrow, so there's no matchup to read yet.</p>
+        </Glass>
+        <Injuries team={player.team} />
+      </div>
+    );
+  }
   return (
     <div className="side">
       <div className="side-tabs glass">

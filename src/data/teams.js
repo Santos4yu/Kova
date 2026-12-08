@@ -12,7 +12,7 @@ const NFL = { KC: ["kc", "#e31837"], BUF: ["buf", "#00338d"] };
 
 export function logoOf(abbr, league = "NBA") {
   const table = league === "NFL" ? NFL : NBA;
-  const [slug, color] = table[abbr] || [abbr.toLowerCase(), "#2b2d35"];
+  const [slug, color] = table[abbr] || [String(abbr || "").toLowerCase(), "#2b2d35"];
   return { src: `https://a.espncdn.com/i/teamlogos/${league.toLowerCase()}/500/${slug}.png`, color };
 }
 

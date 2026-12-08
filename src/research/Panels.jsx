@@ -23,8 +23,8 @@ export function SplitTiles({ tiles, line }) {
   );
 }
 
-// "Games like tonight": stack filters on the game log (teammates out, rest,
-// result). Each chip counts the games that fit it.
+// "Games like tonight": teammates who sat, each chip counting his games
+// without them, and one tap to match tonight (venue, rest, who's out).
 export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay }) {
   const [open, setOpen] = useState(true);
   const reduce = useReducedMotion();

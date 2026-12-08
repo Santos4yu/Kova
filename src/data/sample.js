@@ -19,10 +19,10 @@ export const TEAMS = {
 };
 
 export const PLAYERS = [
-  { id: "nba-brunson", league: "NBA", name: "Jalen Brunson", team: "NYK", position: "Guard", pos: "G", opp: "BOS", home: true, next: "vs BOS · 7:30 PM", out: ["Towns"] },
-  { id: "nba-jokic", league: "NBA", name: "Nikola Jokic", team: "DEN", position: "Center", pos: "C", opp: "LAL", home: false, next: "@ LAL · 10:00 PM", out: [] },
-  { id: "nba-curry", league: "NBA", name: "Stephen Curry", team: "GSW", position: "Guard", pos: "G", opp: "NOP", home: false, next: "@ NOP · 8:00 PM", out: ["Green"] },
-  { id: "nba-tatum", league: "NBA", name: "Jayson Tatum", team: "BOS", position: "Forward", pos: "F", opp: "NYK", home: false, next: "@ NYK · 7:30 PM", out: [] },
+  { id: "nba-brunson", league: "NBA", name: "Jalen Brunson", team: "NYK", position: "Guard", pos: "G", opp: "BOS", home: true, next: "vs BOS · 7:30 PM", out: ["Towns"], rest: 1 },
+  { id: "nba-jokic", league: "NBA", name: "Nikola Jokic", team: "DEN", position: "Center", pos: "C", opp: "LAL", home: false, next: "@ LAL · 10:00 PM", out: [], rest: 2 },
+  { id: "nba-curry", league: "NBA", name: "Stephen Curry", team: "GSW", position: "Guard", pos: "G", opp: "NOP", home: false, next: "@ NOP · 8:00 PM", out: ["Green"], rest: 0 },
+  { id: "nba-tatum", league: "NBA", name: "Jayson Tatum", team: "BOS", position: "Forward", pos: "F", opp: "NYK", home: false, next: "@ NYK · 7:30 PM", out: [], rest: 1 },
   { id: "nfl-kelce", league: "NFL", name: "Travis Kelce", team: "KC", position: "Tight end", pos: "TE", opp: "BUF", home: true, next: "vs BUF · Sun 4:25 PM", out: [] },
 ];
 
@@ -40,11 +40,15 @@ function makeLog(id) {
   return OPPS.map((label, i) => {
     const home = !label.startsWith("@");
     const date = new Date(2026, 11, 7 - i * 2 - (i > 9 ? 1 : 0));
+    const win = rnd() > 0.38;
+    const by = 1 + Math.round(rnd() * 19);
     return {
       date: date.toISOString().slice(0, 10),
+      type: i >= OPPS.length - 3 ? "pre" : "reg",
       opp: label.replace("@", ""),
       home,
-      win: rnd() > 0.38,
+      win,
+      margin: win ? by : -by,
       min: wobble(base.min, 8),
       pts: wobble(base.pts + (home ? 1 : -1), 18),
       reb: wobble(base.reb, base.reb * 0.9),
@@ -104,6 +108,25 @@ export const INJURIES = {
   NOP: [],
   DEN: [],
   LAL: [{ name: "Jarred Vanderbilt", pos: "F", status: "Questionable", note: "Foot" }],
+};
+
+// Season shooting by zone, as the existing box-score store keeps it:
+// [made, attempted] at the rim, in the paint, midrange, each corner three
+// and above-the-break threes.
+export const SHOTS = {
+  "nba-brunson": { ra: [118, 176], paint: [96, 214], mid: [71, 158], c3l: [9, 22], c3r: [12, 28], ab3: [58, 152] },
+  "nba-jokic": { ra: [212, 288], paint: [120, 228], mid: [44, 92], c3l: [5, 14], c3r: [6, 15], ab3: [28, 80] },
+  "nba-curry": { ra: [62, 96], paint: [38, 92], mid: [41, 92], c3l: [16, 36], c3r: [19, 41], ab3: [131, 318] },
+  "nba-tatum": { ra: [104, 152], paint: [62, 141], mid: [58, 134], c3l: [14, 33], c3r: [11, 29], ab3: [72, 196] },
+};
+
+// Field-goal % each defense allows in each zone and its rank (1 = lowest %,
+// the toughest), as the existing league context's zone defense gives it.
+export const ZONE_DEFENSE = {
+  BOS: { ra: [61.2, 6], paint: [41.8, 10], mid: [41.9, 19], c3l: [36.8, 11], c3r: [34.9, 5], ab3: [34.2, 4] },
+  NYK: { ra: [66.4, 22], paint: [44.9, 24], mid: [42.4, 22], c3l: [39.6, 23], c3r: [40.1, 25], ab3: [36.9, 21] },
+  NOP: { ra: [68.9, 28], paint: [46.1, 27], mid: [44.0, 27], c3l: [41.8, 28], c3r: [40.6, 26], ab3: [38.1, 27] },
+  LAL: { ra: [67.8, 26], paint: [45.3, 25], mid: [40.2, 12], c3l: [38.4, 18], c3r: [37.0, 15], ab3: [36.4, 19] },
 };
 
 export const DEFAULT_LINES = { pts: 26.5, reb: 3.5, ast: 6.5, tpm: 2.5, pra: 36.5, pr: 29.5, pa: 33.5, ra: 10.5, stl: 0.5, blk: 0.5, tov: 2.5 };

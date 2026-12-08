@@ -2,31 +2,14 @@ import { Minus, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Glass, PanelHead } from "@/components/ui/Glass";
-import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
 import { statByKey, valueOf } from "@/data/stats";
 import { TrendChart, WindowCards } from "@/research/Chart";
+import { FilterBar, NO_FILTERS, passes } from "@/research/Filters";
 import { Numbers, PlayerHead, StatChips } from "@/research/Hero";
-import { DefenseVsPosition, Injuries, OffenseVsDefense } from "@/research/Matchup";
 import { HeadToHead, LastTen, LikeTonight } from "@/research/Panels";
+import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
-
-const REST = [
-  { key: "rest:0", label: "Back-to-back", test: (g) => g.rest === 0 },
-  { key: "rest:1", label: "1 day rest", test: (g) => g.rest === 1 },
-  { key: "rest:2", label: "2+ days rest", test: (g) => g.rest >= 2 },
-];
-const RESULT = [
-  { key: "win", label: "Wins", test: (g) => g.win },
-  { key: "loss", label: "Losses", test: (g) => !g.win },
-];
-
-function filterTests(log) {
-  const names = [...new Set(log.flatMap((g) => g.without))];
-  const tests = Object.fromEntries([...REST, ...RESULT].map((f) => [f.key, f.test]));
-  names.forEach((name) => (tests[`out:${name}`] = (g) => g.without.includes(name)));
-  return { names, tests };
-}
 
 const median = (list) => {
   if (!list.length) return 0;
@@ -39,16 +22,17 @@ function PlayerResearch({ player, start }) {
   const log = api.gameLog(player.id);
   const [stat, setStat] = useState(start?.stat || "pts");
   const [line, setLine] = useState(start?.line ?? api.defaultLine(start?.stat || "pts"));
-  const [where, setWhere] = useState("All");
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [win, setWin] = useState("l10");
   const [active, setActive] = useState(() => new Set());
-  const { names, tests } = useMemo(() => filterTests(log), [log]);
+  const names = useMemo(() => [...new Set(log.flatMap((g) => g.without))], [log]);
+  const set = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
 
   const pool = useMemo(() => {
-    let games = log.filter((g) => where === "All" || (where === "Home" ? g.home : !g.home));
-    for (const key of active) games = games.filter(tests[key]);
+    let games = log.filter((g) => passes(g, filters));
+    for (const name of active) games = games.filter((g) => g.without.includes(name));
     return games;
-  }, [log, where, active, tests]);
+  }, [log, filters, active]);
 
   const windowGames = {
     l5: pool.slice(0, 5),
@@ -72,16 +56,22 @@ function PlayerResearch({ player, start }) {
   const hits = values.filter((v) => v > line).length;
   const info = statByKey(stat);
   const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp}` }[win];
-  const caption = `Average, ${label}${where !== "All" ? ` · ${where}` : ""}`;
-  const count = (test) => log.filter(test).length;
-  const groups = [
-    names.length && {
-      label: "Teammates out",
-      items: names.map((name) => ({ key: `out:${name}`, label: `No ${name}`, out: player.out.includes(name), tonight: player.out.includes(name), count: count(tests[`out:${name}`]) })),
-    },
-    { label: "Rest", items: REST.map((f) => ({ key: f.key, label: f.label, count: count(f.test), tonight: f.key === "rest:1" })) },
-    { label: "Result", items: RESULT.map((f) => ({ key: f.key, label: f.label, count: count(f.test) })) },
-  ].filter(Boolean);
+  const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS) || active.size > 0;
+  const caption = `Average, ${label}${filtered ? " · filtered" : ""}`;
+  const groups = names.length
+    ? [
+        {
+          label: "Teammates out",
+          items: names.map((name) => ({
+            key: name,
+            label: `No ${name}`,
+            out: player.out.includes(name),
+            tonight: player.out.includes(name),
+            count: log.filter((g) => g.without.includes(name)).length,
+          })),
+        },
+      ]
+    : [];
 
   const pickStat = (key) => {
     setStat(key);
@@ -93,7 +83,14 @@ function PlayerResearch({ player, start }) {
       next.has(key) ? next.delete(key) : next.add(key);
       return next;
     });
-  const matchTonight = () => setActive(new Set([...player.out.filter((n) => names.includes(n)).map((n) => `out:${n}`), "rest:1"]));
+  const matchTonight = () => {
+    setFilters({ ...NO_FILTERS, where: player.home ? "home" : "away", rest: Math.min(player.rest ?? 1, 3) });
+    setActive(new Set(player.out.filter((n) => names.includes(n))));
+  };
+  const reset = () => {
+    setFilters(NO_FILTERS);
+    setActive(new Set());
+  };
   const tonight = { label: `${player.home ? "" : "@"}${player.opp}` };
 
   return (
@@ -105,7 +102,7 @@ function PlayerResearch({ player, start }) {
           <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
           <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">
-            <Segmented label="Games" options={["All", "Home", "Away"]} value={where} onChange={setWhere} className="c-where" />
+            <FilterBar log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
             <div className="stepper c-line" aria-label="Line">
               <span className="stepper-l">Line</span>
               <button type="button" aria-label="Lower the line" onClick={() => setLine((l) => Math.max(0.5, l - 1))}>
@@ -124,9 +121,7 @@ function PlayerResearch({ player, start }) {
         <LastTen games={log} stat={stat} delay={0.14} />
       </div>
       <aside className="research-side">
-        <DefenseVsPosition opp={player.opp} pos={player.pos} stat={stat} delay={0.06} />
-        <OffenseVsDefense team={player.team} opp={player.opp} delay={0.1} />
-        <Injuries team={player.team} opp={player.opp} delay={0.14} />
+        <SideTabs player={player} stat={stat} />
       </aside>
     </div>
   );

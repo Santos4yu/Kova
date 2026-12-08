@@ -505,9 +505,9 @@ h1, h2 { margin: 0; }
 
 /* shot chart */
 .court { margin: 2px 0 0; }
-.court svg { display: block; width: 100%; height: auto; border-radius: 16px; }
-.court-lines rect, .court-lines path { fill: none; stroke: rgba(6, 10, 18, 0.92); stroke-width: 4; stroke-linejoin: round; }
-.court-lines .court-rim { stroke-width: 5; stroke-linecap: round; }
+.court svg { display: block; width: 100%; height: auto; overflow: visible; }
+.court-lines rect, .court-lines path { fill: none; stroke: #070b12; stroke-width: 4.5; stroke-linejoin: round; }
+.court-border { fill: none; stroke: #070b12; stroke-width: 6; }
 .court-pill { fill: rgba(6, 10, 18, 0.58); }
 .court-pct { fill: #fff; font: 750 19px var(--font); letter-spacing: -0.02em; }
 .court-rank { fill: rgba(6, 12, 10, 0.88); font: 750 11.5px var(--font); }

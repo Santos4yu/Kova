@@ -99,7 +99,12 @@ export function ShotChart({ playerId, opp, delay }) {
       />
       <div className="court">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Share of made shots by zone, colored by ${opp}'s defense rank in each zone`}>
-          <motion.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
+          <defs>
+            <clipPath id="court-clip">
+              <rect x="3" y="3" width={W - 6} height={H - 6} rx="16" />
+            </clipPath>
+          </defs>
+          <motion.g clipPath="url(#court-clip)" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
             <rect x="0" y="0" width={W} height={H} style={fill("ab3")} />
             <rect x="0" y="287" width="95" height="113" style={fill("c3l")} />
             <rect x="405" y="287" width="95" height="113" style={fill("c3r")} />
@@ -107,13 +112,13 @@ export function ShotChart({ playerId, opp, delay }) {
             <rect x={PAINT.x} y={PAINT.y} width={PAINT.w} height={PAINT.h} style={fill("paint")} />
             <path d={`${RA} Z`} style={fill("ra")} />
           </motion.g>
-          <g className="court-lines">
-            <rect x="2" y="2" width={W - 4} height={H - 4} rx="8" />
+          <g className="court-lines" clipPath="url(#court-clip)">
             <path d={ARC} />
             <path d="M0 287 H95 M405 287 H500" />
             <rect x={PAINT.x} y={PAINT.y} width={PAINT.w} height={PAINT.h} />
             <path d={RA} />
           </g>
+          <rect className="court-border" x="3" y="3" width={W - 6} height={H - 6} rx="16" />
           {Object.entries(LABELS).map(([k, [x, y]], i) => {
             const corner = k.startsWith("c3");
             const w = corner ? 58 : 66;

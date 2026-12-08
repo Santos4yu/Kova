@@ -7,6 +7,7 @@ import { statByKey } from "@/data/stats";
 import { DefenseVsPosition, Injuries, OffenseVsDefense } from "@/research/Matchup";
 import { LineMoves } from "@/research/PrizePicks";
 import { ShotChart } from "@/research/ShotChart";
+import { StartersVs } from "@/research/StartersVs";
 
 // The matchup column: Matchup (defense vs position, offense vs defense),
 // Shooting (the shot chart), Lines (PrizePicks line movement for the picked
@@ -42,6 +43,7 @@ export function SideTabs({ player, stat }) {
           {tab === "matchup" && (
             <>
               <DefenseVsPosition opp={player.opp} pos={player.pos} stat={stat} />
+              <StartersVs opp={player.opp} pos={player.pos} stat={stat} exclude={player.name} />
               <OffenseVsDefense team={player.team} opp={player.opp} />
             </>
           )}

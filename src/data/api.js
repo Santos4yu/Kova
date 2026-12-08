@@ -1,6 +1,6 @@
 // Where Kova gets its data. For now these answer from sample.js; when the
 // existing data code is connected they call it instead, with the same shapes.
-import { DEFAULT_LINES, DVP, FULL_NAMES, GAME_LOGS, INJURIES, LEAGUE_PACE, LEAGUE_ZONES, MONEYLINES, PLAYERS, SHOTS, TEAM_RANKS, TEAMS, TRENDS, USAGE, ZONE_DEFENSE } from "./sample";
+import { DEFAULT_LINES, DVP, FULL_NAMES, GAME_LOGS, INJURIES, LEAGUE_PACE, LEAGUE_ZONES, MONEYLINES, PLAYERS, SHOTS, STARTERS_VS, TEAM_RANKS, TEAMS, TRENDS, USAGE, ZONE_DEFENSE } from "./sample";
 
 export const players = (league) => PLAYERS.filter((p) => !league || p.league === league);
 export const player = (id) => PLAYERS.find((p) => p.id === id);
@@ -15,6 +15,7 @@ export const leagueZones = () => LEAGUE_ZONES;
 export const leaguePace = () => LEAGUE_PACE;
 export const usage = (id) => USAGE[id] || null;
 export const fullName = (short) => FULL_NAMES[short] || short;
+export const startersVs = (team, pos) => STARTERS_VS[team]?.[pos] || [];
 export const team = (abbr) => TEAMS[abbr] || { name: abbr, color: "#2b2d35" };
 export const defaultLine = (stat) => DEFAULT_LINES[stat] ?? 0.5;
 // PrizePicks for one player and stat, in the shapes the existing code gives:

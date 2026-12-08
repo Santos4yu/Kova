@@ -204,6 +204,75 @@ export const USAGE = {
   "nba-tatum": { season: 29.1, l5: 28.4 },
 };
 
+// Starters at each position who faced each team this season, newest first,
+// in the shape the existing code gives: context.position_log (the team's
+// games one at a time, the opponents at that position with minutes and
+// stats, kept to those who started: the box score's starter flag) joined
+// with line_archive (the last standard PrizePicks line before each game,
+// "player|stat" by game day; missing on days the site wasn't running).
+// Placeholder starting lineups (two guards, two forwards, a center).
+const LINEUPS = {
+  ATL: { G: ["Trae Young", "Dyson Daniels"], F: ["Jalen Johnson", "Zaccharie Risacher"], C: ["Onyeka Okongwu"] },
+  PHI: { G: ["Tyrese Maxey", "VJ Edgecombe"], F: ["Paul George", "Kelly Oubre Jr."], C: ["Joel Embiid"] },
+  NYK: { G: ["Jalen Brunson", "Josh Hart"], F: ["Mikal Bridges", "OG Anunoby"], C: ["Karl-Anthony Towns"] },
+  CLE: { G: ["Darius Garland", "Donovan Mitchell"], F: ["Evan Mobley", "De'Andre Hunter"], C: ["Jarrett Allen"] },
+  DET: { G: ["Cade Cunningham", "Jaden Ivey"], F: ["Ausar Thompson", "Tobias Harris"], C: ["Jalen Duren"] },
+  CHA: { G: ["LaMelo Ball", "Kon Knueppel"], F: ["Brandon Miller", "Miles Bridges"], C: ["Moussa Diabate"] },
+  MIL: { G: ["Kevin Porter Jr.", "Ryan Rollins"], F: ["Giannis Antetokounmpo", "Kyle Kuzma"], C: ["Myles Turner"] },
+  CHI: { G: ["Josh Giddey", "Coby White"], F: ["Matas Buzelis", "Patrick Williams"], C: ["Nikola Vucevic"] },
+  ORL: { G: ["Jalen Suggs", "Desmond Bane"], F: ["Paolo Banchero", "Franz Wagner"], C: ["Wendell Carter Jr."] },
+  MIA: { G: ["Tyler Herro", "Davion Mitchell"], F: ["Andrew Wiggins", "Norman Powell"], C: ["Bam Adebayo"] },
+  TOR: { G: ["Immanuel Quickley", "RJ Barrett"], F: ["Scottie Barnes", "Brandon Ingram"], C: ["Jakob Poeltl"] },
+  BOS: { G: ["Derrick White", "Payton Pritchard"], F: ["Jaylen Brown", "Jayson Tatum"], C: ["Neemias Queta"] },
+  LAL: { G: ["Luka Doncic", "Austin Reaves"], F: ["LeBron James", "Rui Hachimura"], C: ["Deandre Ayton"] },
+  GSW: { G: ["Stephen Curry", "Brandin Podziemski"], F: ["Jimmy Butler", "Draymond Green"], C: ["Quinten Post"] },
+  DEN: { G: ["Jamal Murray", "Christian Braun"], F: ["Aaron Gordon", "Cameron Johnson"], C: ["Nikola Jokic"] },
+  NOP: { G: ["Jordan Poole", "Dejounte Murray"], F: ["Zion Williamson", "Trey Murphy III"], C: ["Yves Missi"] },
+};
+const PER_GAME = { G: 2, F: 2, C: 1 };
+const POS_BASE = {
+  G: { min: 34, pts: 21, reb: 4.2, ast: 6.2, tpm: 2.6, stl: 1.1, blk: 0.3, tov: 2.6 },
+  F: { min: 33, pts: 19, reb: 7, ast: 3.6, tpm: 1.8, stl: 1, blk: 0.7, tov: 2.1 },
+  C: { min: 31, pts: 16, reb: 10.5, ast: 3, tpm: 0.7, stl: 0.8, blk: 1.4, tov: 2 },
+};
+let seed3 = 23;
+const rnd3 = () => {
+  seed3 = (seed3 * 69621) % 2147483647;
+  return seed3 / 2147483647;
+};
+const halfLine = (x) => Math.max(0.5, Math.floor(x) + 0.5);
+function startersFor(team, pos) {
+  const faced = Object.keys(LINEUPS).filter((t) => t !== team);
+  const games = [];
+  for (let i = 0; i < 13; i++) {
+    const date = new Date(2026, 11, 6 - Math.round(i * 2.6));
+    const oppTeam = faced[(i * 5 + team.length) % faced.length];
+    const home = rnd3() > 0.5; // home for the team they faced
+    const archived = rnd3() > 0.12;
+    for (const name of LINEUPS[oppTeam][pos]) {
+      const b = POS_BASE[pos];
+      const form = 0.8 + rnd3() * 0.45;
+      const avgOf = (k) => b[k] * form;
+      const play = (k, spread) => Math.max(0, Math.round(avgOf(k) + (rnd3() - 0.45) * spread));
+      const row = { date: date.toISOString().slice(0, 10), name, team: oppTeam, atTeam: !home, started: true, min: play("min", 10) };
+      for (const [k, sp] of [["pts", 16], ["reb", 7], ["ast", 6], ["tpm", 4], ["stl", 2], ["blk", 2], ["tov", 3]]) row[k] = play(k, sp);
+      row.lines = archived
+        ? {
+            pts: halfLine(avgOf("pts")), reb: halfLine(avgOf("reb")), ast: halfLine(avgOf("ast")), tpm: halfLine(avgOf("tpm") - 0.3),
+            stl: 0.5, blk: 0.5, tov: halfLine(avgOf("tov") - 0.4),
+            pra: halfLine(avgOf("pts") + avgOf("reb") + avgOf("ast")), pr: halfLine(avgOf("pts") + avgOf("reb")),
+            pa: halfLine(avgOf("pts") + avgOf("ast")), ra: halfLine(avgOf("reb") + avgOf("ast")),
+          }
+        : null;
+      games.push(row);
+    }
+  }
+  return games;
+}
+export const STARTERS_VS = Object.fromEntries(
+  ["BOS", "NYK", "NOP", "LAL", "DEN", "GSW"].map((team) => [team, Object.fromEntries(["G", "F", "C"].map((pos) => [pos, startersFor(team, pos)]))]),
+);
+
 export const DEFAULT_LINES = { pts: 26.5, reb: 3.5, ast: 6.5, tpm: 2.5, pra: 36.5, pr: 29.5, pa: 33.5, ra: 10.5, stl: 0.5, blk: 0.5, tov: 2.5 };
 
 export const TRENDS = [

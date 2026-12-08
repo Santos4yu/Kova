@@ -73,6 +73,13 @@ shift included usage, so +0.9 usage plus +0.6 defense hit the cap.
   should be red green should be green yellow is yellow ... be normal"):
   #1-6 #22c55e, #7-12 #4caf50, #13-18 #eab308, #19-24 #f97316, #25-30
   #ef4444, solid; rank numbers on the court are dark for contrast.
+- Then (owner, with a competitor's shot chart: "1-6 is red but ours would
+  be green they do 1 tough - 30 weak"): the shot chart alone now shows the
+  data's own zone rank, #1 = toughest (allows the lowest FG%, red) to #30 =
+  weakest (green): #1-6 red, #7-12 orange, #13-18 yellow, #19-24 and #25-30
+  greens. Every other defense rank (defense vs position, Trends "Soft D
+  #N") still reads #1 = allows the most, per the v13 rule; ask the owner
+  before flipping those too.
 
 ### Dec 8: speed on phones (slow loads, Trends stuck, "Couldn't load")
 

@@ -1,4 +1,4 @@
-// The account button's panel. For now it holds the color choice (three
+// The account button's panel. For now it holds the color choice (four
 // palettes); sign-in joins it when accounts are connected.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, UserRound } from "lucide-react";
@@ -7,6 +7,7 @@ import { ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export const PALETTES = [
+  { value: "graphite", label: "Graphite", swatch: "linear-gradient(135deg, #8e8e93, #1c1c1e)" },
   { value: "ocean", label: "Ocean", swatch: "linear-gradient(135deg, #14b8b6, #163f8f)" },
   { value: "dusk", label: "Dusk", swatch: "linear-gradient(135deg, #7b4dff, #f0588c)" },
   { value: "ember", label: "Ember", swatch: "linear-gradient(135deg, #ff8a3d, #a82a6c)" },

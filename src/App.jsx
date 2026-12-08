@@ -18,24 +18,25 @@ const TABS = [
   { value: "moneylines", title: "Moneylines", icon: CircleDollarSign },
 ];
 
-// Palette: picked in the account panel (or ?theme=ocean|dusk|ember),
-// remembered on this device.
+// Palette: picked in the account panel (or ?theme=graphite|ocean|dusk|ember),
+// remembered on this device. Graphite is the default; the saved choice uses
+// a new key so earlier picks (ocean was the old default) start on graphite.
 const PALETTE_KEYS = PALETTES.map((p) => p.value);
 function usePalette() {
   const [palette, setPalette] = useState(() => {
     const asked = new URLSearchParams(location.search).get("theme");
     let saved = null;
     try {
-      saved = localStorage.getItem("kova_palette");
+      saved = localStorage.getItem("kova_palette_v2");
     } catch {
       /* storage off: the palette just isn't remembered */
     }
-    return PALETTE_KEYS.includes(asked) ? asked : PALETTE_KEYS.includes(saved) ? saved : "ocean";
+    return PALETTE_KEYS.includes(asked) ? asked : PALETTE_KEYS.includes(saved) ? saved : "graphite";
   });
   useEffect(() => {
     document.documentElement.dataset.palette = palette;
     try {
-      localStorage.setItem("kova_palette", palette);
+      localStorage.setItem("kova_palette_v2", palette);
     } catch {
       /* storage off */
     }
@@ -52,8 +53,8 @@ function Logo() {
   return (
     <a className="logo" href="#research" aria-label="Kova home">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#ff7a33" />
-        <path d="M11 8.5v15M11 16.5l8.5-8M14.2 13.6l6.3 9.9" fill="none" stroke="#17100b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <rect width="32" height="32" rx="9" style={{ fill: "var(--logo)" }} />
+        <path d="M11 8.5v15M11 16.5l8.5-8M14.2 13.6l6.3 9.9" fill="none" style={{ stroke: "var(--logo-ink)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span>kova</span>
     </a>

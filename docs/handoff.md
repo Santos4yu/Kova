@@ -7,7 +7,8 @@ Read this before starting. Newest notes go at the top of "Log".
 - Plain words, one step at a time, exact taps; they mostly use a phone and
   get lost easily. Use they/them. Their local time is UTC-7.
 - When they ask a question, answer it; don't change code unasked.
-- Look: colorful glass, smooth calm motion, compact and clean. Never AI-
+- Look (Dec 8): graphite glass (black, greys, white, like a Mac's dark
+  mode), smooth calm motion, compact and clean. (Was colorful glass.) Never AI-
   looking: no glows, gradient text, neon badges, white pill switches, white
   edge lines, little side color stripes, or explanatory footnotes under
   cards. Competitor screenshots are references for what to show only;
@@ -55,6 +56,21 @@ Read this before starting. Newest notes go at the top of "Log".
   address (keeps it awake and the line history filling).
 
 ## Log
+
+### Dec 8: Graphite look (default)
+
+Owner: "I hate the color make it premium like grey black white glass like
+a MacBook OS". New palette `graphite`, now the default (styles.css `:root`):
+near-black base (#0a0a0b), a soft grey glow at the top instead of the
+colored band, neutral see-through panels, white text and a white accent
+(selected chips are a soft white fill with a faint edge; buttons like Done
+are white with dark text), white logo tile with a black K (logo colors are
+`--logo` / `--logo-ink`; the old palettes keep the orange one). The favicon
+and the phone's theme color are graphite too. Ocean, Dusk and Ember stay
+in the account panel's Colors. The saved choice moved to the
+`kova_palette_v2` key so everyone (ocean was the old default) starts on
+graphite. Data colors (green over / red under, score tones, shot chart)
+are unchanged.
 
 ### Dec 8: Kova score rates only the matchup; plain shot-chart colors
 

@@ -1,8 +1,34 @@
 @import "tailwindcss";
 
-/* Kova: tinted glass panels over a colored band and soft color fields.
-   Three palettes (data-palette on <html>): ocean (default), dusk, ember. */
+/* Kova: glass panels over a soft wallpaper. Four palettes (data-palette
+   on <html>): graphite (default: black, greys and white, like a Mac's dark
+   mode), ocean, dusk, ember. */
 :root,
+:root[data-palette="graphite"] {
+  --base: #0a0a0b;
+  --band: radial-gradient(120% 100% at 50% 0%, #3a3b40 0%, #232428 45%, #111113 100%);
+  --band-a: #c7c7cc;
+  --blob-1: rgba(255, 255, 255, 0.045);
+  --blob-2: rgba(170, 174, 184, 0.06);
+  --blob-3: rgba(255, 255, 255, 0.03);
+  --panel: rgba(30, 30, 33, 0.62);
+  --panel-hi: rgba(58, 58, 63, 0.46);
+  --float: rgba(38, 38, 42, 0.8);
+  --bar: rgba(12, 12, 14, 0.3);
+  --stroke: rgba(255, 255, 255, 0.07);
+  --tile: rgba(255, 255, 255, 0.05);
+  --tile-2: rgba(255, 255, 255, 0.085);
+  --tile-3: rgba(255, 255, 255, 0.15);
+  --text: #f5f5f7;
+  --dim: rgba(235, 235, 245, 0.64);
+  --mute: rgba(235, 235, 245, 0.4);
+  --accent: #f5f5f7;
+  --on-accent: #111113;
+  --accent-soft: rgba(255, 255, 255, 0.12);
+  --accent-line: rgba(255, 255, 255, 0.1);
+  --logo: #f5f5f7;
+  --logo-ink: #111113;
+}
 :root[data-palette="ocean"] {
   --base: #061321;
   --band: linear-gradient(118deg, #14b8b6 0%, #0c86b0 42%, #163f8f 100%);
@@ -66,9 +92,13 @@
   --accent: #ffc03d;
   --on-accent: #241604;
 }
-:root {
+:root[data-palette="ocean"], :root[data-palette="dusk"], :root[data-palette="ember"] {
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 62%, transparent);
+  --logo: #ff7a33;
+  --logo-ink: #17100b;
+}
+:root {
   --hit: #3ee38f;
   --hit-hi: #6ff2ae;
   --hit-lo: #1fbf72;
@@ -169,9 +199,9 @@ h1, h2 { margin: 0; }
 
 /* account panel */
 .account { position: relative; }
-.account-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 236px; padding: 12px; border-radius: 18px; transform-origin: top right; }
+.account-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 284px; padding: 12px; border-radius: 18px; transform-origin: top right; }
 .account-l { margin: 0 2px 10px; color: var(--mute); font: 600 11.5px/1 var(--font); }
-.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .swatch { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 4px 9px; border: 0; border-radius: 13px; background: var(--tile); color: var(--dim); font: 600 12px/1 var(--font); transition: background 0.2s, color 0.2s; }
 .swatch:hover { background: var(--tile-2); color: var(--text); }
 .swatch.is-on { background: var(--tile-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent-line); }

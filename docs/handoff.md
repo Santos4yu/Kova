@@ -55,6 +55,14 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: no zooming on phones
+
+Owner: "remove zooming in and out for mobile ... so it feels like an actual
+app". The viewport tag has `maximum-scale=1, user-scalable=no`; iPhone
+Safari ignores that, so src/main.jsx also stops its pinch gestures
+(gesturestart/change/end and two-finger touchmove), and `touch-action:
+pan-x pan-y` on html turns off double-tap zoom. Scrolling still works.
+
 ### Dec 8: Kova built (first in private-research/kova, then moved here)
 
 The owner wants a new, simpler site, "nothing to that old website", named

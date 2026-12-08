@@ -30,7 +30,9 @@ const verdict = (rank) => (rank >= 19 ? { key: "soft", label: "Soft spot" } : ra
 // Half court, 10 units a foot, baseline at the bottom. The corners are drawn
 // a little wider than life so their numbers fit.
 const HOOP = { x: 250, y: 418 };
-const LABELS = { ab3: [250, 118], c3l: [36, 404], c3r: [464, 404], mid: [250, 246], paint: [250, 318], ra: [250, 438] };
+const ARC = "M60 470 L60 300 A224 224 0 0 1 440 300 L440 470";
+const RA = `M200 470 L200 ${HOOP.y} A50 50 0 0 1 300 ${HOOP.y} L300 470`;
+const LABELS = { ab3: [250, 108], c3l: [30, 392], c3r: [470, 392], mid: [250, 238], paint: [250, 322], ra: [250, 432] };
 
 function weighted(keys, shots, zd) {
   let made = 0;
@@ -95,33 +97,56 @@ export function ShotChart({ playerId, opp, delay }) {
         <svg viewBox="0 0 500 470" role="img" aria-label={`Share of made shots by zone, colored by ${opp}'s defense rank in each zone`}>
           <motion.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
             <rect x="0" y="0" width="500" height="470" style={fill("ab3")} />
-            <rect x="0" y="331" width="70" height="139" style={fill("c3l")} />
-            <rect x="430" y="331" width="70" height="139" style={fill("c3r")} />
-            <path d={`M70 470 L70 331 A200 200 0 0 1 430 331 L430 470 Z`} style={fill("mid")} />
-            <rect x="175" y="270" width="150" height="200" style={fill("paint")} />
-            <path d={`M205 470 L205 ${HOOP.y} A45 45 0 0 1 295 ${HOOP.y} L295 470 Z`} style={fill("ra")} />
+            <rect x="0" y="300" width="60" height="170" style={fill("c3l")} />
+            <rect x="440" y="300" width="60" height="170" style={fill("c3r")} />
+            <path d={`${ARC} Z`} style={fill("mid")} />
+            <rect x="170" y="280" width="160" height="190" style={fill("paint")} />
+            <path d={`${RA} Z`} style={fill("ra")} />
           </motion.g>
           <g className="court-lines">
-            <rect x="2" y="2" width="496" height="466" rx="6" />
-            <path d="M70 470 L70 331 A200 200 0 0 1 430 331 L430 470" />
-            <rect x="175" y="270" width="150" height="200" />
-            <path d={`M205 470 L205 ${HOOP.y} A45 45 0 0 1 295 ${HOOP.y} L295 470`} />
+            <rect x="2" y="2" width="496" height="466" rx="14" />
+            <path d={ARC} />
+            <rect x="170" y="280" width="160" height="190" />
+            <path d={RA} />
+            <path d="M226 470 h48" className="court-rim" />
           </g>
-          {Object.entries(LABELS).map(([k, [x, y]], i) => (
-            <motion.g key={k} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...t, delay: reduce ? 0 : 0.08 + i * 0.04 }}>
-              <rect className="court-pill" x={x - (k.startsWith("c3") ? 30 : 34)} y={y - 24} width={k.startsWith("c3") ? 60 : 68} height="46" rx="12" />
-              <text className="court-pct" x={x} y={y - 2} textAnchor="middle">
-                {share(k)}%
-              </text>
-              <text className="court-rank" x={x} y={y + 15} textAnchor="middle">
-                #{zd[k][1]}
-              </text>
-            </motion.g>
-          ))}
+          {Object.entries(LABELS).map(([k, [x, y]], i) => {
+            const corner = k.startsWith("c3");
+            const w = corner ? 52 : 66;
+            return (
+              <motion.g key={k} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...t, delay: reduce ? 0 : 0.08 + i * 0.04 }}>
+                <rect className="court-pill" x={x - w / 2} y={y - 27} width={w} height="52" rx="13" />
+                <text className="court-pct" x={x} y={y - 4} textAnchor="middle">
+                  {share(k)}%
+                </text>
+                <rect x={x - 17} y={y + 4} width="34" height="16" rx="8" style={{ fill: colorOf(zd[k][1]) }} />
+                <text className="court-rank" x={x} y={y + 16} textAnchor="middle">
+                  #{zd[k][1]}
+                </text>
+              </motion.g>
+            );
+          })}
         </svg>
       </div>
+      <div className="zones">
+        {Object.keys(ZONES)
+          .slice()
+          .sort((a, b) => shots[b][0] - shots[a][0])
+          .map((k) => (
+            <div className="zone" key={k}>
+              <span className="zone-name">{ZONES[k]}</span>
+              <span className="zone-pct">{share(k)}%</span>
+              <span className="zone-rank" style={{ "--c": colorOf(zd[k][1]) }}>
+                #{zd[k][1]}
+              </span>
+              <span className="zone-bar">
+                <motion.i style={{ background: colorOf(zd[k][1]) }} initial={reduce ? false : { width: 0 }} animate={{ width: `${share(k)}%` }} transition={t} />
+              </span>
+            </div>
+          ))}
+      </div>
       <div className="court-legend">
-        <span>{opp} rank by zone, 1 toughest</span>
+        <span>{opp} defense rank by zone (1 = toughest)</span>
         {BUCKETS.map((b) => (
           <span key={b.label} className="court-key">
             <i style={{ background: b.color }} />

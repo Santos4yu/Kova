@@ -58,7 +58,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
                   {!dense && gh - h >= 30 ? <span className="ghost-val">{ghost}</span> : null}
                 </motion.div>
               )}
-              <span className="bar-val">{v}</span>
+              <span className={cn("bar-val", ghost != null && (hit ? "good" : "bad"))}>{v}</span>
               <motion.div className={cn("bar", hit ? "is-hit" : "is-miss")} initial={reduce ? false : { height: 0 }} animate={{ height: h }} transition={{ ...t, delay }}>
                 {parts.length > 1 &&
                   parts

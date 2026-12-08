@@ -5,10 +5,12 @@ import { useRef, useState } from "react";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Popover } from "@/components/ui/Popover";
 import { RangeSlider } from "@/components/ui/RangeSlider";
+import { Segmented } from "@/components/ui/Segmented";
 import { cn } from "@/lib/utils";
 
 export const MINUTES = [0, 48];
-export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", margin: "any" };
+export const MARGIN = [0, 40];
+export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN };
 
 export const REST_OPTIONS = [
   { value: "any", label: "Any" },
@@ -17,13 +19,10 @@ export const REST_OPTIONS = [
   { value: 2, label: "2 days" },
   { value: 3, label: "3+ days" },
 ];
-export const MARGIN_OPTIONS = [
-  { value: "any", label: "Any" },
+export const RESULT_OPTIONS = [
+  { value: "any", label: "Win or loss" },
   { value: "win", label: "Wins" },
   { value: "loss", label: "Losses" },
-  { value: "win10", label: "Won by 10+" },
-  { value: "loss10", label: "Lost by 10+" },
-  { value: "close", label: "Within 5" },
 ];
 
 // One game against the filters (everything but teammates, which the
@@ -36,11 +35,10 @@ export function passes(g, f) {
   if (g.min < f.minutes[0] || g.min > f.minutes[1]) return false;
   if (f.rest !== "any" && (f.rest === 3 ? g.rest < 3 : g.rest !== f.rest)) return false;
   const m = g.margin ?? 0;
-  if (f.margin === "win" && m <= 0) return false;
-  if (f.margin === "loss" && m >= 0) return false;
-  if (f.margin === "win10" && m < 10) return false;
-  if (f.margin === "loss10" && m > -10) return false;
-  if (f.margin === "close" && Math.abs(m) > 5) return false;
+  if (f.result === "win" && m <= 0) return false;
+  if (f.result === "loss" && m >= 0) return false;
+  const by = Math.abs(m);
+  if (by < f.margin[0] || (f.margin[1] < MARGIN[1] && by > f.margin[1])) return false;
   return true;
 }
 
@@ -63,7 +61,9 @@ export function FilterBar({ log, filters, set, tonight, fits, onReset }) {
   const moreRef = useRef(null);
   const count = (test) => log.filter(test).length;
   const opps = [...new Set(log.map((g) => g.opp))].sort((a, b) => (a === tonight.opp ? -1 : b === tonight.opp ? 1 : a.localeCompare(b)));
-  const extra = [filters.minutes[0] !== MINUTES[0] || filters.minutes[1] !== MINUTES[1], filters.rest !== "any", filters.margin !== "any"].filter(Boolean).length;
+  const off = (range, full) => range[0] !== full[0] || range[1] !== full[1];
+  const extra = [off(filters.minutes, MINUTES), filters.rest !== "any", filters.result !== "any" || off(filters.margin, MARGIN)].filter(Boolean).length;
+  const marginText = `${filters.margin[0]}–${filters.margin[1]}${filters.margin[1] === MARGIN[1] ? "+" : ""} pts`;
   const seasonNames = { all: "All games", reg: "Regular season", pre: "Preseason", post: "Postseason" };
   const tonightRest = Math.min(tonight.rest, 3);
   return (
@@ -118,8 +118,11 @@ export function FilterBar({ log, filters, set, tonight, fits, onReset }) {
             <Chips options={REST_OPTIONS} value={filters.rest} onChange={(v) => set("rest", v)} tonight={tonightRest} />
           </div>
           <div className="more-row">
-            <div className="more-l">How the game ended</div>
-            <Chips options={MARGIN_OPTIONS} value={filters.margin} onChange={(v) => set("margin", v)} />
+            <div className="more-l">
+              Final margin <span>{filters.result === "win" ? "Won" : filters.result === "loss" ? "Lost" : "Won or lost"} by {marginText}</span>
+            </div>
+            <Segmented label="Result" size="sm" stretch options={RESULT_OPTIONS} value={filters.result} onChange={(v) => set("result", v)} className="more-seg" />
+            <RangeSlider label="Margin" min={MARGIN[0]} max={MARGIN[1]} value={filters.margin} onChange={(v) => set("margin", v)} />
           </div>
           <div className="more-foot">
             <span>

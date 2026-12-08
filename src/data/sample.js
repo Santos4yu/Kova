@@ -19,11 +19,11 @@ export const TEAMS = {
 };
 
 export const PLAYERS = [
-  { id: "nba-brunson", league: "NBA", name: "Jalen Brunson", team: "NYK", position: "Guard", pos: "G", opp: "BOS", home: true, next: "vs BOS · 7:30 PM", out: ["Towns"], rest: 1 },
-  { id: "nba-jokic", league: "NBA", name: "Nikola Jokic", team: "DEN", position: "Center", pos: "C", opp: "LAL", home: false, next: "@ LAL · 10:00 PM", out: [], rest: 2 },
-  { id: "nba-curry", league: "NBA", name: "Stephen Curry", team: "GSW", position: "Guard", pos: "G", opp: "NOP", home: false, next: "@ NOP · 8:00 PM", out: ["Green"], rest: 0 },
-  { id: "nba-tatum", league: "NBA", name: "Jayson Tatum", team: "BOS", position: "Forward", pos: "F", opp: "NYK", home: false, next: "@ NYK · 7:30 PM", out: [], rest: 1 },
-  { id: "nfl-kelce", league: "NFL", name: "Travis Kelce", team: "KC", position: "Tight end", pos: "TE", opp: "BUF", home: true, next: "vs BUF · Sun 4:25 PM", out: [] },
+  { id: "nba-brunson", espnId: 3934672, league: "NBA", name: "Jalen Brunson", team: "NYK", position: "Guard", pos: "G", opp: "BOS", home: true, next: "vs BOS · 7:30 PM", out: ["Towns"], rest: 1 },
+  { id: "nba-jokic", espnId: 3112335, league: "NBA", name: "Nikola Jokic", team: "DEN", position: "Center", pos: "C", opp: "LAL", home: false, next: "@ LAL · 10:00 PM", out: [], rest: 2 },
+  { id: "nba-curry", espnId: 3975, league: "NBA", name: "Stephen Curry", team: "GSW", position: "Guard", pos: "G", opp: "NOP", home: false, next: "@ NOP · 8:00 PM", out: ["Green"], rest: 0 },
+  { id: "nba-tatum", espnId: 4065648, league: "NBA", name: "Jayson Tatum", team: "BOS", position: "Forward", pos: "F", opp: "NYK", home: false, next: "@ NYK · 7:30 PM", out: [], rest: 1 },
+  { id: "nfl-kelce", espnId: 15847, league: "NFL", name: "Travis Kelce", team: "KC", position: "Tight end", pos: "TE", opp: "BUF", home: true, next: "vs BUF · Sun 4:25 PM", out: [] },
 ];
 
 const OPPS = ["MIA", "@ORL", "PHI", "@CHI", "BOS", "@TOR", "IND", "@CLE", "MIL", "@ATL", "CHA", "@DET", "BKN", "@WAS", "BOS", "@MIA", "ORL", "@PHI", "TOR", "@BOS"];

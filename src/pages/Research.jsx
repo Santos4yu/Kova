@@ -1,6 +1,6 @@
 import { Minus, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Avatar } from "@/components/ui/Avatar";
+import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import * as api from "@/data/api";
 import { statByKey, valueOf } from "@/data/stats";
@@ -91,13 +91,13 @@ function PlayerResearch({ player, start }) {
     setFilters(NO_FILTERS);
     setActive(new Set());
   };
-  const tonight = { label: `${player.home ? "" : "@"}${player.opp}` };
+  const tonight = { label: `${player.home ? "" : "@"}${player.opp}`, opp: player.opp };
 
   return (
     <div className="research">
       <div className="research-main">
         <Glass className="panel panel-main">
-          <PlayerHead player={player} teamColor={api.team(player.team).color} line={line} statLabel={info.label} />
+          <PlayerHead player={player} line={line} statLabel={info.label} />
           <StatChips value={stat} onChange={pickStat} />
           <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
           <WindowCards windows={windows} value={win} onChange={setWin} />
@@ -114,7 +114,7 @@ function PlayerResearch({ player, start }) {
               </button>
             </div>
           </div>
-          <TrendChart games={shown} stat={stat} line={line} tonight={win === "h2h" ? null : tonight} />
+          <TrendChart games={shown} stat={stat} line={line} league={player.league} tonight={win === "h2h" ? null : tonight} />
         </Glass>
         <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} />
         <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} />
@@ -135,7 +135,7 @@ function Watch({ league, onPick }) {
       <div className="watch">
         {list.map((p) => (
           <button type="button" className="watch-item" key={p.id} onClick={() => onPick(p.id)}>
-            <Avatar name={p.name} team={p.team} color={api.team(p.team).color} size={40} />
+            <PlayerPhoto player={p} height={44} />
             <span>
               <strong>{p.name}</strong>
               <small>{p.next}</small>

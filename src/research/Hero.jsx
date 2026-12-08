@@ -1,5 +1,6 @@
 import { LayoutGroup, motion } from "motion/react";
-import { Avatar } from "@/components/ui/Avatar";
+import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { TeamLogo } from "@/components/ui/TeamLogo";
 import { CountUp } from "@/components/ui/CountUp";
 import { NBA_STATS } from "@/data/stats";
 import { useSpring } from "@/lib/motion";
@@ -24,13 +25,20 @@ export function StatChips({ value, onChange }) {
   );
 }
 
-export function PlayerHead({ player, teamColor, line, statLabel }) {
+export function PlayerHead({ player, line, statLabel }) {
+  const [where, ...time] = player.next.split(" · ");
   return (
     <div className="who">
-      <Avatar name={player.name} src={player.headshot} team={player.team} color={teamColor} size={60} />
       <div className="who-copy">
         <p className="who-game">
-          {player.team} · {player.next}
+          <TeamLogo abbr={player.team} league={player.league} size={18} />
+          <span>{player.team}</span>
+          <span className="who-dot">·</span>
+          <span>{where.startsWith("@") ? "@" : "vs"}</span>
+          <TeamLogo abbr={player.opp} league={player.league} size={18} />
+          <span>{player.opp}</span>
+          <span className="who-dot">·</span>
+          <span>{time.join(" · ")}</span>
         </p>
         <h1>
           {player.name} <small>{player.pos}</small>
@@ -39,6 +47,7 @@ export function PlayerHead({ player, teamColor, line, statLabel }) {
           {statLabel} · <b>Over {line}</b>
         </p>
       </div>
+      <PlayerPhoto player={player} height={96} className="who-photo" />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import { Segmented } from "@/components/ui/Segmented";
+import { TeamLogo } from "@/components/ui/TeamLogo";
 import * as api from "@/data/api";
 import { partsOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
@@ -31,7 +32,15 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
   const reduce = useReducedMotion();
   return (
     <Glass className="panel o-dvp" delay={delay}>
-      <PanelHead title="Defense vs position" aside={api.team(opp).name} />
+      <PanelHead
+        title="Defense vs position"
+        aside={
+          <span className="aside-team">
+            <TeamLogo abbr={opp} size={18} />
+            {api.team(opp).name}
+          </span>
+        }
+      />
       <div className="dvp-tools">
         {positions.length > 1 ? (
           <Segmented label="Position" size="sm" options={positions.map((p) => ({ value: p, label: POS_NAME[p] || p }))} value={position} onChange={setPosition} />
@@ -112,19 +121,17 @@ export function OffenseVsDefense({ team, opp, delay }) {
   const theirs = api.teamRanks(opp);
   const reduce = useReducedMotion();
   if (!ours || !theirs) return null;
-  const a = api.team(team);
-  const b = api.team(opp);
   return (
     <Glass className="panel o-ovd" delay={delay}>
       <PanelHead title="Offense vs defense" />
       <div className="ovd-head">
         <span>
-          <i style={{ background: a.color }} />
+          <TeamLogo abbr={team} size={20} />
           {team} offense
         </span>
         <span>
           {opp} defense
-          <i style={{ background: b.color }} />
+          <TeamLogo abbr={opp} size={20} />
         </span>
       </div>
       <div className="ovd">
@@ -174,7 +181,15 @@ export function Injuries({ team, opp, delay }) {
         label="Team"
         size="sm"
         stretch
-        options={[opp, team].map((t) => ({ value: t, label: `${t} · ${counts[t]}` }))}
+        options={[opp, team].map((t) => ({
+          value: t,
+          label: (
+            <span className="inj-team">
+              <TeamLogo abbr={t} size={16} />
+              {t} · {counts[t]}
+            </span>
+          ),
+        }))}
         value={side}
         onChange={setSide}
         className="inj-switch"

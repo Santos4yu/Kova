@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { Avatar } from "@/components/ui/Avatar";
+import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Glass } from "@/components/ui/Glass";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
@@ -69,7 +69,7 @@ export function Trends({ league, onOpen }) {
                   initial={reduce ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0, transition: { ...softSpring, delay: reduce ? 0 : i * 0.03 } }}
                 >
-                  <Avatar name={p.name} team={p.team} color={api.team(p.team).color} size={40} />
+                  <PlayerPhoto player={p} height={44} />
                   <span className="trend-who">
                     <strong>
                       {p.name} {soft && <span className="tag tag-soft">Soft D</span>}

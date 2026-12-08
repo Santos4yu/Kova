@@ -5,7 +5,8 @@ import { Command as CommandPrimitive } from "cmdk";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Avatar } from "@/components/ui/Avatar";
+import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { TeamLogo } from "@/components/ui/TeamLogo";
 import { ease } from "@/lib/motion";
 
 const RECENT_KEY = "kova_recent_players_v1";
@@ -104,7 +105,7 @@ export function SearchBar({ players, onSelect, placeholder = "Search a player" }
               <CommandPrimitive.List className="search-list">
                 {entries.map((entry) => (
                   <CommandPrimitive.Item key={entry.id} value={entry.id} onSelect={() => pick(entry)} className="search-item">
-                    <Avatar name={entry.name} src={entry.headshot} size={34} />
+                    <PlayerPhoto player={entry} height={36} />
                     <span className="search-copy">
                       <strong>{entry.name}</strong>
                       <small>
@@ -112,7 +113,7 @@ export function SearchBar({ players, onSelect, placeholder = "Search a player" }
                         {entry.next ? ` · ${entry.next}` : ""}
                       </small>
                     </span>
-                    <span className="search-league">{entry.league}</span>
+                    <TeamLogo abbr={entry.team} league={entry.league} size={22} />
                   </CommandPrimitive.Item>
                 ))}
                 {!entries.length && (

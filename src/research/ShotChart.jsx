@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Glass, PanelHead } from "@/components/ui/Glass";
+import { TeamLogo } from "@/components/ui/TeamLogo";
 import * as api from "@/data/api";
 import { soft } from "@/lib/motion";
 import { cn, ordinal } from "@/lib/utils";
@@ -82,7 +83,14 @@ export function ShotChart({ playerId, opp, delay }) {
   const t = reduce ? { duration: 0 } : soft;
   return (
     <Glass className="panel" delay={delay}>
-      <PanelHead title="Shot chart" aside={`vs ${api.team(opp).name} defense`} />
+      <PanelHead
+        title="Shot chart"
+        aside={
+          <span className="aside-team">
+            vs <TeamLogo abbr={opp} size={18} /> {api.team(opp).name} defense
+          </span>
+        }
+      />
       <div className="court">
         <svg viewBox="0 0 500 470" role="img" aria-label={`Share of made shots by zone, colored by ${opp}'s defense rank in each zone`}>
           <motion.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={t}>

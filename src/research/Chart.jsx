@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
+import { TeamLogo } from "@/components/ui/TeamLogo";
 import { partsOf, statByKey, valueOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ const SEGMENT_LABEL = 22; // a combo's part shows its number when it is this tal
 // combos split into their parts. The area over the line is washed green and
 // under it red; tonight's game waits at the end as a dashed slot. Bars grow
 // in when the page opens and glide when the stat, window or line changes.
-export function TrendChart({ games, stat, line, tonight }) {
+export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
   const reduce = useReducedMotion();
   const list = games.slice().reverse();
   const parts = partsOf(stat);
@@ -77,6 +78,7 @@ export function TrendChart({ games, stat, line, tonight }) {
           const [, m, d] = game.date.split("-");
           return (
             <div key={game.date}>
+              <TeamLogo abbr={game.opp} league={league} size={dense ? 14 : 20} />
               <b>
                 {game.home ? "" : "@"}
                 {game.opp}
@@ -87,6 +89,7 @@ export function TrendChart({ games, stat, line, tonight }) {
         })}
         {tonight && (
           <div className="axis-next">
+            <TeamLogo abbr={tonight.opp} league={league} size={dense ? 14 : 20} />
             <b>{tonight.label}</b>
             {!dense && <span>Tonight</span>}
           </div>

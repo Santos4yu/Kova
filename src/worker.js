@@ -10,7 +10,7 @@
 //   - older or missing: fetched from Render (UPSTREAM_TIMEOUT at most); if
 //     Render fails or is too slow, any copy up to KEEP old is served instead.
 const UPSTREAM = "https://private-research.onrender.com";
-const UPSTREAM_TIMEOUT = 20e3;
+const UPSTREAM_TIMEOUT = 28e3; // a trends rebuild on Render takes ~21-23 s
 const STALE = 60 * 60; // seconds
 const KEEP = 24 * 60 * 60; // seconds
 // Fresh time (seconds) by `resource`.

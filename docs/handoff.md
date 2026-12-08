@@ -23,8 +23,9 @@ Read this before starting. Newest notes go at the top of "Log".
   Pages read `/api/kova` on their own address; the Worker in
   `src/worker.js` (wrangler.jsonc `main`, `run_worker_first: ["/api/*"]`)
   forwards GET/HEAD there to the data server on Render
-  (https://private-research.onrender.com, `DATA_SERVER` var), cached a
-  minute at the edge. Other methods get 405.
+  (https://private-research.onrender.com, `DATA_SERVER` var), kept in
+  Cloudflare's edge cache with stale-while-revalidate (see the Dec 8 speed
+  note in the Log). Other methods get 405.
 - The data server's side is `kova_data.py` in santos4yu/private-research
   (routed by its dev_server.py; see that repo's docs/claude-handoff.md).
   Until that commit is on private-research's main, /api/kova answers 404 on
@@ -55,6 +56,40 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: speed on phones (slow loads, Trends stuck, "Couldn't load")
+
+Measured against the live data server (Dec 8 ~15:40 UTC, warm): /version
+0.6 s; league 0.54 s first, 0.2 s after (98 KB, 21 KB gzipped); trends
+0.19 s; player 0.17-0.2 s (a never-asked player 1.4-1.7 s); starters
+0.2-0.5 s. The data server keeps trends about 16 minutes, and the request
+that lands after it expires rebuilds it while it waits: 21-23 s (seen
+15:41:55). That, Render spin-ups after a restart or deploy, and no time
+limit in the app are why phones sat on skeletons or got "Couldn't load".
+
+Kova side (this repo):
+- Worker (src/worker.js): answers live in Cloudflare's cache (Cache API,
+  per resource: league/trends fresh 60 s, player 120 s, starters 300 s).
+  Fresh: served from the edge (~5-10 ms). Stale up to 1 hour: served at
+  once and refreshed in the background. Older / missing: asks Render with a
+  28 s limit; if Render fails, any copy up to 24 h is served. Header
+  `X-Kova-Cache: fresh | stale | miss | old` shows which.
+- App (src/data/api.js): each request gives up after 12 s and is tried once
+  more (25 s) before the "Try again" card, which now says it's usually back
+  in a few seconds. Skeletons add "Still loading, almost there…" after 6 s.
+- Trends loads together with tonight's games (App prefetch); rows show as
+  soon as they arrive, in hit-rate order with a pulsing score slot, and
+  re-sort by score once, when every player's score is in (no reshuffle per
+  player).
+- Research: the main card paints first; the cards under it and the side
+  column (Matchup/Shooting/Lines/Injuries, and so the starters request)
+  render a moment later (components/ui/Later.jsx).
+- Local check (wrangler dev + Playwright, iPhone 13 and 1366 px): Trends
+  rows 0.45-0.95 s, a player's main card 0.1-0.25 s and the side column
+  0.2-0.3 s after a tap, no sideways scroll, no console errors.
+- Not done: precomputing on the data server's own schedule into KV (needs
+  santos4yu/private-research; this session wasn't allowed to attach it),
+  and the push to main (blocked here; the work is on branch
+  claude/speed-edge-cache).
 ### Dec 8: Trends filter and a cleaner list
 
 Owner (phone screenshot of Trends): "make this look better and add like a

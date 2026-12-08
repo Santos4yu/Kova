@@ -6,8 +6,10 @@ data code on the server side, but nothing here imports from it.
 
 - Read `docs/handoff.md` first: what's built, the owner's rules and what's
   next. Update it when you finish a piece of work.
-- Hosting: the pages on Cloudflare Pages (build `npm run build`, output
-  `dist`, Node from `.nvmrc`), built from `main` on every push. The data
+- Hosting: the pages on Cloudflare (Workers with static assets:
+  `wrangler.jsonc` serves `dist/`; build `npm run build`, deploy
+  `npx wrangler deploy`, Node from `.nvmrc`), built from `main` on every
+  push. The data
   server goes on Render's free plan, kept awake by a cron-job.org timer.
   Push finished, tested work to `main`.
 - Keys and secrets live only in Cloudflare / Render settings. Never in

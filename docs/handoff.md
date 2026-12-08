@@ -26,16 +26,16 @@ Read this before starting. Newest notes go at the top of "Log".
   Cloud's "free" VM was ruled out: its IPv4 address costs about $3.65 a
   month and the owner doesn't want any charge.
 - Next:
-  1. The owner connects this repo to Cloudflare Pages (Workers & Pages ->
-     Create -> Pages -> connect GitHub -> kova; build `npm run build`,
-     output `dist`).
+  1. The owner connects this repo to Cloudflare (they landed in the Workers
+     flow: build `npm run build`, deploy `npx wrangler deploy`; the repo's
+     `wrangler.jsonc` serves `dist/` as static assets, free and unlimited).
   2. The data server on Render: the existing data code (private-research's
      dev_server.py, api/*.py) with Kova's endpoints; the owner pastes the
      keys (they collected Vercel's settings into `.env.render` on their PC;
      21 came out "[SENSITIVE]" and must come from each service; they had
      done ADMIN_PIN and WEB_SECRET_KEY and stopped at the KV keys).
-  3. Point `src/data/api.js` at it (Cloudflare Pages can proxy /api/* to
-     Render so it's one address), set SAMPLE to false, check on the live
+  3. Point `src/data/api.js` at it (a small Worker script in
+     `wrangler.jsonc` can proxy /api/* to Render so it's one address), set SAMPLE to false, check on the live
      site (this workspace can't reach ESPN).
   4. cron-job.org timer every 5 minutes on the Render address.
 

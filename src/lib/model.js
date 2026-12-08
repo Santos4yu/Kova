@@ -152,7 +152,7 @@ export function gradeProp(player, stat, line) {
       key: "defense",
       label: "Defense vs position",
       delta: defDelta,
-      note: defRank ? `${player.opp} allows the ${defRank > 15 ? `${ordinal(31 - defRank)} most` : `${ordinal(defRank)} fewest`} to ${({ G: "guards", F: "forwards", C: "centers" })[player.pos] || "his position"}` : "No defense numbers yet",
+      note: defRank ? `${player.opp} is #${31 - defRank} vs ${({ G: "guards", F: "forwards", C: "centers" })[player.pos] || "his position"}: ${defRank > 15 ? `allows the ${ordinal(31 - defRank)} most` : `allows the ${ordinal(defRank)} fewest`}` : "No defense numbers yet",
     },
     parts.some((k) => k === "pts" || k === "tpm") && {
       key: "shots",

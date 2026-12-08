@@ -5,7 +5,7 @@ import { CountUp } from "@/components/ui/CountUp";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import { partsOf, valueOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
-import { avg, cn, one, ordinal } from "@/lib/utils";
+import { avg, cn } from "@/lib/utils";
 
 export function SplitTiles({ tiles, line }) {
   return (
@@ -76,35 +76,6 @@ export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay }) 
           </motion.div>
         )}
       </AnimatePresence>
-    </Glass>
-  );
-}
-
-const DVP_NAMES = { pts: "Points", reb: "Rebounds", ast: "Assists", tpm: "3-Pointers", stl: "Steals", blk: "Blocks" };
-const rankWord = (rank, teams = 30) => (rank <= teams / 2 ? `${ordinal(rank)} fewest` : `${ordinal(teams + 1 - rank)} most`);
-
-export function Matchup({ opp, posLabel, rows, stat, delay }) {
-  const picked = partsOf(stat);
-  return (
-    <Glass className="panel" delay={delay}>
-      <PanelHead title={`${opp} vs ${posLabel}`} aside="Allowed per game" />
-      {rows ? (
-        <div className="rows">
-          {Object.entries(DVP_NAMES).map(([key, name]) => {
-            const [value, rank] = rows[key] || [0, 15];
-            const tone = rank >= 21 ? "good" : rank <= 10 ? "bad" : "";
-            return (
-              <div className={cn("row", picked.includes(key) && "is-picked")} key={key}>
-                <span className="row-k">{name}</span>
-                <span className="row-v">{one(value)}</span>
-                <span className={cn("row-r", tone)}>{rankWord(rank)}</span>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="empty">No matchup numbers yet.</p>
-      )}
     </Glass>
   );
 }

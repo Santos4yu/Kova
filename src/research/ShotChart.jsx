@@ -3,7 +3,7 @@ import { Glass, PanelHead } from "@/components/ui/Glass";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import * as api from "@/data/api";
 import { soft } from "@/lib/motion";
-import { cn, ordinal } from "@/lib/utils";
+import { cn, easyRank } from "@/lib/utils";
 
 const ZONES = {
   ra: "At the rim",
@@ -16,15 +16,16 @@ const ZONES = {
 const THREES = ["c3l", "c3r", "ab3"];
 const TWOS = ["ra", "paint", "mid"];
 
-// Rank 1 allows the lowest field-goal % (toughest), 30 the highest.
+// Shown easiest first: #1 allows the highest field-goal % in that zone, #30
+// the lowest. (The data's rank is the other way round; easyRank flips it.)
 const BUCKETS = [
-  { to: 6, color: "#f25563", label: "1–6" },
-  { to: 12, color: "#ff8a4c", label: "7–12" },
+  { to: 6, color: "#3ee38f", label: "1–6" },
+  { to: 12, color: "#a6e36b", label: "7–12" },
   { to: 18, color: "#ffc95c", label: "13–18" },
-  { to: 24, color: "#a6e36b", label: "19–24" },
-  { to: 30, color: "#3ee38f", label: "25–30" },
+  { to: 24, color: "#ff8a4c", label: "19–24" },
+  { to: 30, color: "#f25563", label: "25–30" },
 ];
-const colorOf = (rank) => (BUCKETS.find((b) => rank <= b.to) || BUCKETS[4]).color;
+const colorOf = (rank) => (BUCKETS.find((b) => easyRank(rank) <= b.to) || BUCKETS[4]).color;
 const verdict = (rank) => (rank >= 19 ? { key: "soft", label: "Soft spot" } : rank <= 12 ? { key: "tough", label: "Tough spot" } : { key: "even", label: "Even" });
 
 // Half court, baseline at the bottom, drawn to the usual shot-chart
@@ -72,17 +73,17 @@ export function ShotChart({ playerId, opp, delay }) {
     {
       title: "Points",
       rank: weighted(Object.keys(ZONES), shots, zd),
-      text: `${insidePct}% of his makes come inside the arc, ${100 - insidePct}% from three. His busiest zone, ${ZONES[top].toLowerCase()}, faces the ${ordinal(zd[top][1])}-ranked defense there.`,
+      text: `${insidePct}% of his makes come inside the arc, ${100 - insidePct}% from three. His busiest zone, ${ZONES[top].toLowerCase()}, is #${easyRank(zd[top][1])} for ${opp} (${zd[top][0].toFixed(1)}% allowed).`,
     },
     {
       title: "3-pointers",
       rank: weighted(THREES, shots, zd),
-      text: `Most of his threes come from ${ZONES[topThree].toLowerCase().replace(/ 3$/, "")}, where ${opp} ranks ${ordinal(zd[topThree][1])} (${zd[topThree][0].toFixed(1)}% allowed).`,
+      text: `Most of his threes come from ${ZONES[topThree].toLowerCase().replace(/ 3$/, "")}, #${easyRank(zd[topThree][1])} for ${opp} (${zd[topThree][0].toFixed(1)}% allowed).`,
     },
     {
       title: "2-pointers",
       rank: weighted(TWOS, shots, zd),
-      text: `${opp} ranks ${ordinal(zd.ra[1])} at the rim, ${ordinal(zd.paint[1])} in the paint and ${ordinal(zd.mid[1])} from midrange.`,
+      text: `${opp} is #${easyRank(zd.ra[1])} at the rim, #${easyRank(zd.paint[1])} in the paint and #${easyRank(zd.mid[1])} from midrange.`,
     },
   ];
   const fill = (k) => ({ fill: colorOf(zd[k][1]) });
@@ -130,7 +131,7 @@ export function ShotChart({ playerId, opp, delay }) {
                 </text>
                 <rect x={x - 17} y={y + 4} width="34" height="16" rx="8" style={{ fill: colorOf(zd[k][1]) }} />
                 <text className="court-rank" x={x} y={y + 16} textAnchor="middle">
-                  #{zd[k][1]}
+                  #{easyRank(zd[k][1])}
                 </text>
               </motion.g>
             );
@@ -146,7 +147,7 @@ export function ShotChart({ playerId, opp, delay }) {
               <span className="zone-name">{ZONES[k]}</span>
               <span className="zone-pct">{share(k)}%</span>
               <span className="zone-rank" style={{ "--c": colorOf(zd[k][1]) }}>
-                #{zd[k][1]}
+                #{easyRank(zd[k][1])}
               </span>
               <span className="zone-bar">
                 <motion.i style={{ background: colorOf(zd[k][1]) }} initial={reduce ? false : { width: 0 }} animate={{ width: `${share(k)}%` }} transition={t} />
@@ -155,7 +156,7 @@ export function ShotChart({ playerId, opp, delay }) {
           ))}
       </div>
       <div className="court-legend">
-        <span>{opp} defense rank by zone (1 = toughest)</span>
+        <span>{opp} defense rank by zone (#1 allows the most)</span>
         {BUCKETS.map((b) => (
           <span key={b.label} className="court-key">
             <i style={{ background: b.color }} />

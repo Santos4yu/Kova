@@ -12,3 +12,7 @@ export const ordinal = (n) => {
   if (tail >= 11 && tail <= 13) return `${n}th`;
   return n + ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
 };
+
+// Defense ranks are shown easiest first: #1 allows the most. The data keeps
+// the existing code's order (1 = allows the fewest), so screens flip it here.
+export const easyRank = (rank, teams = 30) => teams + 1 - rank;

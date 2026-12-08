@@ -6,7 +6,7 @@ import { TeamLogo } from "@/components/ui/TeamLogo";
 import * as api from "@/data/api";
 import { partsOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
-import { cn, one, ordinal } from "@/lib/utils";
+import { cn, easyRank, one, ordinal } from "@/lib/utils";
 
 const DVP_STATS = [
   ["pts", "Points"],
@@ -22,7 +22,8 @@ const POS_NAME = { G: "Guards", F: "Forwards", C: "Centers" };
 const strength = (rank) => (rank >= 21 ? { key: "soft", label: "Soft" } : rank <= 10 ? { key: "tough", label: "Tough" } : { key: "even", label: "Average" });
 
 // Defense vs position: what tonight's opponent allows to the player's
-// position, for the season and its last 10 and 5 games.
+// position, for the season and its last 10 and 5 games. Ranks show easiest
+// first (#1 allows the most).
 export function DefenseVsPosition({ opp, pos, stat, delay }) {
   const positions = api.positionsFor(opp);
   const [position, setPosition] = useState(positions.includes(pos) ? pos : positions[0]);
@@ -85,7 +86,7 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
                 </span>
                 {["szn", "l10", "l5"].map((w) => (
                   <span key={w} className={cn("dvp-rank", `is-${strength(row[w][1]).key}`, w === win && "is-on")}>
-                    {ordinal(row[w][1])}
+                    #{easyRank(row[w][1])}
                   </span>
                 ))}
                 <span className={cn("tag", `tag-${s.key}`)}>{s.label}</span>
@@ -148,11 +149,11 @@ export function OffenseVsDefense({ team, opp, delay }) {
             <div className="ovd-row" key={key}>
               <div className="ovd-labels">
                 <span>
-                  <b>{ordinal(offRank)}</b> {key === "tpp" ? `${one(offValue)}%` : one(offValue)}
+                  <b>{key === "pace" ? ordinal(offRank) : `#${offRank}`}</b> {key === "tpp" ? `${one(offValue)}%` : one(offValue)}
                 </span>
                 <strong>{name}</strong>
                 <span>
-                  {key === "tpp" ? `${one(defValue)}%` : one(defValue)} <b>{ordinal(defRank)}</b>
+                  {key === "tpp" ? `${one(defValue)}%` : one(defValue)} <b>{key === "pace" ? ordinal(defRank) : `#${easyRank(defRank)}`}</b>
                 </span>
               </div>
               <div className="ovd-bar" aria-label={`Edge ${edge}`}>

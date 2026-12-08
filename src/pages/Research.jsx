@@ -8,6 +8,7 @@ import { TrendChart, WindowCards } from "@/research/Chart";
 import { FilterBar, NO_FILTERS, passes } from "@/research/Filters";
 import { Numbers, PlayerHead, StatChips } from "@/research/Hero";
 import { HeadToHead, LastTen, LikeTonight } from "@/research/Panels";
+import { LineChips } from "@/research/PrizePicks";
 import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
 
@@ -21,7 +22,8 @@ const median = (list) => {
 function PlayerResearch({ player, start }) {
   const log = api.gameLog(player.id);
   const [stat, setStat] = useState(start?.stat || "pts");
-  const [line, setLine] = useState(start?.line ?? api.defaultLine(start?.stat || "pts"));
+  const lineFor = (key) => api.prizepicks(player.id, key)?.standard ?? api.defaultLine(key);
+  const [line, setLine] = useState(start?.line ?? lineFor(start?.stat || "pts"));
   const [filters, setFilters] = useState(NO_FILTERS);
   const [win, setWin] = useState("l10");
   const [active, setActive] = useState(() => new Set());
@@ -73,9 +75,10 @@ function PlayerResearch({ player, start }) {
       ]
     : [];
 
+  const board = api.prizepicks(player.id, stat);
   const pickStat = (key) => {
     setStat(key);
-    setLine(api.defaultLine(key));
+    setLine(lineFor(key));
   };
   const toggle = (key) =>
     setActive((now) => {
@@ -103,15 +106,18 @@ function PlayerResearch({ player, start }) {
           <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">
             <FilterBar log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
-            <div className="stepper c-line" aria-label="Line">
-              <span className="stepper-l">Line</span>
-              <button type="button" aria-label="Lower the line" onClick={() => setLine((l) => Math.max(0.5, l - 1))}>
-                <Minus size={15} />
-              </button>
-              <output>{line}</output>
-              <button type="button" aria-label="Raise the line" onClick={() => setLine((l) => l + 1)}>
-                <Plus size={15} />
-              </button>
+            <div className="line-row">
+              <LineChips board={board} line={line} onPick={setLine} />
+              <div className="stepper c-line" aria-label="Line">
+                <span className="stepper-l">Line</span>
+                <button type="button" aria-label="Lower the line" onClick={() => setLine((l) => Math.max(0.5, l - 1))}>
+                  <Minus size={15} />
+                </button>
+                <output>{line}</output>
+                <button type="button" aria-label="Raise the line" onClick={() => setLine((l) => l + 1)}>
+                  <Plus size={15} />
+                </button>
+              </div>
             </div>
           </div>
           <TrendChart games={shown} stat={stat} line={line} league={player.league} tonight={win === "h2h" ? null : tonight} />

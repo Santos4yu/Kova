@@ -2,11 +2,15 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Segmented } from "@/components/ui/Segmented";
 import { ease } from "@/lib/motion";
+import * as api from "@/data/api";
+import { statByKey } from "@/data/stats";
 import { DefenseVsPosition, Injuries, OffenseVsDefense } from "@/research/Matchup";
+import { LineMoves } from "@/research/PrizePicks";
 import { ShotChart } from "@/research/ShotChart";
 
 // The matchup column: Matchup (defense vs position, offense vs defense),
-// Shooting (the shot chart) and Injuries, one at a time.
+// Shooting (the shot chart), Lines (PrizePicks line movement for the picked
+// stat) and Injuries, one at a time.
 export function SideTabs({ player, stat }) {
   const [tab, setTab] = useState("matchup");
   const reduce = useReducedMotion();
@@ -19,6 +23,7 @@ export function SideTabs({ player, stat }) {
           options={[
             { value: "matchup", label: "Matchup" },
             { value: "shooting", label: "Shooting" },
+            { value: "lines", label: "Lines" },
             { value: "injuries", label: "Injuries" },
           ]}
           value={tab}
@@ -41,6 +46,7 @@ export function SideTabs({ player, stat }) {
             </>
           )}
           {tab === "shooting" && <ShotChart playerId={player.id} opp={player.opp} />}
+          {tab === "lines" && <LineMoves board={api.prizepicks(player.id, stat)} statLabel={statByKey(stat).label} />}
           {tab === "injuries" && <Injuries team={player.team} opp={player.opp} />}
         </motion.div>
       </AnimatePresence>

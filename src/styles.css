@@ -264,15 +264,15 @@ h1, h2 { margin: 0; }
 
 /* chart */
 .chart { margin-top: 18px; }
-.chart-bars { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px; align-items: end; margin-right: 44px; }
+.chart-bars { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap, 8px); align-items: end; margin-right: 44px; transition: height 0.3s; }
 .chart-wash { position: absolute; left: -6px; right: -46px; pointer-events: none; border-radius: 10px; }
 .chart-wash-over { top: 0; background: linear-gradient(to top, rgba(62, 227, 143, 0.13), rgba(62, 227, 143, 0)); }
 .chart-wash-under { bottom: 0; background: linear-gradient(to bottom, rgba(242, 85, 99, 0.12), rgba(242, 85, 99, 0.02)); }
 .bar-col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
 .bar-val { margin-bottom: 5px; font: 650 12px/1 var(--font); color: var(--text); }
-.bar { position: relative; z-index: 1; width: 100%; max-width: 54px; border-radius: 10px 10px 5px 5px; display: flex; flex-direction: column; overflow: hidden; }
+.bar { position: relative; z-index: 1; width: 100%; max-width: var(--barmax, 54px); border-radius: 10px 10px 5px 5px; display: flex; flex-direction: column; overflow: hidden; }
 .bar-val { position: relative; z-index: 1; }
-.ghost { position: absolute; bottom: 0; left: 50%; z-index: 0; width: 100%; max-width: 54px; transform: translateX(-50%); border-radius: 10px 10px 5px 5px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05)); }
+.ghost { position: absolute; bottom: 0; left: 50%; z-index: 0; width: 100%; max-width: var(--barmax, 54px); transform: translateX(-50%); border-radius: 10px 10px 5px 5px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05)); }
 .ghost-val { position: absolute; top: 6px; left: 0; right: 0; text-align: center; color: var(--dim); font: 650 11px/1 var(--font); }
 .chart-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; color: var(--dim); font: 500 12px/1.2 var(--font); }
 .chart-key span { display: inline-flex; align-items: center; gap: 6px; }
@@ -297,12 +297,19 @@ h1, h2 { margin: 0; }
 .seg-part small { font: 700 7.5px/1 var(--font); letter-spacing: 0.04em; margin-top: 2px; }
 .chart-line { position: absolute; left: -6px; right: -46px; height: 0; border-top: 1.5px dashed rgba(255, 255, 255, 0.62); pointer-events: none; z-index: 2; }
 .chart-line span { position: absolute; right: 0; top: 0; transform: translateY(-50%); padding: 3px 7px; border-radius: 7px; background: var(--base); color: var(--text); font: 650 11px/1 var(--font); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
-.chart-axis { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px; margin: 9px 44px 0 0; text-align: center; }
+.chart-axis { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap, 8px); margin: 9px 44px 0 0; text-align: center; }
 .chart-axis > div { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 .chart-axis b { display: block; color: var(--dim); font: 600 10.5px/1 var(--font); white-space: nowrap; overflow: hidden; }
 .chart-axis span { display: block; margin-top: 1px; color: var(--mute); font: 500 9.5px/1 var(--font); }
 .chart-axis .axis-next b { color: var(--accent); }
 .chart.is-dense .chart-bars, .chart.is-dense .chart-axis { gap: 3px; }
+.chart.is-wide .bar, .chart.is-wide .ghost { border-radius: 13px 13px 6px 6px; }
+.chart.is-wide .bar-val { font-size: 14px; margin-bottom: 6px; }
+.chart.is-wide .seg-part b { font-size: 15px; }
+.chart.is-wide .seg-part small { font-size: 9px; }
+.chart.is-wide .ghost-val { font-size: 13px; top: 8px; }
+.chart.is-wide .chart-axis b { font-size: 12px; }
+.chart.is-wide .chart-axis span { font-size: 10.5px; }
 .chart.is-dense .bar-val { font-size: 9px; }
 .chart.is-dense .chart-axis b { font-size: 8.5px; }
 
@@ -559,7 +566,7 @@ h1, h2 { margin: 0; }
   .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 6px 14px; }
   .filters::-webkit-scrollbar { display: none; }
   .c-line { align-self: stretch; justify-content: space-between; margin-left: 0; }
-  .chart-bars, .chart-axis { gap: 5px; }
+  .chart-bars, .chart-axis { gap: min(var(--gap, 8px), 6px); }
   .chart-bars, .chart-axis { margin-right: 38px; }
   .chart-axis b { font-size: 8.5px; letter-spacing: -0.02em; }
   .chart-axis span { font-size: 8.5px; }

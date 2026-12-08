@@ -4,8 +4,12 @@ import { barParts, POTENTIALS, statByKey, valueOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const HEIGHT = 224; // bar area, px
-const PLOT = HEIGHT - 22; // room above the tallest bar for its number
+// Fewer games, bigger bars: a short window (L5, H2H, a tight filter) fills
+// the chart with wide, close bars on a taller chart; long windows get thin
+// ones. `height` is the bar area in px; 22px of it stays free above the
+// tallest bar for its number.
+const sizeFor = (n) =>
+  n <= 6 ? { height: 276, gap: 12, bar: 230, wide: true } : n <= 10 ? { height: 236, gap: 8, bar: 72 } : n <= 15 ? { height: 224, gap: 6, bar: 48 } : { height: 224, gap: 3, bar: 36 };
 const SEGMENT_LABEL = 26; // a part this tall shows its number over its name
 const SEGMENT_INLINE = 14; // shorter, but this tall: number and name on one line
 
@@ -24,6 +28,9 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
   const values = list.map((g) => valueOf(g, stat));
   const ghosts = pot ? list.map((g) => g[pot.key] ?? null) : [];
   const top = Math.max(line * 1.3, ...values, ...ghosts.filter((x) => x != null), 1);
+  const size = sizeFor(list.length);
+  const HEIGHT = size.height;
+  const PLOT = HEIGHT - 22;
   const scale = (v) => (v / top) * PLOT;
   const lineY = scale(line);
   const dense = list.length > 12;
@@ -33,7 +40,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
   const ghostAvg = shownGhosts.length ? shownGhosts.reduce((a, b) => a + b, 0) / shownGhosts.length : null;
   const valueAvg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
   return (
-    <div className={cn("chart", dense && "is-dense", pot && "has-ghost")} style={{ "--cols": Math.max(cols, 1) }}>
+    <div className={cn("chart", dense && "is-dense", size.wide && "is-wide", pot && "has-ghost")} style={{ "--cols": Math.max(cols, 1), "--gap": `${size.gap}px`, "--barmax": `${size.bar}px` }}>
       <div className="chart-bars" style={{ height: HEIGHT }}>
         <motion.div className="chart-wash chart-wash-over" initial={false} animate={{ height: HEIGHT - lineY }} transition={t} aria-hidden="true" />
         <motion.div className="chart-wash chart-wash-under" initial={false} animate={{ height: lineY }} transition={t} aria-hidden="true" />

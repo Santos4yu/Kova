@@ -34,11 +34,17 @@ export function PlayerHead({ player, line, statLabel }) {
           <TeamLogo abbr={player.team} league={player.league} size={18} />
           <span>{player.team}</span>
           <span className="who-dot">·</span>
-          <span>{where.startsWith("@") ? "@" : "vs"}</span>
-          <TeamLogo abbr={player.opp} league={player.league} size={18} />
-          <span>{player.opp}</span>
-          <span className="who-dot">·</span>
-          <span>{time.join(" · ")}</span>
+          {player.opp ? (
+            <>
+              <span>{where.startsWith("@") ? "@" : "vs"}</span>
+              <TeamLogo abbr={player.opp} league={player.league} size={18} />
+              <span>{player.opp}</span>
+              <span className="who-dot">·</span>
+              <span>{time.join(" · ")}</span>
+            </>
+          ) : (
+            <span>{player.next}</span>
+          )}
         </p>
         <h1>
           {player.name} <small>{player.pos}</small>

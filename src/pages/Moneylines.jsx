@@ -5,7 +5,7 @@ import * as api from "@/data/api";
 import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const price = (n) => (n > 0 ? `+${n}` : `${n}`);
+const price = (n) => (n == null ? "–" : n > 0 ? `+${n}` : `${n}`);
 
 function Side({ side, home, favored, league }) {
   const reduce = useReducedMotion();
@@ -18,18 +18,19 @@ function Side({ side, home, favored, league }) {
           {home ? "@ " : ""}
           {t.name}
         </strong>
-        <small>{side.record}</small>
+        <small>{side.record || ""}</small>
       </span>
       <span className="ml-bar">
-        <motion.i initial={reduce ? false : { width: 0 }} animate={{ width: `${side.chance * 100}%` }} transition={soft} />
+        <motion.i initial={reduce ? false : { width: 0 }} animate={{ width: `${(side.chance ?? 0) * 100}%` }} transition={soft} />
       </span>
-      <span className="ml-chance">{Math.round(side.chance * 100)}%</span>
+      <span className="ml-chance">{side.chance == null ? "–" : `${Math.round(side.chance * 100)}%`}</span>
       <span className="ml-price">{price(side.price)}</span>
     </div>
   );
 }
 
-// Tonight's games: each side's price and its chance to win.
+// Today's and tomorrow's games: each side's moneyline (ESPN's listed
+// book) and its chance to win with the book's margin taken out.
 export function Moneylines({ league }) {
   const games = api.moneylines(league);
   return (
@@ -41,13 +42,13 @@ export function Moneylines({ league }) {
         games.map((g, i) => (
           <Glass className="panel ml" key={g.id} delay={i * 0.04}>
             <div className="ml-time">{g.time}</div>
-            <Side side={g.away} league={g.league} favored={g.away.chance > g.home.chance} />
-            <Side side={g.home} league={g.league} home favored={g.home.chance >= g.away.chance} />
+            <Side side={g.away} league={g.league} favored={g.away.chance != null && g.away.chance > g.home.chance} />
+            <Side side={g.home} league={g.league} home favored={g.home.chance != null && g.home.chance >= g.away.chance} />
           </Glass>
         ))
       ) : (
         <Glass className="panel">
-          <p className="empty">No games tonight.</p>
+          <p className="empty">{league === "NBA" ? "No NBA games today or tomorrow." : "NFL numbers aren't connected yet. NBA is live."}</p>
         </Glass>
       )}
     </>

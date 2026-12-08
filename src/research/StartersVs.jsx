@@ -28,6 +28,7 @@ export function StartersVs({ opp, pos, stat, delay, exclude }) {
   const [position, setPosition] = useState(POS_NAME[pos] ? pos : "G");
   const [all, setAll] = useState(false);
   const reduce = useReducedMotion();
+  const data = api.useStarters(opp);
   const info = statByKey(stat);
   const rows = api
     .startersVs(opp, position)
@@ -72,7 +73,16 @@ export function StartersVs({ opp, pos, stat, delay, exclude }) {
           </div>
         </div>
       ) : null}
-      {rows.length ? (
+      {data.status === "loading" ? (
+        <p className="empty">Loading starters…</p>
+      ) : data.status === "error" ? (
+        <p className="empty">
+          Couldn't load starters.{" "}
+          <button type="button" className="btn" onClick={data.retry}>
+            Try again
+          </button>
+        </p>
+      ) : rows.length ? (
         <div className="sv-list">
           <div className="sv-row sv-top">
             <span>Player</span>

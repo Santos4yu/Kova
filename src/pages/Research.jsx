@@ -13,6 +13,7 @@ import { LineDropdown } from "@/research/PrizePicks";
 import { gradeProp } from "@/lib/model";
 import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
+import { Empty, Failed, Loading } from "@/components/ui/State";
 
 const median = (list) => {
   if (!list.length) return 0;
@@ -24,7 +25,7 @@ const median = (list) => {
 function PlayerResearch({ player, start }) {
   const log = api.gameLog(player.id);
   const [stat, setStat] = useState(start?.stat || "pts");
-  const lineFor = (key) => api.prizepicks(player.id, key)?.standard ?? api.defaultLine(key);
+  const lineFor = (key) => api.prizepicks(player.id, key)?.standard ?? api.defaultLine(key, player.id);
   const [line, setLine] = useState(start?.line ?? lineFor(start?.stat || "pts"));
   const [filters, setFilters] = useState(NO_FILTERS);
   const [win, setWin] = useState("l10");
@@ -42,8 +43,9 @@ function PlayerResearch({ player, start }) {
     l5: pool.slice(0, 5),
     l10: pool.slice(0, 10),
     l15: pool.slice(0, 15),
-    szn: pool,
-    h2h: pool.filter((g) => g.opp === player.opp),
+    // This season's games (the log holds last season's too, for head to head).
+    szn: pool.filter((g) => g.current !== false),
+    h2h: player.opp ? pool.filter((g) => g.opp === player.opp) : [],
   };
   const windows = [
     ["l5", "L5"],
@@ -59,7 +61,7 @@ function PlayerResearch({ player, start }) {
   const values = shown.map((g) => valueOf(g, stat));
   const hits = values.filter((v) => v > line).length;
   const info = statByKey(stat);
-  const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp}` }[win];
+  const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp || "tonight's opponent"}` }[win];
   const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS) || active.size > 0;
   const caption = `Average, ${label}${filtered ? " · filtered" : ""}`;
   const groups = names.length
@@ -96,7 +98,7 @@ function PlayerResearch({ player, start }) {
     setFilters(NO_FILTERS);
     setActive(new Set());
   };
-  const tonight = { label: `${player.home ? "" : "@"}${player.opp}`, opp: player.opp };
+  const tonight = player.opp ? { label: `${player.home ? "" : "@"}${player.opp}`, opp: player.opp } : null;
 
   return (
     <div className="research">
@@ -124,9 +126,9 @@ function PlayerResearch({ player, start }) {
           </div>
           <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
         </Glass>
-        <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} />
-        <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} />
-        <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} />
+        {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
+        {player.opp ? <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
+        {player.opp ? <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} /> : null}
         <LastTen games={log} stat={stat} delay={0.14} />
       </div>
       <aside className="research-side">
@@ -136,8 +138,18 @@ function PlayerResearch({ player, start }) {
   );
 }
 
+// No player picked: the players behind tonight's best trends, else every
+// player with a game tonight is one search away.
 function Watch({ league, onPick }) {
-  const list = api.players(league);
+  const trends = api.useTrends();
+  if (league !== "NBA") return <Empty>NFL numbers aren't connected yet. NBA is live.</Empty>;
+  const ids = [...new Set(api.trends(league).map((t) => t.id))].slice(0, 12);
+  const list = ids.map((id) => api.player(id)).filter(Boolean);
+  if (trends.status === "loading" && !list.length) return <Loading label="Loading players to watch" />;
+  if (!list.length) {
+    const games = api.moneylines("NBA").length;
+    return <Empty>{games ? "Search a player above to start." : "No NBA games today. Search a player above to see his games."}</Empty>;
+  }
   return (
     <Glass className="panel">
       <PanelHead title="Players to watch tonight" />
@@ -158,6 +170,11 @@ function Watch({ league, onPick }) {
 
 export function Research({ league, playerId, start, onPick }) {
   const player = playerId ? api.player(playerId) : null;
-  const ready = player && player.league === league && api.gameLog(player.id).length;
-  return ready ? <PlayerResearch key={`${player.id}:${start?.stat || ""}`} player={player} start={start} /> : <Watch league={league} onPick={onPick} />;
+  const picked = player && player.league === league ? player : null;
+  const data = api.usePlayer(picked?.id);
+  if (!picked) return <Watch league={league} onPick={onPick} />;
+  if (data.status === "loading") return <Loading label={`Loading ${picked.name}`} rows={5} />;
+  if (data.status === "error") return <Failed onRetry={data.retry} what={`${picked.name}'s games`} />;
+  if (!api.gameLog(picked.id).length) return <Empty>No NBA games for {picked.name} in the last two seasons yet.</Empty>;
+  return <PlayerResearch key={`${picked.id}:${start?.stat || ""}`} player={picked} start={start} />;
 }

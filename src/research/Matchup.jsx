@@ -172,9 +172,10 @@ export function OffenseVsDefense({ team, opp, delay }) {
 const STATUS_KEY = { Out: "out", Doubtful: "doubt", Questionable: "q" };
 
 export function Injuries({ team, opp, delay }) {
-  const [side, setSide] = useState(opp);
+  const [side, setSide] = useState(opp || team);
   const list = api.injuries(side);
-  const counts = { [team]: api.injuries(team).length, [opp]: api.injuries(opp).length };
+  const sides = opp ? [opp, team] : [team];
+  const counts = Object.fromEntries(sides.map((t) => [t, api.injuries(t).length]));
   return (
     <Glass className="panel o-inj" delay={delay}>
       <PanelHead title="Injuries" />
@@ -182,7 +183,7 @@ export function Injuries({ team, opp, delay }) {
         label="Team"
         size="sm"
         stretch
-        options={[opp, team].map((t) => ({
+        options={sides.map((t) => ({
           value: t,
           label: (
             <span className="inj-team">
@@ -210,7 +211,7 @@ export function Injuries({ team, opp, delay }) {
           ))}
         </div>
       ) : (
-        <p className="empty">No injuries reported.</p>
+        <p className="empty">{api.injuriesKnown(side) ? "No injuries reported." : "No injury report for this game yet."}</p>
       )}
     </Glass>
   );

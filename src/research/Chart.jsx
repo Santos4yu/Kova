@@ -35,7 +35,8 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA", player 
   };
   const list = games.slice().reverse();
   const parts = barParts(stat).filter((p) => list.some((g) => g[p.key] !== undefined));
-  const pot = POTENTIALS[stat];
+  // Rebound chances / potential assists only where a game has them.
+  const pot = POTENTIALS[stat] && list.some((g) => g[POTENTIALS[stat].key] != null) ? POTENTIALS[stat] : null;
   const values = list.map((g) => valueOf(g, stat));
   const ghosts = pot ? list.map((g) => g[pot.key] ?? null) : [];
   const top = Math.max(line * 1.3, ...values, ...ghosts.filter((x) => x != null), 1);

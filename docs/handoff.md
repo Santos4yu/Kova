@@ -17,27 +17,41 @@ Read this before starting. Newest notes go at the top of "Log".
   0-100 Kova score rates the matchup and never moves with the line.
 - Keys: never in code or chat. Don't show the owner's email publicly.
 
-## Where it stands (Dec 8)
+## Where it stands (Dec 8, real data)
 
-- Live preview of the sample build: https://claude.ai/artifact/EFT3npHmzwQmLuE56gV8dV
-  (built with VITE_PREVIEW=1 and inlined into one file).
-- Hosting chosen: Cloudflare Pages for the pages + Render (free, no card,
-  kept awake by a 5-minute cron-job.org timer) for the data server. Google
-  Cloud's "free" VM was ruled out: its IPv4 address costs about $3.65 a
-  month and the owner doesn't want any charge.
-- Next:
-  1. The owner connects this repo to Cloudflare (they landed in the Workers
-     flow: build `npm run build`, deploy `npx wrangler deploy`; the repo's
-     `wrangler.jsonc` serves `dist/` as static assets, free and unlimited).
-  2. The data server on Render: the existing data code (private-research's
-     dev_server.py, api/*.py) with Kova's endpoints; the owner pastes the
-     keys (they collected Vercel's settings into `.env.render` on their PC;
-     21 came out "[SENSITIVE]" and must come from each service; they had
-     done ADMIN_PIN and WEB_SECRET_KEY and stopped at the KV keys).
-  3. Point `src/data/api.js` at it (a small Worker script in
-     `wrangler.jsonc` can proxy /api/* to Render so it's one address), set SAMPLE to false, check on the live
-     site (this workspace can't reach ESPN).
-  4. cron-job.org timer every 5 minutes on the Render address.
+- Every number is real now (SAMPLE is false; src/data/sample.js is gone).
+  Pages read `/api/kova` on their own address; the Worker in
+  `src/worker.js` (wrangler.jsonc `main`, `run_worker_first: ["/api/*"]`)
+  forwards GET/HEAD there to the data server on Render
+  (https://private-research.onrender.com, `DATA_SERVER` var), cached a
+  minute at the edge. Other methods get 405.
+- The data server's side is `kova_data.py` in santos4yu/private-research
+  (routed by its dev_server.py; see that repo's docs/claude-handoff.md).
+  Until that commit is on private-research's main, /api/kova answers 404 on
+  Render and Kova shows its "Couldn't load" state.
+- `src/data/api.js`: hooks `useLeague`, `usePlayer(id)`, `useStarters(team)`,
+  `useTrends`, `usePlayers(ids)` load into one store (status loading / ready
+  / error with `retry`); the old plain functions read what's loaded. Loading,
+  error and empty states: components/ui/State.jsx. Nothing shows placeholder
+  numbers.
+- Real: player search (ESPN rosters), game logs (two seasons; "Season" =
+  this season, the rest feeds head to head), filters, teammates out,
+  defense vs position, offense vs defense, pace, usage, shot chart, the
+  Kova score, injuries, starters vs the opponent with their saved lines,
+  PrizePicks lines and moves, Trends (tonight's standard lines his last 10
+  cleared 6+ times), Moneylines (ESPN's listed prices, chance with the
+  margin taken out).
+- Empty states, no real source yet: NFL (every NFL tab says it isn't
+  connected), rebound chances / potential assists per game (needs the phone
+  relay's per-day tracking), the time a PrizePicks line was first posted.
+- Limits: the line history (moves and nightly lines) started fresh with the
+  new Upstash database, so "No line saved" is common for older games and
+  moves only exist from when the timer started.
+- A player with no game today or tomorrow opens his games, with the matchup
+  side saying there's no matchup yet. The last player opened is remembered
+  on the device.
+- Still to do by the owner: cron-job.org timer every 5 minutes on the Render
+  address (keeps it awake and the line history filling).
 
 ## Log
 

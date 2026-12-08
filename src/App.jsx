@@ -74,6 +74,10 @@ export default function App() {
   const [league, setLeague] = useState("NBA");
   const [playerId, setPlayerId] = useState(savedPlayer);
   const data = api.useLeague();
+  // Trends goes out with tonight's games, not after them.
+  useEffect(() => {
+    api.prefetchTrends();
+  }, []);
   const [start, setStart] = useState(null);
   const reduce = useReducedMotion();
   const [palette, setPalette] = usePalette();

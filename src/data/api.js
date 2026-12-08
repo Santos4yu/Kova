@@ -27,10 +27,28 @@ const subscribe = (fn) => {
 // How long a load stays fresh before a page asks again (ms).
 const FRESH = { league: 5 * 60e3, player: 5 * 60e3, starters: 15 * 60e3, trends: 5 * 60e3 };
 
+// One try gives up after TIMEOUT ms; a failed or slow try is tried once more
+// (a little longer, in case the data server was waking up) before the page
+// shows its "Try again" state.
+const TIMEOUT = [12e3, 25e3];
+async function tryJson(query, ms) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), ms);
+  try {
+    const res = await fetch(`${BASE}?${query}`, { headers: { Accept: "application/json" }, signal: stop.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 async function getJson(query) {
-  const res = await fetch(`${BASE}?${query}`, { headers: { Accept: "application/json" } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  try {
+    return await tryJson(query, TIMEOUT[0]);
+  } catch {
+    await new Promise((r) => setTimeout(r, 800));
+    return tryJson(query, TIMEOUT[1]);
+  }
 }
 
 function load(key, query, kind, force = false) {
@@ -61,6 +79,8 @@ export const useLeague = () => useResource("league", "resource=league", "league"
 export const usePlayer = (id) => useResource(id ? `player:${id}` : null, `resource=player&id=${encodeURIComponent(id || "")}`, "player");
 export const useStarters = (team) => useResource(team ? `starters:${team}` : null, `resource=starters&team=${encodeURIComponent(team || "")}`, "starters");
 export const useTrends = () => useResource("trends", "resource=trends", "trends");
+// Starts a load without reading it (so two loads can go out together).
+export const prefetchTrends = () => load("trends", "resource=trends", "trends");
 // Loads several players' games (the Trends list's scores), a few at a time.
 export function usePlayers(ids) {
   useSyncExternalStore(subscribe, () => version);

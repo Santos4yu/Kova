@@ -14,6 +14,7 @@ import { gradeProp } from "@/lib/model";
 import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
 import { Empty, Failed, Loading } from "@/components/ui/State";
+import { Later } from "@/components/ui/Later";
 
 const median = (list) => {
   if (!list.length) return 0;
@@ -126,13 +127,17 @@ function PlayerResearch({ player, start }) {
           </div>
           <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
         </Glass>
-        {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
-        {player.opp ? <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
-        {player.opp ? <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} /> : null}
-        <LastTen games={log} stat={stat} delay={0.14} />
+        <Later wait={60}>
+          {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
+          {player.opp ? <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
+          {player.opp ? <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} /> : null}
+          <LastTen games={log} stat={stat} delay={0.14} />
+        </Later>
       </div>
       <aside className="research-side">
-        <SideTabs player={player} stat={stat} />
+        <Later fallback={<Loading label="Loading the matchup" rows={4} />}>
+          <SideTabs player={player} stat={stat} />
+        </Later>
       </aside>
     </div>
   );

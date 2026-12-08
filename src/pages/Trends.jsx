@@ -92,7 +92,11 @@ export function Trends({ league, onOpen }) {
     const p = api.player(row.id);
     return { ...row, grade: gradeProp(p, row.stat, row.line), mrank: matchupRank(p, row.stat), srank: p.opp ? shotRank(row.id, p.opp, row.stat) : null };
   });
-  const rows = all.filter((row) => fits(row, filter)).sort(sorters[sort]);
+  // Scores need each player's games, which arrive one by one: until they're
+  // all in, rows keep the hit-rate order (shown at once) instead of
+  // reshuffling on every arrival.
+  const scored = all.every((row) => row.grade || !api.player(row.id)?.opp || api.gameLog(row.id).length);
+  const rows = all.filter((row) => fits(row, filter)).sort(sort === "grade" && !scored ? sorters.rate : sorters[sort]);
   const set = (key, value) => setFilter((f) => ({ ...f, [key]: value }));
   // Each choice shows how many props it would leave, with the other filters kept.
   const counted = (key, options) => options.map((o) => ({ ...o, count: all.filter((r) => fits(r, { ...filter, [key]: o.value })).length }));
@@ -219,7 +223,7 @@ export function Trends({ league, onOpen }) {
                     </small>
                   </span>
                   <span className="trend-grade">
-                    <GradeChip grade={row.grade} />
+                    {row.grade ? <GradeChip grade={row.grade} /> : !api.gameLog(row.id).length && p.opp ? <i className="grade-wait" aria-label="Score loading" /> : null}
                   </span>
                   <span className="trend-rate">
                     <b className={tone(l5)}>{l5}%</b>

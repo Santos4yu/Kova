@@ -650,6 +650,11 @@ h1, h2 { margin: 0; }
 .trend-dots .is-hit { background: linear-gradient(180deg, var(--hit-hi), var(--hit-lo)); }
 .trend-dots .is-miss { background: linear-gradient(180deg, var(--miss-hi), var(--miss-lo)); opacity: 0.9; }
 .trend-go { color: var(--mute); }
+.trend-tools { display: flex; align-items: center; gap: 8px; }
+.trend-active { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 2px 2px; }
+.trend-active .fchip { height: 30px; padding: 0 8px 0 11px; color: var(--text); }
+.ttag { margin-left: 6px; vertical-align: 1px; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: rgba(62, 227, 143, 0.13); color: var(--hit-hi); font: 650 10.5px/1 var(--font); white-space: nowrap; }
+.trend-rate small { white-space: nowrap; }
 
 /* moneylines */
 .ml { display: grid; gap: 4px; padding: 12px 14px; }
@@ -748,8 +753,9 @@ h1, h2 { margin: 0; }
   .l10 { gap: 4px; }
   .l10 b { font-size: 14px; }
   .watch { grid-template-columns: 1fr; }
-  .trend-cols { display: none; }
-  .trend { grid-template-columns: 44px minmax(0, 1fr) 34px 46px 46px; gap: 8px; padding: 10px 8px; }
+  .trend-cols { grid-template-columns: 44px minmax(0, 1fr) 36px 48px 52px; gap: 8px; padding: 8px 8px 2px; }
+  .trend-cols-dots, .trend-cols-go { display: none; }
+  .trend { grid-template-columns: 44px minmax(0, 1fr) 36px 48px 52px; gap: 8px; padding: 10px 8px; }
   .trend .photo { width: 44px !important; height: 34px !important; }
   .gc { padding: 10px 12px; }
   .gc-hero { padding: 10px 2px 8px; }
@@ -762,10 +768,12 @@ h1, h2 { margin: 0; }
   .trend-who strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .trend-who small { display: flex; flex-wrap: wrap; gap: 4px; white-space: normal; }
   .trend-who small b { margin-right: 0; }
+  .ttag { margin-left: 0; }
   .trend-rate b { font-size: 14px; }
   .grade-chip { min-width: 30px; }
   .page-head { flex-wrap: wrap; }
-  .page-head .seg { width: 100%; }
+  .page-head .seg, .trend-tools { width: 100%; }
+  .trend-tools .seg { flex: 1; width: auto; min-width: 0; }
   .page-head .seg-btn { flex: 1; padding: 0 6px; }
   .factor { grid-template-columns: 1fr auto; }
   .factor-note { grid-column: 1 / -1; grid-row: 2; }

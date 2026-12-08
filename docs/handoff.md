@@ -55,6 +55,29 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Trends filter and a cleaner list
+
+Owner (phone screenshot of Trends): "make this look better and add like a
+filter button to filter for stats or to filter by best shot chart or
+defense to position".
+- A Filter button beside the sort opens a panel (sheet on a phone):
+  Stat (only stats on tonight's list), Defense vs position (Top 10 / Top 5
+  soft = #1-10 / #1-5 allows the most, data rank 21+ / 26+), Shot chart
+  (Above average / Soft spots: his makes weighted by tonight's opponent's
+  zone rank, 15.5+ / 19+, the same reading as the Shooting tab; points,
+  3-pointers and combos with points only; `shotRank` in
+  research/ShotChart.jsx) and Hit rate, last 10 (70/80/90%+). Every choice
+  shows how many props it leaves; active filters show as removable chips
+  under the head; "No props fit" has Clear filters.
+- Rows: column labels (Score, L5, L10) now show on phones too, "N straight"
+  only for runs of 3+ (else N/10) and never wraps, and a green "Soft D #N"
+  / "Good shots" tag after the stat.
+- Dec 8 data: tonight's four teams (ATL, BOS, MEM, SAS) all defend the
+  listed players' shot zones well, so Soft spots matched 0 and Above
+  average 1. Real, not a bug.
+- Not changed: the 0-100 score sits at 100 for most rows (it caps at a
+  +12% edge); worth a look with the owner.
+
 ### Dec 8: no zooming on phones
 
 Owner: "remove zooming in and out for mobile ... so it feels like an actual

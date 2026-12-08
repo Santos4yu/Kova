@@ -49,6 +49,21 @@ function weighted(keys, shots, zd) {
   return made ? sum / made : 15;
 }
 
+// How tonight's opponent defends the zones where he makes his shots, for a
+// stat (the data's zone rank, weighted by his makes: 30 = allows the most).
+// Threes use his three-point zones; points and combos with points use them
+// all. Null for other stats or with no shot data.
+const SHOT_STATS = { pts: null, pra: null, pr: null, pa: null, tpm: THREES };
+export function shotRank(playerId, opp, stat) {
+  if (!(stat in SHOT_STATS)) return null;
+  const shots = api.shots(playerId);
+  const zd = api.zoneDefense(opp);
+  if (!shots || !zd) return null;
+  const keys = SHOT_STATS[stat] || Object.keys(ZONES);
+  if (!keys.some((k) => shots[k]?.[0])) return null;
+  return weighted(keys, shots, zd);
+}
+
 // Where the player makes his shots, on a court colored by how tonight's
 // opponent defends each zone. Three short reads below.
 export function ShotChart({ playerId, opp, delay }) {

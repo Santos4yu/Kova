@@ -1,16 +1,18 @@
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { GradeChip } from "@/research/Grade";
+import { shotRank } from "@/research/ShotChart";
 import { gradeProp } from "@/lib/model";
 import { Glass } from "@/components/ui/Glass";
+import { Popover } from "@/components/ui/Popover";
 import { Empty, Failed, Loading } from "@/components/ui/State";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
-import { partsOf, statByKey } from "@/data/stats";
+import { NBA_STATS, partsOf, statByKey } from "@/data/stats";
 import { soft } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { cn, easyRank } from "@/lib/utils";
 
 const STAT_NAMES = { recYds: "Rec yards" };
 // What tonight's opponent allows to his position in this stat (defense vs
@@ -30,42 +32,151 @@ const sorters = {
 };
 const tone = (pct) => (pct >= 70 ? "good" : pct <= 40 ? "bad" : "");
 
+// The filter panel's choices. Defense and shot ranks are the data's (30 =
+// allows the most); on screen they read #1 = allows the most.
+const NO_FILTER = { stat: "all", dvp: "any", shots: "any", l10: 0 };
+const DVP = [
+  { value: "any", label: "Any" },
+  { value: "top10", label: "Top 10 soft", min: 21 },
+  { value: "top5", label: "Top 5 soft", min: 26 },
+];
+const SHOTS = [
+  { value: "any", label: "Any" },
+  { value: "good", label: "Above average", min: 15.5 },
+  { value: "great", label: "Soft spots", min: 19 },
+];
+const L10 = [
+  { value: 0, label: "Any" },
+  { value: 70, label: "70%+" },
+  { value: 80, label: "80%+" },
+  { value: 90, label: "90%+" },
+];
+function fits(row, f) {
+  if (f.stat !== "all" && row.stat !== f.stat) return false;
+  if (f.dvp !== "any" && !(row.mrank >= DVP.find((d) => d.value === f.dvp).min)) return false;
+  if (f.shots !== "any" && !(row.srank >= SHOTS.find((d) => d.value === f.shots).min)) return false;
+  if (f.l10 && rate(row.hits) < f.l10) return false;
+  return true;
+}
+
+function Chips({ options, value, onChange }) {
+  return (
+    <div className="fchips">
+      {options.map((o) => (
+        <button key={String(o.value)} type="button" className={cn("fchip", value === o.value && "is-on")} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+          {o.count != null ? <small>{o.count}</small> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // Props whose recent games clear tonight's line: hit rate over the last 5
 // and 10, the run of games behind it, and how soft the matchup is. Tap one
-// to open its research.
+// to open its research. The filter panel narrows them by stat, defense vs
+// position, shot chart and hit rate.
 export function Trends({ league, onOpen }) {
   const [sort, setSort] = useState("grade");
+  const [filter, setFilter] = useState(NO_FILTER);
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef(null);
   const reduce = useReducedMotion();
   const data = api.useTrends();
-  // Each row's score needs his games: loaded a few at a time.
+  // Each row's score and shot read need his games: loaded a few at a time.
   api.usePlayers([...new Set(api.trends(league).map((row) => row.id))]);
   if (league !== "NBA") return <Empty>NFL numbers aren't connected yet. NBA is live.</Empty>;
   if (data.status === "loading") return <Loading label="Loading trends" rows={5} />;
   if (data.status === "error") return <Failed onRetry={data.retry} what="trends" />;
-  const rows = api
-    .trends(league)
-    .map((row) => {
-      const p = api.player(row.id);
-      return { ...row, grade: gradeProp(p, row.stat, row.line), mrank: matchupRank(p, row.stat) };
-    })
-    .sort(sorters[sort]);
+  const all = api.trends(league).map((row) => {
+    const p = api.player(row.id);
+    return { ...row, grade: gradeProp(p, row.stat, row.line), mrank: matchupRank(p, row.stat), srank: p.opp ? shotRank(row.id, p.opp, row.stat) : null };
+  });
+  const rows = all.filter((row) => fits(row, filter)).sort(sorters[sort]);
+  const set = (key, value) => setFilter((f) => ({ ...f, [key]: value }));
+  // Each choice shows how many props it would leave, with the other filters kept.
+  const counted = (key, options) => options.map((o) => ({ ...o, count: all.filter((r) => fits(r, { ...filter, [key]: o.value })).length }));
+  const statsHere = NBA_STATS.filter((s) => all.some((r) => r.stat === s.key));
+  const active = [
+    filter.stat !== "all" && { key: "stat", label: statByKey(filter.stat).label },
+    filter.dvp !== "any" && { key: "dvp", label: `Defense: ${DVP.find((d) => d.value === filter.dvp).label}` },
+    filter.shots !== "any" && { key: "shots", label: `Shots: ${SHOTS.find((d) => d.value === filter.shots).label}` },
+    filter.l10 && { key: "l10", label: `L10 ${filter.l10}%+` },
+  ].filter(Boolean);
+
   return (
     <>
       <div className="page-head">
         <h1>Trends</h1>
-        <Segmented
-          label="Sort"
-          size="sm"
-          options={[
-            { value: "grade", label: "Score" },
-            { value: "rate", label: "Hit rate" },
-            { value: "streak", label: "Streak" },
-            { value: "matchup", label: "Matchup" },
-          ]}
-          value={sort}
-          onChange={setSort}
-        />
+        <div className="trend-tools">
+          <Segmented
+            label="Sort"
+            size="sm"
+            options={[
+              { value: "grade", label: "Score" },
+              { value: "rate", label: "Hit rate" },
+              { value: "streak", label: "Streak" },
+              { value: "matchup", label: "Matchup" },
+            ]}
+            value={sort}
+            onChange={setSort}
+          />
+          <button ref={btnRef} type="button" className={cn("fbtn", active.length && "is-active", open && "is-open")} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <SlidersHorizontal size={15} strokeWidth={2} />
+            Filter
+            {active.length ? <b className="fbtn-count">{active.length}</b> : null}
+          </button>
+        </div>
       </div>
+      <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label="Filter trends" width={360}>
+        <div className="more">
+          <div className="more-row">
+            <div className="more-l">Stat</div>
+            <Chips
+              options={counted("stat", [{ value: "all", label: "All" }, ...statsHere.map((s) => ({ value: s.key, label: s.label }))])}
+              value={filter.stat}
+              onChange={(v) => set("stat", v)}
+            />
+          </div>
+          <div className="more-row">
+            <div className="more-l">
+              Defense vs position <span>allows the most</span>
+            </div>
+            <Chips options={counted("dvp", DVP)} value={filter.dvp} onChange={(v) => set("dvp", v)} />
+          </div>
+          <div className="more-row">
+            <div className="more-l">
+              Shot chart <span>points and 3-pointers</span>
+            </div>
+            <Chips options={counted("shots", SHOTS)} value={filter.shots} onChange={(v) => set("shots", v)} />
+          </div>
+          <div className="more-row">
+            <div className="more-l">Hit rate, last 10</div>
+            <Chips options={counted("l10", L10)} value={filter.l10} onChange={(v) => set("l10", v)} />
+          </div>
+          <div className="more-foot">
+            <span>
+              <b>{rows.length}</b> of {all.length} props
+            </span>
+            <button type="button" className="btn" onClick={() => setFilter(NO_FILTER)}>
+              Reset
+            </button>
+            <button type="button" className="btn btn-accent" onClick={() => setOpen(false)}>
+              Done
+            </button>
+          </div>
+        </div>
+      </Popover>
+      {active.length ? (
+        <div className="trend-active">
+          {active.map((a) => (
+            <button key={a.key} type="button" className="fchip is-on" onClick={() => set(a.key, NO_FILTER[a.key])} aria-label={`Remove ${a.label}`}>
+              {a.label}
+              <X size={13} />
+            </button>
+          ))}
+        </div>
+      ) : null}
       <Glass className="panel panel-list">
         {rows.length ? (
           <>
@@ -75,15 +186,16 @@ export function Trends({ league, onOpen }) {
               <span>Score</span>
               <span>L5</span>
               <span>L10</span>
-              <span>Last 10</span>
-              <span />
+              <span className="trend-cols-dots">Last 10</span>
+              <span className="trend-cols-go" />
             </div>
             {rows.map((row, i) => {
               const p = api.player(row.id);
               const l5 = rate(row.hits.slice(0, 5));
               const l10 = rate(row.hits);
               const label = STAT_NAMES[row.stat] || statByKey(row.stat).label;
-              const soft = row.mrank != null && row.mrank >= 21;
+              const softD = row.mrank != null && row.mrank >= 21;
+              const goodShots = row.srank != null && row.srank >= 19;
               return (
                 <motion.button
                   layout={!reduce}
@@ -93,17 +205,17 @@ export function Trends({ league, onOpen }) {
                   key={`${row.id}-${row.stat}`}
                   onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })}
                   initial={reduce ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0, transition: { ...softSpring, delay: reduce ? 0 : i * 0.03 } }}
+                  animate={{ opacity: 1, y: 0, transition: { ...softSpring, delay: reduce ? 0 : Math.min(i, 12) * 0.03 } }}
                 >
                   <PlayerPhoto player={p} height={44} />
                   <span className="trend-who">
-                    <strong>
-                      {p.name} {soft && <span className="tag tag-soft">Soft D</span>}
-                    </strong>
+                    <strong>{p.name}</strong>
                     <small>
                       <b>O {row.line}</b>
                       {label}
                       <span className="trend-game"> · {p.next}</span>
+                      {softD && <span className="ttag">Soft D #{easyRank(row.mrank)}</span>}
+                      {goodShots && <span className="ttag">Good shots</span>}
                     </small>
                   </span>
                   <span className="trend-grade">
@@ -115,7 +227,7 @@ export function Trends({ league, onOpen }) {
                   </span>
                   <span className="trend-rate">
                     <b className={tone(l10)}>{l10}%</b>
-                    <small>{row.streak ? `${row.streak} in a row` : `${row.hits.filter(Boolean).length}/10`}</small>
+                    <small>{row.streak >= 3 ? `${row.streak} straight` : `${row.hits.filter(Boolean).length}/10`}</small>
                   </span>
                   <span className="trend-dots" aria-hidden="true">
                     {row.hits
@@ -130,6 +242,13 @@ export function Trends({ league, onOpen }) {
               );
             })}
           </>
+        ) : all.length ? (
+          <div className="state">
+            <p className="empty">No props fit these filters.</p>
+            <button type="button" className="btn" onClick={() => setFilter(NO_FILTER)}>
+              Clear filters
+            </button>
+          </div>
         ) : (
           <p className="empty">No trends right now. They show up once tonight's PrizePicks lines are posted.</p>
         )}

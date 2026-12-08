@@ -122,7 +122,7 @@ function PlayerResearch({ player, start }) {
               </div>
             </div>
           </div>
-          <TrendChart games={shown} stat={stat} line={line} league={player.league} tonight={win === "h2h" ? null : tonight} />
+          <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
         </Glass>
         <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} />
         <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} />

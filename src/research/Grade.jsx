@@ -4,10 +4,10 @@ import { Glass } from "@/components/ui/Glass";
 import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const sign = (n) => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(1);
+const sign = (n) => (Math.abs(n) < 0.05 ? "0.0" : (n > 0 ? "+" : "−") + Math.abs(n).toFixed(1));
 
-// The model's grade for the over: a ring filled to the hit chance with the
-// letter in it, the projection against the line, and what moved it.
+// The model's score for the over, 0 to 100, in a ring filled to match, then
+// the projection against the line and what moved it.
 export function GradeCard({ grade, unit, delay }) {
   const reduce = useReducedMotion();
   if (!grade) return null;
@@ -27,15 +27,18 @@ export function GradeCard({ grade, unit, delay }) {
               className="grade-fill"
               strokeDasharray={c}
               initial={reduce ? false : { strokeDashoffset: c }}
-              animate={{ strokeDashoffset: c * (1 - grade.prob) }}
+              animate={{ strokeDashoffset: c * (1 - grade.score / 100) }}
               transition={{ ...soft, duration: 0.8 }}
             />
           </svg>
-          <b>{grade.letter}</b>
+          <b>
+            <CountUp value={grade.score} ms={700} />
+            <small>/100</small>
+          </b>
         </div>
         <div className="grade-sum">
           <div className="grade-head">
-            <h2>Kova grade</h2>
+            <h2>Kova score</h2>
             <span className={cn("tag", `tag-grade-${grade.tone}`)}>{grade.label}</span>
           </div>
           <div className="grade-nums">
@@ -93,5 +96,5 @@ export function GradeCard({ grade, unit, delay }) {
 
 export function GradeChip({ grade }) {
   if (!grade) return null;
-  return <span className={cn("grade-chip", `tone-${grade.tone}`)}>{grade.letter}</span>;
+  return <span className={cn("grade-chip", `tone-${grade.tone}`)}>{grade.score}</span>;
 }

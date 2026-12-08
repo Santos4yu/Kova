@@ -8,9 +8,9 @@
 //                the opponent allows in each zone, next to the league's
 //   usage      - his recent usage against his season, plus teammates out
 // Each adjustment is shown in the stat's own units, and they add up to the
-// projection. The hit chance comes from the projection, the line and how
-// much his games swing; the grade is for the over only, and a low grade
-// means pass, not take the under.
+// projection. The over chance comes from the projection, the line and how
+// much his games swing, and the 0-100 score spreads it across the scale.
+// The score is for the over only: a low score means pass, not take the under.
 import * as api from "@/data/api";
 import { partsOf, valueOf } from "@/data/stats";
 
@@ -56,14 +56,16 @@ function shotFactor(shots, zd, zones) {
   return base ? tonight / base : 1;
 }
 
-const GRADES = [
-  { min: 72, letter: "A+", label: "Strong over", tone: "a" },
-  { min: 66, letter: "A", label: "Strong over", tone: "a" },
-  { min: 61, letter: "B+", label: "Lean over", tone: "b" },
-  { min: 56, letter: "B", label: "Lean over", tone: "b" },
-  { min: 50, letter: "C", label: "Coin flip", tone: "c" },
-  { min: 44, letter: "D", label: "Pass", tone: "d" },
-  { min: 0, letter: "F", label: "Pass", tone: "f" },
+// The score, 0 to 100: the over chance spread across the whole scale, so a
+// coin flip is 50, a 65% over is 80 and a 75% over is 100. Its band names
+// the call; low scores read "Pass", never "take the under".
+const scoreOf = (prob) => Math.max(0, Math.min(100, Math.round(50 + (prob - 0.5) * 200)));
+const BANDS = [
+  { min: 80, label: "Strong over", tone: "a" },
+  { min: 65, label: "Lean over", tone: "b" },
+  { min: 50, label: "Coin flip", tone: "c" },
+  { min: 35, label: "Pass", tone: "d" },
+  { min: 0, label: "Pass", tone: "f" },
 ];
 
 export function gradeProp(player, stat, line) {
@@ -134,7 +136,8 @@ export function gradeProp(player, stat, line) {
   const sd = Math.max(1, Math.sqrt(avg(values.map((v) => (v - mean) ** 2))));
   const prob = 1 - phi((line - projection) / sd);
   const pct = Math.round(prob * 100);
-  const grade = GRADES.find((g) => pct >= g.min);
+  const score = scoreOf(prob);
+  const band = BANDS.find((b) => score >= b.min);
 
   const paceRankOurs = ours?.off.pace[1];
   const paceRankTheirs = theirs?.def.pace[1];
@@ -165,5 +168,5 @@ export function gradeProp(player, stat, line) {
     },
   ].filter(Boolean);
 
-  return { base, projection, prob, pct, sd, line, ...grade, factors };
+  return { base, projection, prob, pct, score, sd, line, label: band.label, tone: band.tone, factors };
 }

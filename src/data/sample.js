@@ -70,10 +70,60 @@ function makeLog(id) {
 
 // Box scores split rebounds into offensive and defensive; tracking turns the
 // rates above into whole numbers of chances.
+// Teammates' full names, for the game card (the filters use last names).
+export const FULL_NAMES = { Hart: "Josh Hart", Towns: "Karl-Anthony Towns", Green: "Draymond Green" };
+
+// Who sat for each opponent on a given night (box scores: on the roster, not
+// in the game). Picked per game below so the card has something to show.
+const OPP_OUT = {
+  MIA: [{ name: "Tyler Herro", pos: "G" }, { name: "Terry Rozier", pos: "G" }],
+  ORL: [{ name: "Paolo Banchero", pos: "F" }, { name: "Jalen Suggs", pos: "G" }],
+  PHI: [{ name: "Joel Embiid", pos: "C" }, { name: "Paul George", pos: "F" }],
+  CHI: [{ name: "Lonzo Ball", pos: "G" }],
+  BOS: [{ name: "Kristaps Porzingis", pos: "C" }, { name: "Jrue Holiday", pos: "G" }],
+  TOR: [{ name: "Immanuel Quickley", pos: "G" }],
+  IND: [{ name: "Tyrese Haliburton", pos: "G" }],
+  CLE: [{ name: "Darius Garland", pos: "G" }],
+  MIL: [{ name: "Khris Middleton", pos: "F" }],
+  ATL: [{ name: "Trae Young", pos: "G" }],
+  DET: [{ name: "Jaden Ivey", pos: "G" }],
+  BKN: [{ name: "Cam Thomas", pos: "G" }],
+  WAS: [{ name: "Kyle Kuzma", pos: "F" }],
+  CHA: [{ name: "LaMelo Ball", pos: "G" }],
+};
+
+// Box-score extras for each game (score, shooting, fouls, who sat), from a
+// second seeded stream so the stats above stay as they were.
+let seed2 = 7;
+const rnd2 = () => {
+  seed2 = (seed2 * 48271) % 2147483647;
+  return seed2 / 2147483647;
+};
 const finish = (g) => {
   const oreb = Math.round(g.reb * (0.18 + (g.min % 5) * 0.03));
   const { chancesFor, potentialFor, ...rest } = g;
-  return { ...rest, oreb, dreb: g.reb - oreb, rebChances: Math.max(g.reb, Math.round(g.reb / chancesFor)), potAst: Math.max(g.ast, Math.round(g.ast / potentialFor)) };
+  const us = 100 + Math.round(rnd2() * 26);
+  const fga = Math.max(g.tpm * 2, Math.round(g.pts / 1.25 + rnd2() * 3));
+  const tpa = Math.max(g.tpm, Math.round(g.tpm * (2.2 + rnd2())));
+  const fgm = Math.min(fga, Math.max(g.tpm, Math.round(fga * (0.4 + rnd2() * 0.14))));
+  const ftm = Math.max(0, g.pts - 2 * (fgm - g.tpm) - 3 * g.tpm);
+  const pool = OPP_OUT[g.opp] || [];
+  const oppOut = pool.filter(() => rnd2() > 0.45);
+  return {
+    ...rest,
+    oreb,
+    dreb: g.reb - oreb,
+    rebChances: Math.max(g.reb, Math.round(g.reb / chancesFor)),
+    potAst: Math.max(g.ast, Math.round(g.ast / potentialFor)),
+    score: [us, us - g.margin],
+    fgm,
+    fga,
+    tpa,
+    ftm,
+    fta: ftm + Math.round(rnd2() * 2),
+    pf: Math.round(rnd2() * 5),
+    oppOut,
+  };
 };
 export const GAME_LOGS = Object.fromEntries(Object.keys(BASE).map((id) => [id, makeLog(id).map(finish)]));
 

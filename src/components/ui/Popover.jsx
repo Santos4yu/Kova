@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const phone = () => typeof matchMedia === "function" && matchMedia("(max-width: 720px)").matches;
 
-export function Popover({ anchorRef, open, onClose, className, width = 280, children, label }) {
+export function Popover({ anchorRef, open, onClose, className, width = 280, children, label, placement = "below", height = 400 }) {
   const popRef = useRef(null);
   const [place, setPlace] = useState(null);
   const reduce = useReducedMotion();
@@ -20,13 +20,21 @@ export function Popover({ anchorRef, open, onClose, className, width = 280, chil
     if (!rect) return;
     if (phone()) return setPlace({ sheet: true });
     const w = Math.min(width, innerWidth - 24);
+    if (placement === "side") {
+      // Beside the anchor (right if it fits, else left), its top level with
+      // the anchor's but kept on screen.
+      const right = rect.right + 10;
+      const left = right + w <= innerWidth - 12 ? right : Math.max(12, rect.left - w - 10);
+      const top = Math.max(76, Math.min(rect.top, innerHeight - height - 12));
+      return setPlace({ top, left, width: w });
+    }
     const left = Math.max(12, Math.min(rect.left, innerWidth - w - 12));
     setPlace({ top: rect.bottom + 8, left, width: w });
-  }, [anchorRef, width]);
+  }, [anchorRef, width, placement, height]);
 
   useLayoutEffect(() => {
     if (open) measure();
-  }, [open, measure]);
+  }, [open, measure, anchorRef.current]);
 
   useEffect(() => {
     if (!open) return undefined;

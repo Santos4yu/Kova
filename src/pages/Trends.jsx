@@ -22,7 +22,7 @@ function matchupRank(p, stat) {
 }
 const rate = (list) => Math.round((list.filter(Boolean).length / list.length) * 100);
 const sorters = {
-  grade: (a, b) => (b.grade?.prob ?? 0) - (a.grade?.prob ?? 0),
+  grade: (a, b) => (b.grade?.score ?? 0) - (a.grade?.score ?? 0),
   rate: (a, b) => rate(b.hits) - rate(a.hits) || rate(b.hits.slice(0, 5)) - rate(a.hits.slice(0, 5)),
   streak: (a, b) => b.streak - a.streak,
   matchup: (a, b) => (b.mrank ?? 0) - (a.mrank ?? 0),
@@ -50,7 +50,7 @@ export function Trends({ league, onOpen }) {
           label="Sort"
           size="sm"
           options={[
-            { value: "grade", label: "Grade" },
+            { value: "grade", label: "Score" },
             { value: "rate", label: "Hit rate" },
             { value: "streak", label: "Streak" },
             { value: "matchup", label: "Matchup" },
@@ -65,7 +65,7 @@ export function Trends({ league, onOpen }) {
             <div className="trend-cols" aria-hidden="true">
               <span />
               <span style={{ textAlign: "left" }}>Player</span>
-              <span>Grade</span>
+              <span>Score</span>
               <span>L5</span>
               <span>L10</span>
               <span>Last 10</span>

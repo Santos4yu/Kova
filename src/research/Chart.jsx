@@ -1,4 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
+import { useRef, useState } from "react";
+import { GameCard } from "@/research/GameCard";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { barParts, POTENTIALS, statByKey, valueOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
@@ -22,8 +24,15 @@ const sizeFor = (n) => (n <= 6 ? { gap: 12, bar: 230, wide: true } : n <= 10 ? {
 // assists). The area over the line is washed green and under it red;
 // tonight's game waits at the end as a dashed slot. Bars grow in when the
 // page opens and glide when the stat, window or line changes.
-export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
+export function TrendChart({ games, stat, line, tonight, league = "NBA", player }) {
   const reduce = useReducedMotion();
+  const [picked, setPicked] = useState(null);
+  const anchor = useRef(null);
+  const pick = (game, el) => {
+    if (picked === game.date) return setPicked(null);
+    anchor.current = el;
+    setPicked(game.date);
+  };
   const list = games.slice().reverse();
   const parts = barParts(stat).filter((p) => list.some((g) => g[p.key] !== undefined));
   const pot = POTENTIALS[stat];
@@ -52,7 +61,14 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
           const gh = ghost != null ? scale(ghost) : 0;
           const delay = reduce ? 0 : i * 0.02;
           return (
-            <div className="bar-col" key={game.date}>
+            <button
+              type="button"
+              className={cn("bar-col", picked === game.date && "is-picked")}
+              key={game.date}
+              aria-label={`${game.date}: ${v} ${statByKey(stat).short}, see the game`}
+              aria-expanded={picked === game.date}
+              onClick={(e) => pick(game, e.currentTarget)}
+            >
               {ghost != null && (
                 <motion.div className="ghost" initial={reduce ? false : { height: 0 }} animate={{ height: gh }} transition={{ ...t, delay }}>
                   {!dense && gh - h >= 30 ? <span className="ghost-val">{ghost}</span> : null}
@@ -81,7 +97,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
                       );
                     })}
               </motion.div>
-            </div>
+            </button>
           );
         })}
         {tonight && (
@@ -139,6 +155,16 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
             </span>
           ))}
         </div>
+      ) : null}
+      {player ? (
+        <GameCard
+          game={list.find((g) => g.date === picked) || null}
+          player={player}
+          stat={stat}
+          line={line}
+          anchorRef={anchor}
+          onClose={() => setPicked(null)}
+        />
       ) : null}
     </div>
   );

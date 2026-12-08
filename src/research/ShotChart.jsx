@@ -18,14 +18,17 @@ const TWOS = ["ra", "paint", "mid"];
 
 // Shown easiest first: #1 allows the highest field-goal % in that zone, #30
 // the lowest. (The data's rank is the other way round; easyRank flips it.)
+// Plain colors: green (easy), green, yellow, orange, red (tough).
 const BUCKETS = [
-  { to: 6, color: "#3ee38f", label: "1–6" },
-  { to: 12, color: "#a6e36b", label: "7–12" },
-  { to: 18, color: "#ffc95c", label: "13–18" },
-  { to: 24, color: "#ff8a4c", label: "19–24" },
-  { to: 30, color: "#f25563", label: "25–30" },
+  { to: 6, color: "#22c55e", label: "1–6" },
+  { to: 12, color: "#4caf50", label: "7–12" },
+  { to: 18, color: "#eab308", label: "13–18" },
+  { to: 24, color: "#f97316", label: "19–24" },
+  { to: 30, color: "#ef4444", label: "25–30" },
 ];
-const colorOf = (rank) => (BUCKETS.find((b) => easyRank(rank) <= b.to) || BUCKETS[4]).color;
+const bucketOf = (rank) => BUCKETS.find((b) => easyRank(rank) <= b.to) || BUCKETS[4];
+const colorOf = (rank) => bucketOf(rank).color;
+const inkOf = colorOf;
 const verdict = (rank) => (rank >= 19 ? { key: "soft", label: "Soft spot" } : rank <= 12 ? { key: "tough", label: "Tough spot" } : { key: "even", label: "Even" });
 
 // Half court, baseline at the bottom, drawn to the usual shot-chart
@@ -101,7 +104,7 @@ export function ShotChart({ playerId, opp, delay }) {
       text: `${opp} is #${easyRank(zd.ra[1])} at the rim, #${easyRank(zd.paint[1])} in the paint and #${easyRank(zd.mid[1])} from midrange.`,
     },
   ];
-  const fill = (k) => ({ fill: colorOf(zd[k][1]) });
+  const fill = (k) => ({ fill: colorOf(zd[k][1]), fillOpacity: 1 });
   const t = reduce ? { duration: 0 } : soft;
   return (
     <Glass className="panel" delay={delay}>
@@ -121,6 +124,7 @@ export function ShotChart({ playerId, opp, delay }) {
             </clipPath>
           </defs>
           <motion.g clipPath="url(#court-clip)" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
+            <rect className="court-base" x="0" y="0" width={W} height={H} />
             <rect x="0" y="0" width={W} height={H} style={fill("ab3")} />
             <rect x="0" y="287" width="95" height="113" style={fill("c3l")} />
             <rect x="405" y="287" width="95" height="113" style={fill("c3r")} />
@@ -161,11 +165,11 @@ export function ShotChart({ playerId, opp, delay }) {
             <div className="zone" key={k}>
               <span className="zone-name">{ZONES[k]}</span>
               <span className="zone-pct">{share(k)}%</span>
-              <span className="zone-rank" style={{ "--c": colorOf(zd[k][1]) }}>
+              <span className="zone-rank" style={{ "--c": inkOf(zd[k][1]) }}>
                 #{easyRank(zd[k][1])}
               </span>
               <span className="zone-bar">
-                <motion.i style={{ background: colorOf(zd[k][1]) }} initial={reduce ? false : { width: 0 }} animate={{ width: `${share(k)}%` }} transition={t} />
+                <motion.i style={{ background: inkOf(zd[k][1]) }} initial={reduce ? false : { width: 0 }} animate={{ width: `${share(k)}%` }} transition={t} />
               </span>
             </div>
           ))}

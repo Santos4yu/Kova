@@ -8,9 +8,11 @@
 //                the opponent allows in each zone, next to the league's
 //   usage      - his recent usage against his season, plus teammates out
 // Each adjustment is shown in the stat's own units, and they add up to the
-// projection. The 0-100 score rates the matchup alone (it doesn't change
-// with the line); the over chance comes from the projection, the line and
-// how much his games swing.
+// projection. The 0-100 score rates the matchup alone: pace, defense vs
+// position and the shot chart, each read on its own scale (usage is about
+// him, not the opponent, so it moves the projection but not the score). It
+// doesn't change with the line; the over chance comes from the projection,
+// the line and how much his games swing.
 import * as api from "@/data/api";
 import { partsOf, valueOf } from "@/data/stats";
 
@@ -57,11 +59,28 @@ function shotFactor(shots, zd, zones) {
 }
 
 // The score, 0 to 100, rates tonight's matchup for this stat and doesn't
-// move with the line: how far pace, the defense, the shot chart and usage
-// push him from his form, across the whole scale. 50 = no edge either way;
-// the ±12% cap reaches 100 or 0. The over chance, which does depend on the
-// line, is reported beside it.
-const scoreOf = (shift) => Math.max(0, Math.min(100, Math.round(50 + (shift / CAP) * 50)));
+// move with the line. Each matchup piece reads -1 (as tough as it gets) to
+// +1 (as soft as it gets):
+//   defense vs position - rank 1..30 across the scale (counts half)
+//   pace                - ±4% possessions against the league (a quarter)
+//   shot chart          - ±6% on his usual make rate (a quarter, scaled by
+//                         how much of the stat is scoring)
+// 50 = no edge; 100 needs every piece at its softest. The over chance,
+// which does depend on the line, is reported beside it.
+const clamp1 = (x) => Math.max(-1, Math.min(1, x));
+const PACE_FULL = 0.04;
+const SHOT_FULL = 0.06;
+function scoreOf({ defRead, paceRead, shotRead, shotShare }) {
+  const pieces = [
+    defRead != null && [defRead, 0.5],
+    paceRead != null && [paceRead, 0.25],
+    shotRead != null && shotShare > 0 && [shotRead, 0.25 * shotShare],
+  ].filter(Boolean);
+  const weight = pieces.reduce((n, [, w]) => n + w, 0);
+  if (!weight) return 50;
+  const read = pieces.reduce((n, [r, w]) => n + r * w, 0) / weight;
+  return Math.max(0, Math.min(100, Math.round(50 + read * 50)));
+}
 const BANDS = [
   { min: 80, label: "Great matchup", tone: "a" },
   { min: 62, label: "Good matchup", tone: "b" },
@@ -143,7 +162,13 @@ export function gradeProp(player, stat, line) {
   const sd = Math.max(1, Math.sqrt(avg(values.map((v) => (v - mean) ** 2))));
   const prob = 1 - phi((line - projection) / sd);
   const pct = Math.round(prob * 100);
-  const score = scoreOf(base ? (projection - base) / base : 0);
+  // The matchup pieces on their own scales, for the score.
+  const paceRead = ours && theirs ? clamp1((paceTonight / lp - 1) / PACE_FULL) : null;
+  const defRead = defRanks.length ? clamp1((avg(defRanks) - 15.5) / 14.5) : null;
+  const scoring = (baseParts.pts || 0) + (baseParts.tpm || 0);
+  const shotShare = shots && zd && base ? Math.min(1, scoring / base) : 0;
+  const shotRead = shotShare ? clamp1((shotF - 1) / SHOT_FULL) : null;
+  const score = scoreOf({ defRead, paceRead, shotRead, shotShare });
   const band = BANDS.find((b) => score >= b.min);
 
   const paceRankOurs = ours?.off.pace[1];

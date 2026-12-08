@@ -56,6 +56,24 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Kova score rates only the matchup; plain shot-chart colors
+
+Owner (Queta, points vs ATL, scored 100): "doesn't make sense no crazy pace
+no crazy shot chart at all ... the only thing that's good is his defense
+matchup". The old score was 50 + (projection shift / 12%) x 50, and the
+shift included usage, so +0.9 usage plus +0.6 defense hit the cap.
+- Now (src/lib/model.js `scoreOf`): each matchup piece reads -1..+1 on its
+  own scale: defense vs position rank (counts half), pace ±4% possessions
+  vs the league (a quarter), shot chart ±6% on his make rate (a quarter,
+  times the scoring share of the stat). Weighted average, 50 + 50 x that.
+  Usage still moves the projection and the over chance, not the score.
+  100 needs every piece at its softest. Same example: 72 Good matchup.
+  Tonight's Trends spread 19-84.
+- Shot chart colors (owner: "SpongeBob Patrick star colors", then "red
+  should be red green should be green yellow is yellow ... be normal"):
+  #1-6 #22c55e, #7-12 #4caf50, #13-18 #eab308, #19-24 #f97316, #25-30
+  #ef4444, solid; rank numbers on the court are dark for contrast.
+
 ### Dec 8: speed on phones (slow loads, Trends stuck, "Couldn't load")
 
 Measured against the live data server (Dec 8 ~15:40 UTC, warm): /version
@@ -110,8 +128,7 @@ defense to position".
 - Dec 8 data: tonight's four teams (ATL, BOS, MEM, SAS) all defend the
   listed players' shot zones well, so Soft spots matched 0 and Above
   average 1. Real, not a bug.
-- Not changed: the 0-100 score sits at 100 for most rows (it caps at a
-  +12% edge); worth a look with the owner.
+- The 0-100 score sat at 100 for most rows; fixed the same day (next note).
 
 ### Dec 8: no zooming on phones
 
@@ -263,7 +280,7 @@ opponent allows) is only a reference for what to show; Kova has its own look.
   (owner: "i want it to grade from 0-100") and v14 (owner: "why does the
   score change with the line it shouldnt ... its still the same matchup"):
   the 0-100 score rates the matchup only and never moves with the line:
-  50 + (tonight's total shift from his form / 12%) x 50, clamped (no edge
+  [replaced later Dec 8, see the newest Log note] 50 + (tonight's total shift from his form / 12%) x 50, clamped (no edge
   = 50, the +12% cap = 100). Bands: 80+ Great matchup, 62 Good matchup, 42
   Neutral, below Tough matchup. The over chance (line-dependent) is shown
   beside it; no "take the under" wording anywhere. Data it needs exists: usage per game

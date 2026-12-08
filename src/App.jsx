@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CircleDollarSign, Search, TrendingUp, UserRound } from "lucide-react";
+import { CircleDollarSign, Search, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AccountMenu, PALETTES } from "@/components/ui/AccountMenu";
 import { ExpandableTabs } from "@/components/ui/ExpandableTabs";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { Segmented } from "@/components/ui/Segmented";
@@ -16,23 +17,29 @@ const TABS = [
   { value: "moneylines", title: "Moneylines", icon: CircleDollarSign },
 ];
 
-// Palette: ?theme=ocean|dusk|ember, remembered on this device.
-const THEMES = ["ocean", "dusk", "ember"];
-function useTheme() {
-  const [theme] = useState(() => {
+// Palette: picked in the account panel (or ?theme=ocean|dusk|ember),
+// remembered on this device.
+const PALETTE_KEYS = PALETTES.map((p) => p.value);
+function usePalette() {
+  const [palette, setPalette] = useState(() => {
     const asked = new URLSearchParams(location.search).get("theme");
     let saved = null;
     try {
-      saved = localStorage.getItem("kova_theme");
-      if (THEMES.includes(asked)) localStorage.setItem("kova_theme", asked);
+      saved = localStorage.getItem("kova_palette");
     } catch {
       /* storage off: the palette just isn't remembered */
     }
-    return THEMES.includes(asked) ? asked : THEMES.includes(saved) ? saved : "ocean";
+    return PALETTE_KEYS.includes(asked) ? asked : PALETTE_KEYS.includes(saved) ? saved : "ocean";
   });
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.dataset.palette = palette;
+    try {
+      localStorage.setItem("kova_palette", palette);
+    } catch {
+      /* storage off */
+    }
+  }, [palette]);
+  return [palette, setPalette];
 }
 
 const fromHash = () => {
@@ -43,7 +50,10 @@ const fromHash = () => {
 function Logo() {
   return (
     <a className="logo" href="#research" aria-label="Kova home">
-      <img src="/kova-mark.svg" alt="" width="26" height="26" />
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#ff7a33" />
+        <path d="M11 8.5v15M11 16.5l8.5-8M14.2 13.6l6.3 9.9" fill="none" stroke="#17100b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       <span>kova</span>
     </a>
   );
@@ -55,7 +65,7 @@ export default function App() {
   const [playerId, setPlayerId] = useState("nba-brunson");
   const [start, setStart] = useState(null);
   const reduce = useReducedMotion();
-  useTheme();
+  const [palette, setPalette] = usePalette();
 
   useEffect(() => {
     const sync = () => setTab(fromHash());
@@ -80,15 +90,14 @@ export default function App() {
   return (
     <div className="app">
       <div className="wallpaper" aria-hidden="true" />
+      {import.meta.env.VITE_PREVIEW ? <div className="preview-note">Preview · sample numbers, not live data</div> : null}
       <header className="topbar glass-bar">
         <div className="topbar-in">
           <Logo />
           <div className="topbar-search">{search}</div>
           <div className="topbar-end">
             <Segmented label="League" size="sm" options={["NBA", "NFL"]} value={league} onChange={setLeague} />
-            <button type="button" className="icon-btn" aria-label="Account">
-              <UserRound size={17} strokeWidth={1.8} />
-            </button>
+            <AccountMenu palette={palette} onPalette={setPalette} />
           </div>
         </div>
       </header>

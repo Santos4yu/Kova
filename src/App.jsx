@@ -90,7 +90,7 @@ export default function App() {
   return (
     <div className="app">
       <div className="wallpaper" aria-hidden="true" />
-      {import.meta.env.VITE_PREVIEW ? <div className="preview-note">Preview · sample numbers, not live data</div> : null}
+      {api.SAMPLE || import.meta.env.VITE_PREVIEW ? <div className="preview-note">Preview · sample numbers, not live data</div> : null}
       <header className="topbar glass-bar">
         <div className="topbar-in">
           <Logo />

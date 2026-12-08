@@ -1,0 +1,240 @@
+# Kova handoff
+
+Read this before starting. Newest notes go at the top of "Log".
+
+## The owner
+
+- Plain words, one step at a time, exact taps; they mostly use a phone and
+  get lost easily. Use they/them. Their local time is UTC-7.
+- When they ask a question, answer it; don't change code unasked.
+- Look: colorful glass, smooth calm motion, compact and clean. Never AI-
+  looking: no glows, gradient text, neon badges, white pill switches, white
+  edge lines, little side color stripes, or explanatory footnotes under
+  cards. Competitor screenshots are references for what to show only;
+  Kova has its own look and words.
+- Product rules: free data only; never suggest unders (low scores read
+  "Pass" or "Tough matchup"); defense ranks read #1 = allows the most; the
+  0-100 Kova score rates the matchup and never moves with the line.
+- Keys: never in code or chat. Don't show the owner's email publicly.
+
+## Where it stands (Dec 8)
+
+- Live preview of the sample build: https://claude.ai/artifact/EFT3npHmzwQmLuE56gV8dV
+  (built with VITE_PREVIEW=1 and inlined into one file).
+- Hosting chosen: Cloudflare Pages for the pages + Render (free, no card,
+  kept awake by a 5-minute cron-job.org timer) for the data server. Google
+  Cloud's "free" VM was ruled out: its IPv4 address costs about $3.65 a
+  month and the owner doesn't want any charge.
+- Next:
+  1. The owner connects this repo to Cloudflare Pages (Workers & Pages ->
+     Create -> Pages -> connect GitHub -> kova; build `npm run build`,
+     output `dist`).
+  2. The data server on Render: the existing data code (private-research's
+     dev_server.py, api/*.py) with Kova's endpoints; the owner pastes the
+     keys (they collected Vercel's settings into `.env.render` on their PC;
+     21 came out "[SENSITIVE]" and must come from each service; they had
+     done ADMIN_PIN and WEB_SECRET_KEY and stopped at the KV keys).
+  3. Point `src/data/api.js` at it (Cloudflare Pages can proxy /api/* to
+     Render so it's one address), set SAMPLE to false, check on the live
+     site (this workspace can't reach ESPN).
+  4. cron-job.org timer every 5 minutes on the Render address.
+
+## Log
+
+### Dec 8: Kova built (first in private-research/kova, then moved here)
+
+The owner wants a new, simpler site, "nothing to that old website", named
+Kova: a clean glass "OS" look with smooth animations, "NOT AI slop",
+reusing the current site's components and, for data, "just use what we
+already have built but put it into this new model". The concept they showed
+(a competitor's research page: search a player, stat chips, average, check
+a line, last-N bars, splits, games like tonight, head to head, what the
+opponent allows) is only a reference for what to show; Kova has its own look.
+
+- `kova/` is its own Vite + React + Tailwind v4 + motion app (own
+  package.json; `npm ci && npm run build` inside kova/). Nothing in the old
+  site imports it, and the root build doesn't include it.
+- Look: dark glass panels over a soft wallpaper, Geist, orange accent, green
+  over / red under. Still no glows, gradient text, neon badges, white pill
+  switches or white edge lines.
+- Carried over from the current site: ExpandableTabs (the dock at the
+  bottom), the player search (cmdk, recent searches, Ctrl/⌘ K), CountUp,
+  the tab bar's spring (src/lib/motion.js), the defense-by-position shape
+  and its "Nth fewest / most" wording (rank 1 allows the fewest).
+- Pages: Research (player, stat chips, average + "6 of 10" over the line,
+  All/Home/Away/vs team, L5/L10/L20/Season, line − / +, animated bars,
+  splits, games like tonight, opponent vs position, head to head, last 10),
+  Trends (hit rate / streak / matchup) and Moneylines.
+- Data: `kova/src/data/sample.js` holds placeholder numbers in the existing
+  data shapes, and `data/api.js` is the one place the pages read from. Next:
+  copy in the existing data code it needs (player search, NBA game logs,
+  league context, NFL finder, props board, moneylines) with a small server,
+  and host Kova free on Render instead of the old site.
+- v2 (owner: black was "boring ... super ai slop ... not glass at all";
+  liked how colorful a competitor's glass looks, and wanted its defense
+  matchup): a colored band behind the top (fixed, so panels slide over it)
+  and soft color fields, tinted see-through panels, three palettes picked
+  with `?theme=ocean|dusk|ember` (remembered on the device; ocean is the
+  default until the owner picks). Our own colors, not a competitor's.
+  Research now has window cards (L5/L10/L15/Season/H2H hit rate + average),
+  average + median, a chart with combo parts, an over/under wash, a line tag
+  and tonight's game as a dashed slot, and a right column on computers with
+  Defense vs position (Season/L10/L5 ranks, Soft/Average/Tough, position
+  switch), Offense vs defense (rank for rank, the bar split by strength) and
+  Injuries. On narrower screens it is one column with the defense card
+  right under the chart (CSS order, `display: contents`; `.research` must
+  keep `align-items: stretch` there or the page grows wider than a phone).
+- The wallpaper is a fixed layer at z-index 0 inside `.app` (isolated) with
+  the page above it, so the body can keep its background. Palettes are
+  `data-palette` on <html> (not data-theme, which hosts like claude.ai set),
+  picked in the account button's panel and remembered on the device.
+- v3 (owner, with a competitor's filter menus and shot chart as reference:
+  "we need to add these things"): the Research filter row is Opponent,
+  Season (regular / preseason / postseason) and Home / away lists, each with
+  game counts and a "Tonight" tag, plus a More filters panel (minutes
+  played range, days of rest with tonight's marked, how the game ended:
+  wins, losses, won/lost by 10+, within 5). Filters live in
+  research/Filters.jsx (`passes`); "Games like tonight" keeps teammates out
+  and Match tonight (venue, rest, who's out). Lists and panels open through
+  components/ui/Popover.jsx on <body> (under the button on a computer, a
+  sheet over a dim layer on a phone), since a glass card can't host fixed
+  or blurred children. The right column is Matchup / Shooting / Injuries
+  tabs. Shooting is a shot chart: the player's share of made shots in the
+  six zones the box-score store tracks (rim, paint, midrange, both corner
+  threes, above the break) on a court colored by the opponent's zone
+  defense rank (league context `zoneDefense`, 1 = toughest), with Points,
+  3-pointers and 2-pointers reads tagged Soft spot / Even / Tough spot
+  (no under picks). `.controls` on a phone must stay `flex-wrap: nowrap`:
+  a wrapping column lets the filter row widen the card past the screen.
+- v4 (owner: "add team logos transparent and player cards transparent not
+  in a circle frame ... shrink the drop downs just make them scrollable ...
+  remove little side color stripes on things"): TeamLogo and PlayerPhoto
+  (components/ui) use the same ESPN files as the current site
+  (a.espncdn.com teamlogos/<league>/500/<slug>.png and headshots/<league>/
+  players/full/<espnId>.png; slugs in data/teams.js), the photo as a cutout
+  on a card tinted with the team color, no circle; when an image can't load,
+  a colored letters tag or a silhouette stands in. This workspace and the
+  claude.ai preview can't load outside images, so only a real host shows
+  them; the project's saved environment ("Private-research") can't be
+  switched to from a running session. Lists are capped at about six rows and
+  scroll; the picked defense row is tinted instead of striped. More filters'
+  game ending is now Win or loss / Wins / Losses plus a final-margin range
+  (0–40+ points), after the owner's competitor screenshot.
+- v5 (owner: show what each stat was in a combo, "and include potentials
+  for rebounds and assists"): bars split into their parts with the number
+  and name inside (two lines when tall, one line when short); rebounds split
+  OREB / DREB (box scores have both); for Rebounds and Assists a shaded bar
+  behind each game shows rebound chances / potential assists with a key
+  under the chart (chances, actual, % converted). Per-game potentials need
+  one addition when the data is wired: the relay keeps stats.nba.com's
+  tracking table for each game day (leaguedashptstats with that date) per
+  player; today backend/sports/wnba/tracking.py keeps season and last-10
+  averages only.
+- v6 (owner: "make trends closer and bigger when its small sample"): bar
+  width and spacing follow the game count (research/Chart.jsx `sizeFor`):
+  up to 6 games get wide, close bars with bigger labels; 7–10, 11–15 and
+  more get thinner bars and smaller gaps. v7 (owner: the heights shouldn't
+  change, "the trends just adjust", as on the old site): the chart is one
+  fixed height (bar area 256px, the team row 52px) for every window; bars
+  scale under the tallest one.
+- v8 (owner: "fix the way this looks" on the shot chart, with two
+  competitors' charts as reference; "for trends with a potential dont make
+  the ending of the stat round make it squared"): the court has taller
+  corners, a wider arc and a rim mark; each zone's label is a dark pill with
+  the share and a rank chip in the zone's color; a zone list under the court
+  (share bar, %, rank tag) sorted by share. With a chances bar behind it the
+  solid bar has a flat top and its number is green or red at that edge.
+- v9 (owner: PrizePicks lines in the gap left of the line, "with the icons
+  of regular line with the little pp logo icon and then the demons and
+  goblins", plus PrizePicks line movement for the player and stat): chips
+  with the app icon (standard), goblin and demon (kova/src/assets/
+  prizepicks.js, 64px data URIs made from the current site's public/
+  icons). The nearest goblin and demon show; "+N" opens the rest; tapping
+  one sets the line, and the standard chip shows its move since it opened.
+  The Line control drops its "Line" word inside that row to fit. A Lines
+  tab (Matchup / Shooting / Lines / Injuries) shows the standard line's
+  moves: now / opened / change, a step chart from posting to now, the
+  moves listed, and tonight's goblins and demons. Real data: the board from
+  prizepicks_export_core (odds_type standard / goblin / demon) and moves
+  from line_moves.player_moves (standard lines only; goblin and demon moves
+  aren't tracked today). The default line for a stat is the PrizePicks
+  standard line. The side column is 376px so the row fits.
+- v10: the shot chart court redrawn to usual shot-chart proportions (owner:
+  "why is the 3 point line so long"): a "U"-shaped arc about 60% of the
+  width with straight sides to the baseline, corner boxes, a narrower paint,
+  a small restricted area (viewBox 500 x 400). The PrizePicks chips became
+  one dropdown (owner: "i want a drop down not just put the lines there"):
+  the button shows the line in use with its icon (and the standard line's
+  move); the list has every goblin, the standard line and every demon with
+  how often he cleared each in the games on screen. Dropdown chevrons
+  rotate alone (`.fbtn-chev`) so other icons in a button stay put.
+- v11: the Kova grade (owner: a model that grades the prop "by using pace,
+  shot chart and defense to position and usage"), kova/src/lib/model.js.
+  It starts from his form (0.2 x last 5 + 0.45 x last 10 + 0.35 x season)
+  and adds, in the stat's own units: pace (both teams' pace against the
+  league's, x0.9), defense vs position (season rank, softest/toughest about
+  ±7%, part by part for combos), shot chart for points and threes (his
+  zone mix and make rates with each zone moved by the opponent's FG%
+  allowed against the league's, at half weight because defense vs position
+  already reads that defense) and usage (last 5 and season blended against
+  season, +0.8 usage per teammate out; points follow usage most, rebounds
+  least). The total stays within ±12% of his form, every factor scaled
+  alike. Over chance = normal curve with his game-to-game spread. v12
+  (owner: "i want it to grade from 0-100") and v14 (owner: "why does the
+  score change with the line it shouldnt ... its still the same matchup"):
+  the 0-100 score rates the matchup only and never moves with the line:
+  50 + (tonight's total shift from his form / 12%) x 50, clamped (no edge
+  = 50, the +12% cap = 100). Bands: 80+ Great matchup, 62 Good matchup, 42
+  Neutral, below Tough matchup. The over chance (line-dependent) is shown
+  beside it; no "take the under" wording anywhere. Data it needs exists: usage per game
+  (context.usage_rate), team pace (league context opportunity `poss`),
+  zoneDefense + leagueZones, Defense vs position. Shown as a card under the
+  main Research card (ring, projected / line / over chance, each factor
+  with a note and a bar) and as a letter on Trends rows; Trends sorts by
+  grade first, and its Soft D tag now comes from defense vs position too.
+- Fixed: `.page` had lost its `position: relative; z-index: 1` (a rule was
+  split by a comment), so text placed directly on the page, like the
+  Trends title, painted under the wallpaper.
+- v12 game card (owner: click a bar for that day's stats and who was out
+  for both teams, no contested / deferred, not too big, closes when clicked
+  off): research/GameCard.jsx, 300px, beside the bar on a computer
+  (Popover `placement="side"`), a sheet on a phone; Esc, a tap elsewhere or
+  the same bar closes it. Date, matchup, score with W/L, the picked stat vs
+  tonight's line (and chances for rebounds / assists), MIN PTS REB AST 3PM
+  STL BLK TO FG, both teams' players out, rest and final margin. Needs per
+  game: team score, fgm/fga, and the opponent's players out (box scores
+  give the roster minus who played).
+- v13 (owner: "flip defensive numbers so easiest is #1 ... like 'allows the
+  most'"): every defense rank on Kova's screens reads #1 = allows the most
+  (lib/utils `easyRank` = 31 - rank); the data keeps the existing code's
+  order (1 = allows the fewest), so the math (strength tags, bars, the
+  model) is unchanged. Shot-chart colors follow the shown rank (#1–6 green
+  … #25–30 red). Pace ranks stay "Nth fastest"; offense ranks stay #1 =
+  scores the most.
+- v14 starters vs the opponent (owner, after a competitor's "Other
+  Centers vs ATL": "their regular line ... only Starters so not bench
+  players unless they started that game"): research/StartersVs.jsx in the
+  Matchup tab. Every starter at the picked position (G/F/C switch, the
+  player's own by default; the player himself left out) who faced tonight's
+  opponent, newest first: when, home/away, minutes, his result in the
+  picked stat against his standard PrizePicks line that night (bar with a
+  line mark), "went over N of M" and the average difference vs the line
+  (and in %). Rows with no saved line say "No line saved". Real data:
+  context.position_log (the team's games by position) kept to rows with the
+  box score's starter flag, joined with line_archive.lines_on(day)
+  ["player|stat"] (standard lines only; nothing saved while the site is
+  down, e.g. since Nov 19). Sample lineups are placeholders.
+- Preview link (Dec 8): the owner asked to deploy it somewhere; a private
+  claude.ai artifact holds a one-file build (VITE_PREVIEW=1 adds a "Preview
+  · sample numbers" line; CSS and JS inlined) at
+  https://claude.ai/artifact/EFT3npHmzwQmLuE56gV8dV. The real host comes
+  once Kova is on GitHub (public repo or a new private one: the owner hasn't
+  said) and has its data server.
+- This workspace can't reach ESPN (the proxy refuses it), so real numbers
+  can't be checked here yet.
+- Render keys: the owner pulled Vercel's settings into `.env.render` on
+  their PC; 21 came out "[SENSITIVE]". Not needed anymore: ANTHROPIC_API_KEY,
+  WEB_PORT and the four Discord ones. They stopped at step 3 (the KV keys).
+  A code comment in v2/board/admin_auth.py shows the old admin PIN in this
+  public repo; the owner was told to pick a new PIN.
+

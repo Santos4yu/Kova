@@ -1,5 +1,7 @@
 // Where Kova gets its data. For now these answer from sample.js; when the
 // existing data code is connected they call it instead, with the same shapes.
+// While SAMPLE is true the site shows a "sample numbers" line at the top.
+export const SAMPLE = true;
 import { DEFAULT_LINES, DVP, FULL_NAMES, GAME_LOGS, INJURIES, LEAGUE_PACE, LEAGUE_ZONES, MONEYLINES, PLAYERS, SHOTS, STARTERS_VS, TEAM_RANKS, TEAMS, TRENDS, USAGE, ZONE_DEFENSE } from "./sample";
 
 export const players = (league) => PLAYERS.filter((p) => !league || p.league === league);

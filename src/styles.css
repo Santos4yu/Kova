@@ -264,7 +264,7 @@ h1, h2 { margin: 0; }
 
 /* chart */
 .chart { margin-top: 18px; }
-.chart-bars { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap, 8px); align-items: end; margin-right: 44px; transition: height 0.3s; }
+.chart-bars { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap, 8px); align-items: end; margin-right: 44px; }
 .chart-wash { position: absolute; left: -6px; right: -46px; pointer-events: none; border-radius: 10px; }
 .chart-wash-over { top: 0; background: linear-gradient(to top, rgba(62, 227, 143, 0.13), rgba(62, 227, 143, 0)); }
 .chart-wash-under { bottom: 0; background: linear-gradient(to bottom, rgba(242, 85, 99, 0.12), rgba(242, 85, 99, 0.02)); }
@@ -297,7 +297,7 @@ h1, h2 { margin: 0; }
 .seg-part small { font: 700 7.5px/1 var(--font); letter-spacing: 0.04em; margin-top: 2px; }
 .chart-line { position: absolute; left: -6px; right: -46px; height: 0; border-top: 1.5px dashed rgba(255, 255, 255, 0.62); pointer-events: none; z-index: 2; }
 .chart-line span { position: absolute; right: 0; top: 0; transform: translateY(-50%); padding: 3px 7px; border-radius: 7px; background: var(--base); color: var(--text); font: 650 11px/1 var(--font); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
-.chart-axis { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap, 8px); margin: 9px 44px 0 0; text-align: center; }
+.chart-axis { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap, 8px); height: 52px; margin: 9px 44px 0 0; text-align: center; overflow: hidden; }
 .chart-axis > div { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 .chart-axis b { display: block; color: var(--dim); font: 600 10.5px/1 var(--font); white-space: nowrap; overflow: hidden; }
 .chart-axis span { display: block; margin-top: 1px; color: var(--mute); font: 500 9.5px/1 var(--font); }

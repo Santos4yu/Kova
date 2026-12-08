@@ -4,14 +4,16 @@ import { barParts, POTENTIALS, statByKey, valueOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-// Fewer games, bigger bars: a short window (L5, H2H, a tight filter) fills
-// the chart with wide, close bars on a taller chart; long windows get thin
-// ones. `height` is the bar area in px; 22px of it stays free above the
-// tallest bar for its number.
-const sizeFor = (n) =>
-  n <= 6 ? { height: 276, gap: 12, bar: 230, wide: true } : n <= 10 ? { height: 236, gap: 8, bar: 72 } : n <= 15 ? { height: 224, gap: 6, bar: 48 } : { height: 224, gap: 3, bar: 36 };
+// The chart keeps one height whatever the window: the tallest bar (or
+// chance bar, or 1.3x the line) always reaches the top, and the others scale
+// under it. Only the bars' width and spacing follow the number of games:
+// a short window (L5, H2H, a tight filter) gets wide, close bars; long ones
+// get thin bars. 22px stays free above the tallest bar for its number.
+const HEIGHT = 256;
+const PLOT = HEIGHT - 22;
 const SEGMENT_LABEL = 26; // a part this tall shows its number over its name
 const SEGMENT_INLINE = 14; // shorter, but this tall: number and name on one line
+const sizeFor = (n) => (n <= 6 ? { gap: 12, bar: 230, wide: true } : n <= 10 ? { gap: 8, bar: 72 } : n <= 15 ? { gap: 6, bar: 48 } : { gap: 3, bar: 36 });
 
 // Recent games as bars, oldest on the left: green over the line, red under.
 // A combo shows each of its stats inside the bar (and rebounds their
@@ -29,8 +31,6 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA" }) {
   const ghosts = pot ? list.map((g) => g[pot.key] ?? null) : [];
   const top = Math.max(line * 1.3, ...values, ...ghosts.filter((x) => x != null), 1);
   const size = sizeFor(list.length);
-  const HEIGHT = size.height;
-  const PLOT = HEIGHT - 22;
   const scale = (v) => (v / top) * PLOT;
   const lineY = scale(line);
   const dense = list.length > 12;

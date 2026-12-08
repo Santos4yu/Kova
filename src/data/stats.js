@@ -13,6 +13,17 @@ export const NBA_STATS = [
   { key: "tov", label: "Turnovers", short: "TO" },
 ];
 
+// Parts drawn inside a bar: a combo's stats, or a rebound's offensive and
+// defensive split.
+const SPLITS = { reb: [{ key: "oreb", short: "OREB" }, { key: "dreb", short: "DREB" }] };
+export const barParts = (key) => SPLITS[key] || (statByKey(key).parts || []).map((part) => ({ key: part, short: statByKey(part).short }));
+
+// What tracking counts behind a stat: the chances the player had.
+export const POTENTIALS = {
+  reb: { key: "rebChances", label: "Rebound chances", short: "chances" },
+  ast: { key: "potAst", label: "Potential assists", short: "potential" },
+};
+
 export const statByKey = (key) => NBA_STATS.find((s) => s.key === key) || { key, label: key, short: key.toUpperCase() };
 export const partsOf = (key) => statByKey(key).parts || [key];
 export const valueOf = (game, key) => partsOf(key).reduce((sum, part) => sum + (game[part] ?? 0), 0);

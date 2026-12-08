@@ -39,6 +39,7 @@ function makeLog(id) {
   const wobble = (x, spread) => Math.max(0, Math.round(x + (rnd() - 0.5) * spread));
   return OPPS.map((label, i) => {
     const home = !label.startsWith("@");
+    const extra = () => 0.5 + rnd() * 0.25;
     const date = new Date(2026, 11, 7 - i * 2 - (i > 9 ? 1 : 0));
     const win = rnd() > 0.38;
     const by = 1 + Math.round(rnd() * 19);
@@ -58,12 +59,23 @@ function makeLog(id) {
       blk: wobble(base.blk, 1.4),
       tov: wobble(base.tov, 3),
       rest: i % 6 === 0 ? 0 : i % 4 === 0 ? 2 : 1,
+      // NBA tracking (stats.nba.com via the relay): rebound chances and
+      // potential assists for the game.
+      chancesFor: extra(),
+      potentialFor: 0.42 + rnd() * 0.2,
       without: i % 5 === 2 ? ["Hart"] : i % 7 === 3 ? ["Towns"] : [],
     };
   });
 }
 
-export const GAME_LOGS = Object.fromEntries(Object.keys(BASE).map((id) => [id, makeLog(id)]));
+// Box scores split rebounds into offensive and defensive; tracking turns the
+// rates above into whole numbers of chances.
+const finish = (g) => {
+  const oreb = Math.round(g.reb * (0.18 + (g.min % 5) * 0.03));
+  const { chancesFor, potentialFor, ...rest } = g;
+  return { ...rest, oreb, dreb: g.reb - oreb, rebChances: Math.max(g.reb, Math.round(g.reb / chancesFor)), potAst: Math.max(g.ast, Math.round(g.ast / potentialFor)) };
+};
+export const GAME_LOGS = Object.fromEntries(Object.keys(BASE).map((id) => [id, makeLog(id).map(finish)]));
 
 // Same shape as the existing Defense vs position data: per team and
 // position, each stat's allowed-per-game and rank (1 = allows the fewest of

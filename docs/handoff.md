@@ -57,6 +57,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Players to watch today
+
+Research shows today's team points and assists leaders on entry and below an open player's research. Tap a card to open that player. Rankings use team totals in the server's stored current-season box scores. The server change must reach Render for leader cards to populate.
+
 ### Dec 8: Rounded glass cards and player-focused Research
 
 - Owner provided three reference screenshots and authorized the complete

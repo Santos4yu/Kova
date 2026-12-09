@@ -1,5 +1,5 @@
 import { Minus, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import * as api from "@/data/api";
@@ -19,6 +19,7 @@ import { SaveProp } from "@/components/ui/SaveProp";
 import { ShareResearch } from "@/components/ui/ShareResearch";
 import { PlayerStatus } from "@/components/ui/PlayerStatus";
 import { MinutesContext } from "@/research/MinutesContext";
+import { MobileResearchTools } from "@/research/MobileResearchTools";
 
 const median = (list) => {
   if (!list.length) return 0;
@@ -35,6 +36,9 @@ function PlayerResearch({ player, start }) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [win, setWin] = useState("l10");
   const [active, setActive] = useState(() => new Set());
+  const [sideTab, setSideTab] = useState("matchup");
+  const overviewRef = useRef(null);
+  const detailsRef = useRef(null);
   const names = useMemo(() => [...new Set(log.flatMap((g) => g.without))], [log]);
   const set = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
   const target = useMemo(() => api.similarityTarget(player, stat), [player, stat]);
@@ -129,7 +133,7 @@ function PlayerResearch({ player, start }) {
   return (
     <div className="research">
       <div className="research-main">
-        <Glass className="panel panel-main">
+        <Glass className="panel panel-main" ref={overviewRef}>
           <StatChips value={stat} onChange={pickStat} />
           <div className="research-hero">
             <PlayerHead player={player} line={line} statLabel={info.label} />
@@ -162,11 +166,12 @@ function PlayerResearch({ player, start }) {
           {player.opp ? <MatchupSummary player={player} games={log} stat={stat} /> : <LastTen games={log} stat={stat} delay={0.14} />}
         </Later>
       </div>
-      <aside className="research-side">
+      <aside className="research-side" ref={detailsRef}>
         <Later fallback={<Loading label="Loading the matchup" rows={4} />}>
-          <SideTabs player={player} stat={stat} />
+          <SideTabs player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} />
         </Later>
       </aside>
+      <MobileResearchTools player={player} statLabel={info.label} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} overviewRef={overviewRef} detailsRef={detailsRef} onTabChange={setSideTab} log={log} filters={filters} set={set} groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} onReset={reset} />
     </div>
   );
 }

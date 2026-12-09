@@ -57,6 +57,25 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Mobile research shortcuts and unified filter sheet
+
+Owner prioritized defense ranking, shot chart and filters on phones.
+Added a phone-only fixed bottom bar with Games, Defense (selected-stat
+rank), Shot chart and Filters (active count). Defense/shot buttons select
+the existing sidebar tab and jump it into view; Games returns to research.
+Defense details now precede the score on phones. A native modal sheet
+combines opponent/season/venue, minutes, teammates, similarity/rest/result
+and margin filters using the same state as desktop. Reset clears all;
+Show games closes the sheet and returns to the results. Desktop retains
+its sidebar and original filter controls. Opening the sheet locks backdrop
+scroll; Escape, close and resizing to desktop restore it. No-matchup
+shortcuts are disabled honestly. Hero reduced slightly, touch targets
+enlarged and bottom safe-area/content padding added.
+Build and ten frontend tests pass. Chrome with real data at 320/375/390/
+720px and 1440px checked jumps, sheet selections/counts/reset, Escape,
+resize cleanup, sidebar, reduced motion and no horizontal overflow/errors.
+Screenshots inspected before automatic publication.
+
 ### Dec 8: Saved props, real mini charts, minutes, status and sharing
 
 Owner approved all proposed research tools. Added Saved navigation and

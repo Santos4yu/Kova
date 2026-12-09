@@ -57,6 +57,19 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Angular K logo and simpler header (review separately)
+
+- New monochrome geometric K mark and larger lowercase wordmark; matching
+  favicon. Header uses quieter league/account controls, 44px touch targets
+  and visible keyboard focus. Search stays in the header on every page,
+  including phones (second row), replacing the Research-only phone search.
+- Kept graphite colors and all research/data behavior. No new dependencies.
+- Checked npm run build; Chrome at 390px and 1366px with real public API
+  responses: search suggestions, Escape, account palette menu, NBA/NFL
+  switching, no sideways scroll or page errors. Screenshots inspected.
+- This is a separate pull request for owner review; the prior permission
+  to publish the speed improvement does not publish this design.
+
 ### Dec 8: Remember recent data when reopening Kova
 
 - `src/data/api.js` now saves up to 24 successful public API answers on

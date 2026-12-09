@@ -57,6 +57,13 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Standing publishing instruction
+
+Owner: "always push it live". After required build/tests and phone checks,
+open the review PR and merge finished changes to main automatically.
+This overrides the earlier owner-merges-only instruction. Verify the
+deployment when possible and disclose any remaining deployment failures.
+
 ### Dec 8: Restore the desktop matchup sidebar
 
 Owner requested Matchup/Shooting/Lines/Injuries back beside the chart.

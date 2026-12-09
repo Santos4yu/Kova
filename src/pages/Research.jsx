@@ -100,6 +100,18 @@ function PlayerResearch({ player, start }) {
     setActive(new Set());
   };
   const tonight = player.opp ? { label: `${player.home ? "" : "@"}${player.opp}`, opp: player.opp } : null;
+  const choices = [
+    { label: "Rest", key: "rest", reset: "any", options: [[0, "Back-to-back"], [1, "1 day rest"], [2, "2 days rest"], [3, "3+ days rest"]] },
+    { label: "Result", key: "result", reset: "any", options: [["win", "Wins"], ["loss", "Losses"]] },
+  ].map((group) => ({
+    label: group.label,
+    items: group.options.map(([value, label]) => ({
+      label,
+      selected: filters[group.key] === value,
+      count: log.filter((game) => passes(game, { ...filters, [group.key]: value }) && [...active].every((name) => game.without.includes(name))).length,
+      onClick: () => set(group.key, filters[group.key] === value ? group.reset : value),
+    })),
+  }));
 
   return (
     <div className="research">
@@ -131,7 +143,7 @@ function PlayerResearch({ player, start }) {
         </Glass>
         <Later wait={60}>
           {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
-          {player.opp ? <LikeTonight groups={groups} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
+          {player.opp ? <LikeTonight groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
           {player.opp ? <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} /> : null}
           <LastTen games={log} stat={stat} delay={0.14} />
         </Later>

@@ -25,7 +25,7 @@ export function SplitTiles({ tiles, line }) {
 
 // "Games like tonight": teammates who sat, each chip counting his games
 // without them, and one tap to match tonight (venue, rest, who's out).
-export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay }) {
+export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay, choices = [] }) {
   const [open, setOpen] = useState(true);
   const reduce = useReducedMotion();
   return (
@@ -68,6 +68,18 @@ export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay }) 
                       {item.label}
                       {item.out && <em>Out</em>}
                       <small>{item.count}</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {choices.map((group) => (
+              <div className="fgroup" key={group.label}>
+                <div className="fgroup-l">{group.label}</div>
+                <div className="fchips">
+                  {group.items.map((item) => (
+                    <button key={item.label} type="button" className={cn("fchip", item.selected && "is-on")} aria-pressed={item.selected} onClick={item.onClick}>
+                      {item.label}<small>{item.count}</small>
                     </button>
                   ))}
                 </div>

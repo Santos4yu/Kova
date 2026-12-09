@@ -26,7 +26,7 @@ export function SplitTiles({ tiles, line }) {
 
 // "Games like tonight": teammates who sat, each chip counting his games
 // without them, and one tap to match tonight (venue, rest, who's out).
-export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay, choices = [] }) {
+export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay, choices = [], canMatch = true }) {
   const [open, setOpen] = useState(true);
   const reduce = useReducedMotion();
   return (
@@ -41,7 +41,7 @@ export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay, ch
             <ChevronDown size={16} />
           </motion.span>
         </button>
-        <button type="button" className="btn btn-accent" onClick={onMatch}>
+        <button type="button" className="btn btn-accent" disabled={!canMatch} onClick={onMatch}>
           Match tonight
         </button>
       </div>

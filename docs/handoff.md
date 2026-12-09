@@ -57,6 +57,23 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Compact mobile research and inline shortcuts
+
+Owner wants the player/photo card retained, a shorter chart and no dock
+covering research. Phone layout now has inline Defense (selected-stat
+rank), Shot chart and Filters shortcuts, with Back to games in the detail
+section. Chart bars use 150px height; hero spacing and window cards are
+smaller. Status, Save/Share and minutes follow the chart on phones.
+A native filter sheet combines opponent/season/venue, minutes, teammates,
+similarity/rest/result and margin using desktop's existing filter state.
+Reset clears all and Show games returns to the card. Defense details
+precede the score on phones; desktop keeps its sidebar and controls.
+Build and ten frontend tests pass. Chrome with real data at 320/375/390/
+720px and 1440px checked inline shortcuts, defense/shot jumps, selections,
+counts/reset, Escape, resize cleanup, reduced motion, sidebar and no
+horizontal overflow or page errors. Inspected 390px screenshot. No backend
+changes. This updates PR #13; verify merge/deployment before claiming live.
+
 ### Dec 8: Saved props, real mini charts, minutes, status and sharing
 
 Owner approved all proposed research tools. Added Saved navigation and

@@ -13,15 +13,17 @@ import { StartersVs } from "@/research/StartersVs";
 // The matchup column: Matchup (defense vs position, offense vs defense),
 // Shooting (the shot chart), Lines (PrizePicks line movement for the picked
 // stat) and Injuries, one at a time.
-export function SideTabs({ player, stat }) {
-  const [tab, setTab] = useState("matchup");
+export function SideTabs({ player, stat, selectedTab, onTabChange, onBack }) {
+  const [localTab, setLocalTab] = useState("matchup");
+  const tab = selectedTab ?? localTab;
+  const setTab = onTabChange || setLocalTab;
   const reduce = useReducedMotion();
   if (!player.opp) {
     return (
       <div className="side">
         <Glass className="panel">
           <PanelHead title="Matchup" />
-          <p className="empty">No game today or tomorrow, so there's no matchup to read yet.</p>
+          <p className="empty">No upcoming matchup is available yet.</p>
         </Glass>
         <Injuries team={player.team} />
       </div>
@@ -29,6 +31,7 @@ export function SideTabs({ player, stat }) {
   }
   return (
     <div className="side">
+      {onBack && <button type="button" className="mobile-back-games research-action" onClick={onBack}>Back to games</button>}
       <div className="side-tabs glass">
         <Segmented
           label="Matchup details"

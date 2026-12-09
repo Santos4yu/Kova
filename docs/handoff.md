@@ -57,6 +57,15 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Softer graphite glass and compact game filters
+
+Owner liked the reference's compact filter groups and head-to-head sections.
+Refined glass transparency/shadows, rounded inset controls and selected H2H
+cells. Games like tonight now includes rest and win/loss chips with actual
+matching counts, sharing existing filters and teammate selections. Click an
+active chip again to clear it. Existing sidebar retained. Build and browser
+checks at phone/desktop required before automatic PR merge.
+
 ### Dec 8: Prop explanations and search below navigation
 
 Owner explicitly requested short explanations inside Trends cards, overriding

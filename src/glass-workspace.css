@@ -88,6 +88,17 @@
 .ml-team strong { font-size: 16px; }
 .ml-price { font-size: 19px; }
 .watch-item { border-radius: 18px; }
+@media (min-width: 1081px) {
+ .page-research { max-width: 1280px; }
+ .research { display: grid; grid-template-columns: minmax(0, 1fr) 376px; align-items: start; }
+ .research-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+ .research-side { position: sticky; top: 94px; order: initial; min-width: 0; }
+ .side-body { display: flex; flex-direction: column; align-items: stretch; }
+ .side-tabs { align-self: stretch; }
+ .research-hero .who-photo { width: 230px !important; height: 215px !important; }
+ .research-hero .numbers { max-width: 64%; }
+ .research-hero .big { font-size: 56px; }
+}
 @media (max-width: 720px) {
  .topbar-in { max-width: 600px; }
  .workspace-nav { margin-top: 16px; padding: 0 14px; }

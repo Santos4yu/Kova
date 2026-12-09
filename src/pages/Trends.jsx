@@ -13,6 +13,10 @@ import * as api from "@/data/api";
 import { NBA_STATS, partsOf, statByKey, valueOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
 import { cn, easyRank } from "@/lib/utils";
+import { SaveProp } from "@/components/ui/SaveProp";
+import { MiniChart } from "@/components/ui/MiniChart";
+import { PlayerStatus } from "@/components/ui/PlayerStatus";
+import { GameStrip } from "@/components/ui/GameStrip";
 
 const STAT_NAMES = { recYds: "Rec yards" };
 // What tonight's opponent allows to his position in this stat (defense vs
@@ -41,7 +45,7 @@ function propReason(row, player) {
   const defense = player.opp && api.matchup(player.opp, player.pos)?.[row.stat]?.szn;
   if (defense?.[0] != null && defense[1] != null) {
     const position = { G: "guards", F: "forwards", C: "centers" }[player.pos] || "his position";
-    notes.push(`${player.opp} allows ${Number(defense[0]).toFixed(1)} ${statByKey(row.stat).label.toLowerCase()} per ${position === "his position" ? position : position.slice(0, -1)} (matchup rank #${easyRank(defense[1])}, #1 allows most).`);
+    notes.push(`${player.opp} allows ${Number(defense[0]).toFixed(1)} ${statByKey(row.stat).label.toLowerCase()} to ${position} per game (matchup rank #${easyRank(defense[1])}, #1 allows most).`);
   }
   if (recent.length && season.length) {
     notes.push(`Last ${recent.length}: ${average(recent)} ${statByKey(row.stat).short} per game; season: ${average(season)} across ${season.length} games.`);
@@ -99,6 +103,7 @@ export function Trends({ league, onOpen }) {
   const [sort, setSort] = useState("grade");
   const [filter, setFilter] = useState(NO_FILTER);
   const [open, setOpen] = useState(false);
+  const [gameId, setGameId] = useState(null);
   const btnRef = useRef(null);
   const reduce = useReducedMotion();
   const data = api.useTrends();
@@ -115,11 +120,16 @@ export function Trends({ league, onOpen }) {
   // all in, rows keep the hit-rate order (shown at once) instead of
   // reshuffling on every arrival.
   const scored = all.every((row) => row.grade || !api.player(row.id)?.opp || api.gameLog(row.id).length);
-  const rows = all.filter((row) => fits(row, filter)).sort(sort === "grade" && !scored ? sorters.rate : sorters[sort]);
+  const selectedGame = api.games().find((game) => game.id === gameId);
+  const gameRows = selectedGame ? all.filter((row) => {
+    const p = api.player(row.id);
+    return (p.team === selectedGame.home.team || p.team === selectedGame.away.team) && p.startsAt === selectedGame.startsAt;
+  }) : all;
+  const rows = gameRows.filter((row) => fits(row, filter)).sort(sort === "grade" && !scored ? sorters.rate : sorters[sort]);
   const set = (key, value) => setFilter((f) => ({ ...f, [key]: value }));
   // Each choice shows how many props it would leave, with the other filters kept.
-  const counted = (key, options) => options.map((o) => ({ ...o, count: all.filter((r) => fits(r, { ...filter, [key]: o.value })).length }));
-  const statsHere = NBA_STATS.filter((s) => all.some((r) => r.stat === s.key));
+  const counted = (key, options) => options.map((o) => ({ ...o, count: gameRows.filter((r) => fits(r, { ...filter, [key]: o.value })).length }));
+  const statsHere = NBA_STATS.filter((s) => gameRows.some((r) => r.stat === s.key));
   const active = [
     filter.stat !== "all" && { key: "stat", label: statByKey(filter.stat).label },
     filter.dvp !== "any" && { key: "dvp", label: `Defense: ${DVP.find((d) => d.value === filter.dvp).label}` },
@@ -129,6 +139,7 @@ export function Trends({ league, onOpen }) {
 
   return (
     <>
+      <GameStrip value={selectedGame ? gameId : null} onChange={setGameId} />
       <div className="page-head">
         <h1>Trends</h1>
         <div className="trend-tools">
@@ -179,7 +190,7 @@ export function Trends({ league, onOpen }) {
           </div>
           <div className="more-foot">
             <span>
-              <b>{rows.length}</b> of {all.length} props
+              <b>{rows.length}</b> of {gameRows.length} props
             </span>
             <button type="button" className="btn" onClick={() => setFilter(NO_FILTER)}>
               Reset
@@ -220,17 +231,18 @@ export function Trends({ league, onOpen }) {
               const softD = row.mrank != null && row.mrank >= 21;
               const goodShots = row.srank != null && row.srank >= 19;
               const reason = propReason(row, p);
+              const recentGames = api.gameLog(row.id).slice(0, 10);
+              const minutes = recentGames.slice(0, 5).filter((game) => Number.isFinite(game.min));
               return (
-                <motion.button
+                <motion.article
                   layout={!reduce}
                   transition={softSpring}
-                  type="button"
                   className="trend"
                   key={`${row.id}-${row.stat}`}
-                  onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })}
                   initial={reduce ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0, transition: { ...softSpring, delay: reduce ? 0 : Math.min(i, 12) * 0.03 } }}
                 >
+                  <button type="button" className="trend-open" aria-label={`Open ${p.name} ${label}`} onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })} />
                   <PlayerPhoto player={p} height={44} />
                   <span className="trend-who">
                     <strong>{p.name}</strong>
@@ -238,6 +250,7 @@ export function Trends({ league, onOpen }) {
                       <b>O {row.line}</b>
                       {label}
                       <span className="trend-game">{p.next}</span>
+                      <span className="trend-minutes">{minutes.length ? `${(minutes.reduce((sum, game) => sum + game.min, 0) / minutes.length).toFixed(1)} MIN · last ${minutes.length}` : ""}<PlayerStatus player={p} compact /></span>
                       {softD && <span className="ttag">Soft D #{easyRank(row.mrank)}</span>}
                       {goodShots && <span className="ttag">Good shots</span>}
                     </small>
@@ -254,24 +267,18 @@ export function Trends({ league, onOpen }) {
                     <b>{row.hits.filter(Boolean).length}<em>/{row.hits.length}</em></b>
                     <small>Last {row.hits.length}{row.streak >= 3 ? ` · ${row.streak} straight` : ""}</small>
                   </span>
-                  <span className="trend-dots" aria-hidden="true">
-                    {row.hits
-                      .slice()
-                      .reverse()
-                      .map((h, j) => (
-                        <i key={j} className={h ? "is-hit" : "is-miss"} />
-                      ))}
-                  </span>
+                  <span className="trend-dots"><MiniChart games={recentGames} stat={row.stat} line={row.line} status={api.playerLoadState(row.id)} /></span>
                   <ChevronRight size={16} className="trend-go" />
                   {reason && <span className="trend-reason">{reason}</span>}
-                </motion.button>
+                  <div className="trend-actions"><SaveProp player={p} stat={row.stat} line={row.line} /></div>
+                </motion.article>
               );
             })}
           </>
         ) : all.length ? (
           <div className="state">
             <p className="empty">No props fit these filters.</p>
-            <button type="button" className="btn" onClick={() => setFilter(NO_FILTER)}>
+            <button type="button" className="btn" onClick={() => { setFilter(NO_FILTER); setGameId(null); }}>
               Clear filters
             </button>
           </div>

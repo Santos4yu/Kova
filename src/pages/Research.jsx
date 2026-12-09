@@ -15,6 +15,10 @@ import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
 import { Empty, Failed, Loading } from "@/components/ui/State";
 import { Later } from "@/components/ui/Later";
+import { SaveProp } from "@/components/ui/SaveProp";
+import { ShareResearch } from "@/components/ui/ShareResearch";
+import { PlayerStatus } from "@/components/ui/PlayerStatus";
+import { MinutesContext } from "@/research/MinutesContext";
 
 const median = (list) => {
   if (!list.length) return 0;
@@ -131,6 +135,7 @@ function PlayerResearch({ player, start }) {
             <PlayerHead player={player} line={line} statLabel={info.label} />
             <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
           </div>
+          <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
           <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">
             <FilterBar log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
@@ -149,6 +154,7 @@ function PlayerResearch({ player, start }) {
             </div>
           </div>
           <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
+          <MinutesContext games={log} shown={shown} />
         </Glass>
         <Later wait={60}>
           {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}

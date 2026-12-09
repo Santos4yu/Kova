@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CircleDollarSign, Search, TrendingUp } from "lucide-react";
+import { Bookmark, CircleDollarSign, Search, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AccountMenu, PALETTES } from "@/components/ui/AccountMenu";
 import { ExpandableTabs } from "@/components/ui/ExpandableTabs";
@@ -11,11 +11,13 @@ import { Failed, Loading } from "@/components/ui/State";
 import { Moneylines } from "@/pages/Moneylines";
 import { Research } from "@/pages/Research";
 import { Trends } from "@/pages/Trends";
+import { Saved } from "@/pages/Saved";
 
 const TABS = [
   { value: "trends", title: "Trends", icon: TrendingUp },
   { value: "research", title: "Research", icon: Search },
   { value: "moneylines", title: "Moneylines", icon: CircleDollarSign },
+  { value: "saved", title: "Saved", icon: Bookmark },
 ];
 
 // Palette: picked in the account panel (or ?theme=graphite|ocean|dusk|ember),
@@ -144,6 +146,7 @@ export default function App() {
           )}
           {data.status === "ready" && tab === "trends" && <Trends league={league} onOpen={open} />}
           {data.status === "ready" && tab === "moneylines" && <Moneylines league={league} />}
+          {data.status === "ready" && tab === "saved" && <Saved onOpen={open} />}
         </motion.main>
       </AnimatePresence>
 

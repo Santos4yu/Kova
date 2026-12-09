@@ -7,7 +7,7 @@ import { statByKey, valueOf } from "@/data/stats";
 import { TrendChart, WindowCards } from "@/research/Chart";
 import { FilterBar, NO_FILTERS, passes } from "@/research/Filters";
 import { Numbers, PlayerHead, StatChips } from "@/research/Hero";
-import { HeadToHead, LastTen, LikeTonight } from "@/research/Panels";
+import { MatchupSummary, LastTen, LikeTonight } from "@/research/Panels";
 import { GradeCard } from "@/research/Grade";
 import { LineDropdown } from "@/research/PrizePicks";
 import { gradeProp } from "@/lib/model";
@@ -114,8 +114,8 @@ function PlayerResearch({ player, start }) {
     })),
   }));
   choices.unshift({ label: "Matchup", items: [
-    { key: "similarDefense", label: `Similar ${info.short} defense`, title: "Within 10% of the upcoming opponent; at least 5 prior games", available: target.defense != null },
-    { key: "similarPace", label: "Similar pace", title: "Within 3 possessions per 48 minutes; at least 5 prior games", available: target.pace != null },
+    { key: "similarDefense", label: `Similar ${info.short} defense`, title: "Opponent defense within 5 ranks; at least 5 prior games", available: target.defense != null },
+    { key: "similarPace", label: "Similar pace", title: "Opponent pace within 5 ranks; at least 5 prior games", available: target.pace != null },
   ].map((item) => ({
     label: item.label, title: item.title, selected: filters[item.key], disabled: !item.available,
     count: item.available ? log.filter((game) => passes(game, { ...filters, [item.key]: true }, target) && [...active].every((name) => game.without.includes(name))).length : null,
@@ -153,8 +153,7 @@ function PlayerResearch({ player, start }) {
         <Later wait={60}>
           {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
           {player.opp ? <LikeTonight groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
-          {player.opp ? <HeadToHead opp={player.opp} games={log.filter((g) => g.opp === player.opp)} stat={stat} delay={0.1} /> : null}
-          <LastTen games={log} stat={stat} delay={0.14} />
+          {player.opp ? <MatchupSummary player={player} games={log} stat={stat} /> : <LastTen games={log} stat={stat} delay={0.14} />}
         </Later>
       </div>
       <aside className="research-side">

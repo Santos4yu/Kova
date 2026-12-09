@@ -8,13 +8,13 @@ const source = fs.readFileSync(path.join(__dirname, '../src/research/Filters.jsx
 const context = vm.createContext({});
 vm.runInContext(source + '\nglobalThis.filterApi = { passes, NO_FILTERS };', context);
 const { passes, NO_FILTERS } = context.filterApi;
-const target = { pace: 100, defense: 20, pos: 'G', stat: 'ast' };
-const game = { min: 30, rest: 1, margin: 2, pregame: { pace: 103, defense: { G: { ast: 22 } } } };
+const target = { pace: 10, defense: 20, pos: 'G', stat: 'ast' };
+const game = { min: 30, rest: 1, margin: 2, pregame: { paceRank: 15, defenseRanks: { G: { ast: 25 } } } };
 test('similarity accepts boundaries and combines with existing filters', () => {
   const filters = { ...NO_FILTERS, similarPace: true, similarDefense: true };
   assert.equal(passes(game, filters, target), true);
   assert.equal(passes(game, { ...filters, result: 'loss' }, target), false);
-  assert.equal(passes({ ...game, pregame: { ...game.pregame, pace: 104 } }, filters, target), false);
+  assert.equal(passes({ ...game, pregame: { ...game.pregame, paceRank: 16 } }, filters, target), false);
 });
 test('missing historical numbers never match', () => {
   assert.equal(passes({ ...game, pregame: undefined }, { ...NO_FILTERS, similarPace: true }, target), false);

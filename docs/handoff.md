@@ -57,6 +57,14 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Make the glass visibly translucent
+
+Owner said the panels still did not look like glass. Reduced graphite panel
+opacity, added a fixed monochrome folded backdrop and increased surface blur
+so its shading is visible through cards while scrolling. No bright edge
+lines or colored glows. Preserved data/filter behavior. Build and
+390px/1440px browser checks precede automatic publication.
+
 ### Dec 8: Historical pace/defense matching and H2H polish
 
 Games like tonight includes Similar pace (within 3 possessions/48 minutes)

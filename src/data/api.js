@@ -187,12 +187,23 @@ export const player = (id) => roster().get(String(id)) || null;
 export const playersTonight = () => players("NBA").filter((p) => p.opp);
 export function similarityTarget(p, stat) {
   const teams = league().similarityTeams || {};
-  const ours = teams[p.team], theirs = teams[p.opp];
+  const theirs = teams[p.opp];
   return {
-    pace: ours?.pace != null && theirs?.pace != null ? (ours.pace + theirs.pace) / 2 : null,
-    defense: theirs?.defense?.[p.pos]?.[stat] ?? null,
+    pace: theirs?.paceRank ?? null,
+    defense: theirs?.defenseRanks?.[p.pos]?.[stat] ?? null,
     pos: p.pos, stat,
   };
+}
+export function defenseSummary(p, stats) {
+  const parts = (stat) => ({ pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"] })[stat] || [stat];
+  return stats.map((stat) => {
+    const totals = Object.entries(league().dvp || {}).map(([team, positions]) => {
+      const values = parts(stat).map((key) => positions[p.pos]?.[key]?.szn?.[0]);
+      return { team, value: values.every((value) => value != null) ? values.reduce((a, b) => a + b, 0) : null };
+    }).filter((row) => row.value != null);
+    const found = totals.find((row) => row.team === p.opp);
+    return { stat, value: found?.value ?? null, rank: found ? 1 + totals.filter((row) => row.value > found.value).length : null, teams: totals.length };
+  });
 }
 export function watchToday(now = new Date()) {
   const data = league();

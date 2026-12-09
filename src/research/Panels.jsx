@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { CountUp } from "@/components/ui/CountUp";
 import { Glass, PanelHead } from "@/components/ui/Glass";
-import { partsOf, valueOf } from "@/data/stats";
+import { partsOf, statByKey, valueOf } from "@/data/stats";
+import * as api from "@/data/api";
 import { soft } from "@/lib/motion";
 import { avg, cn } from "@/lib/utils";
 
@@ -65,7 +66,7 @@ export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay, ch
                       onClick={() => onToggle(item.key)}
                       aria-pressed={active.has(item.key)}
                     >
-                      {item.label}
+                      <span className="filter-check" aria-hidden="true">{active.has(item.key) && <Check size={12} strokeWidth={3} />}</span>{item.label}
                       {item.out && <em>Out</em>}
                       <small>{item.count}</small>
                     </button>
@@ -79,7 +80,7 @@ export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay, ch
                 <div className="fchips">
                   {group.items.map((item) => (
                     <button key={item.label} type="button" className={cn("fchip", item.selected && "is-on")} title={item.title} disabled={item.disabled} aria-pressed={item.selected} onClick={item.onClick}>
-                      {item.label}<small>{item.disabled ? "Unavailable" : item.count}</small>
+                      <span className="filter-check" aria-hidden="true">{item.selected && <Check size={12} strokeWidth={3} />}</span>{item.label}<small>{item.disabled ? "Unavailable" : item.count}</small>
                     </button>
                   ))}
                 </div>
@@ -102,14 +103,15 @@ const H2H_COLS = [
 
 export function HeadToHead({ opp, games, stat, delay }) {
   const picked = partsOf(stat);
+  const columns = H2H_COLS.some(([key]) => key === stat) ? H2H_COLS : [...H2H_COLS, [stat, statByKey(stat).short]];
   return (
     <Glass className="panel o-h2h" delay={delay}>
       <PanelHead title="Head to head" aside={`vs ${opp}`} />
       {games.length ? (
-        <div className="h2h">
+        <div className="h2h" style={{ "--h2h-columns": columns.length }}>
           <div className="h2h-row h2h-top">
             <span>Game</span>
-            {H2H_COLS.map(([key, label]) => (
+            {columns.map(([key, label]) => (
               <span key={key} className={cn(picked.includes(key) && "is-picked")}>
                 {label}
               </span>
@@ -120,14 +122,14 @@ export function HeadToHead({ opp, games, stat, delay }) {
             return (
               <div className="h2h-row" key={game.date}>
                 <span className="h2h-game">
-                  {d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  {d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" })}
                   <small>
                     {game.home ? "vs" : "@"} {opp} · {game.win ? "W" : "L"}
                   </small>
                 </span>
-                {H2H_COLS.map(([key]) => (
-                  <span key={key} className={cn(picked.includes(key) && "is-picked")}>
-                    {game[key]}
+                {columns.map(([key, label]) => (
+                  <span key={key} data-label={label} className={cn((picked.includes(key) || key === stat) && "is-picked")}>
+                    {valueOf(game, key)}
                   </span>
                 ))}
               </div>
@@ -141,6 +143,36 @@ export function HeadToHead({ opp, games, stat, delay }) {
   );
 }
 
+export function MatchupSummary({ player, games, stat }) {
+  const request = api.useStarters(player.opp);
+  const position = { G: "guards", F: "forwards", C: "centers" }[player.pos] || "players";
+  const starters = api.startersVs(player.opp, player.pos).filter((row) => row.started !== false && row.name !== player.name).slice(0, 4);
+  const stats = [...new Set(["pts", "reb", "ast", "tpm", "pra", "blk", stat])];
+  const defense = api.defenseSummary(player, stats);
+  return (
+    <Glass className="panel matchup-summary o-h2h">
+      <HeadToHead opp={player.opp} games={games.filter((game) => game.opp === player.opp).slice(0, 3)} stat={stat} />
+      <div className="summary-section">
+        <h3>Last {starters.length || 4} starting {position} vs {player.opp} · {statByKey(stat).short}</h3>
+        {request.status === "loading" ? <p className="empty">Loading starters…</p> : request.status === "error" ? <button className="btn" onClick={request.retry}>Try starters again</button> : !starters.length ? <p className="empty">No recorded starters at this position.</p> : (
+          <div className="summary-starters">{starters.map((row) => <div className="summary-cell" key={`${row.date}-${row.name}`}><b>{valueOf(row, stat)}</b><span>{row.name} · {row.team}</span></div>)}</div>
+        )}
+      </div>
+      <LastTen games={games} stat={stat} />
+      <div className="summary-section">
+        <h3>What {player.opp} allows to {position}</h3>
+        <div className="summary-defense">{defense.map((row) => (
+          <div key={row.stat} className={cn("summary-cell", partsOf(stat).includes(row.stat) || row.stat === stat ? "is-selected" : "")}>
+            <b>{row.value == null ? "—" : row.value.toFixed(1)}</b><span>{statByKey(row.stat).label}</span>
+            <small>{row.rank == null ? "Unavailable" : `#${row.rank} of ${row.teams}`}</small>
+          </div>
+        ))}</div>
+        <p className="summary-rank-label">#1 allows the most</p>
+      </div>
+    </Glass>
+  );
+}
+
 const L10_COLS = [
   ["min", "MIN"],
   ["pts", "PTS"],
@@ -149,6 +181,8 @@ const L10_COLS = [
   ["tpm", "3PM"],
   ["stl", "STL"],
   ["blk", "BLK"],
+  ["fga", "FGA"],
+  ["fta", "FTA"],
 ];
 
 export function LastTen({ games, stat, delay }) {
@@ -161,7 +195,7 @@ export function LastTen({ games, stat, delay }) {
         {L10_COLS.map(([key, label]) => (
           <div key={key} className={cn(picked.includes(key) && "is-picked")}>
             <b>
-              <CountUp value={avg(last.map((g) => valueOf(g, key)))} digits={1} ms={520} />
+              {last.some((game) => game[key] != null) ? <CountUp value={avg(last.filter((game) => game[key] != null).map((g) => valueOf(g, key)))} digits={1} ms={520} /> : "—"}
             </b>
             <span>{label}</span>
           </div>

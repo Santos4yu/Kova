@@ -57,6 +57,20 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Clear filter checks, five-rank matching and combined matchup panel
+
+Games-like-tonight chips show empty boxes when off and green checks/outlines
+when selected, with aria-pressed preserved. Similarity now compares opponent
+pace/selected-stat defense within five rank places using historical pregame
+rankings. This is our interpretation of owner's "top 5" request; StatLab's
+exact algorithm was not verifiable. Server companion versions rank caches.
+Combined H2H panel shows three recent meetings, selected combo stat, last
+four other starters at the position, last-10 averages including FGA/FTA,
+and position defense allowance/rank tiles. Missing values stay empty.
+Defense combo ranks are calculated from summed per-position allowances.
+Build, six frontend tests, ten server feature tests and 390px/1440px
+browser checks pass. Standing auto-publish applies.
+
 ### Dec 8: Make the glass visibly translucent
 
 Owner said the panels still did not look like glass. Reduced graphite panel

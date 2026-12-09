@@ -28,9 +28,9 @@ export const RESULT_OPTIONS = [
 // One game against the filters (everything but teammates, which the
 // "Games like tonight" card handles).
 export function passes(g, f, target) {
-  if (f.similarPace && (target?.pace == null || g.pregame?.pace == null || Math.abs(g.pregame.pace - target.pace) > 3)) return false;
-  const defense = g.pregame?.defense?.[target?.pos]?.[target?.stat];
-  if (f.similarDefense && (target?.defense == null || defense == null || Math.abs(defense - target.defense) > target.defense * 0.1)) return false;
+  if (f.similarPace && (target?.pace == null || g.pregame?.paceRank == null || Math.abs(g.pregame.paceRank - target.pace) > 5)) return false;
+  const defense = g.pregame?.defenseRanks?.[target?.pos]?.[target?.stat];
+  if (f.similarDefense && (target?.defense == null || defense == null || Math.abs(defense - target.defense) > 5)) return false;
   if (f.opp !== "all" && g.opp !== f.opp) return false;
   if (f.season !== "all" && g.type !== f.season) return false;
   if (f.where === "home" && !g.home) return false;

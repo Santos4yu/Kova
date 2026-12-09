@@ -23,7 +23,7 @@ function setup(entries = {}, blocked = false) {
   return { ...context.api, storage, requests: () => requests,
     complete: async data => { finish({ok:true,json:async()=>data}); await new Promise(r=>setImmediate(r)); } };
 }
-const prefix = 'kova_data_v1:/api/kova:';
+const prefix = 'kova_data_v2:/api/kova:';
 test('recent data renders while one refresh is in flight, then updates', async () => {
   const cached = {rows:[]};
   const a = setup({[prefix+'trends']:JSON.stringify({data:cached,at:Date.now()})});
@@ -48,6 +48,12 @@ test('disabled storage does not stop a network load', async () => {
   a.load('league','resource=league','league');
   await a.complete({players:[]});
   assert.equal(a.store.get('league').status,'ready');
+});
+test('older cached league schemas are ignored', () => {
+  const a = setup({'kova_data_v1:/api/kova:league': JSON.stringify({data:{players:[]},at:Date.now()})});
+  a.load('league','resource=league','league');
+  assert.equal(a.peek('league'),undefined);
+  assert.equal(a.requests(),1);
 });
 test('only 24 answers are retained, without touching other preferences', () => {
   const a = setup({kova_palette_v2:'graphite'});

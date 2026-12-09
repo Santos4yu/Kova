@@ -57,6 +57,18 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Refresh rank data and add meaningful summary colors
+
+Verified live coverage: all 30 teams have pace and G/F/C points-defense
+ranks. Old in-browser/edge responses could still predate rank fields.
+Versioned saved data to v2 and API query schema to rank-v2. League refreshes
+when visible after freshness expires and every five minutes while visible.
+Summary now follows owner's third reference with points/rebounds/assists/
+threes plus selected combo, real W/L scores, compact uppercase section
+labels, green selected stats and rank colors (1–10 soft green, 11–20 amber,
+21–30 tough red). Defense tiles include steals and rank ordinals. Build,
+cache/rank tests and 390px/1440px browser checks pass before auto-publish.
+
 ### Dec 8: Compact Trends cards
 
 Owner said cards were too large/empty. Reduced card padding, row gaps,

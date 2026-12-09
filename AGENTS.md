@@ -39,7 +39,7 @@ npm run build     # must pass before any push
 
 `src/data/api.js` is the only place pages get data. Changes to what the
 data server returns go in private-research's `api/kova.py` (read that
-repo's CLAUDE.md and AGENTS.md too). Check phone width (390px) and desktop;
+repo's CLAUDE.md and docs/claude-handoff.md too; they apply to any agent). Check phone width (390px) and desktop;
 no sideways scroll.
 
 ## The owner

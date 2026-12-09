@@ -6,7 +6,7 @@ import { Glass, PanelHead } from "@/components/ui/Glass";
 import { partsOf, statByKey, valueOf } from "@/data/stats";
 import * as api from "@/data/api";
 import { soft } from "@/lib/motion";
-import { avg, cn } from "@/lib/utils";
+import { avg, cn, ordinal } from "@/lib/utils";
 
 export function SplitTiles({ tiles, line }) {
   return (
@@ -103,10 +103,11 @@ const H2H_COLS = [
 
 export function HeadToHead({ opp, games, stat, delay }) {
   const picked = partsOf(stat);
-  const columns = H2H_COLS.some(([key]) => key === stat) ? H2H_COLS : [...H2H_COLS, [stat, statByKey(stat).short]];
+  const baseColumns = H2H_COLS.filter(([key]) => key !== "min");
+  const columns = baseColumns.some(([key]) => key === stat) ? baseColumns : [...baseColumns, [stat, statByKey(stat).short]];
   return (
     <Glass className="panel o-h2h" delay={delay}>
-      <PanelHead title="Head to head" aside={`vs ${opp}`} />
+      <PanelHead title="Head to head" aside={<>vs <b className="summary-opponent">{opp}</b> · Last {games.length} {games.length === 1 ? "meeting" : "meetings"}</>} />
       {games.length ? (
         <div className="h2h" style={{ "--h2h-columns": columns.length }}>
           <div className="h2h-row h2h-top">
@@ -124,7 +125,7 @@ export function HeadToHead({ opp, games, stat, delay }) {
                 <span className="h2h-game">
                   {d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" })}
                   <small>
-                    {game.home ? "vs" : "@"} {opp} · {game.win ? "W" : "L"}
+                    {game.home ? "vs" : "@"} {opp} · <b className={game.win ? "good" : "bad"}>{game.win ? "W" : "L"}</b>{game.score ? ` ${game.score[0]}–${game.score[1]}` : ""}
                   </small>
                 </span>
                 {columns.map(([key, label]) => (
@@ -147,27 +148,27 @@ export function MatchupSummary({ player, games, stat }) {
   const request = api.useStarters(player.opp);
   const position = { G: "guards", F: "forwards", C: "centers" }[player.pos] || "players";
   const starters = api.startersVs(player.opp, player.pos).filter((row) => row.started !== false && row.name !== player.name).slice(0, 4);
-  const stats = [...new Set(["pts", "reb", "ast", "tpm", "pra", "blk", stat])];
+  const stats = [...new Set(["pts", "ast", "tpm", "reb", "pra", "stl", stat])];
   const defense = api.defenseSummary(player, stats);
   return (
     <Glass className="panel matchup-summary o-h2h">
       <HeadToHead opp={player.opp} games={games.filter((game) => game.opp === player.opp).slice(0, 3)} stat={stat} />
       <div className="summary-section">
-        <h3>Last {starters.length || 4} starting {position} vs {player.opp} · {statByKey(stat).short}</h3>
+        <h3>Last {starters.length || 4} starting {position} vs <b className="summary-opponent">{player.opp}</b> · {statByKey(stat).label}</h3>
         {request.status === "loading" ? <p className="empty">Loading starters…</p> : request.status === "error" ? <button className="btn" onClick={request.retry}>Try starters again</button> : !starters.length ? <p className="empty">No recorded starters at this position.</p> : (
           <div className="summary-starters">{starters.map((row) => <div className="summary-cell" key={`${row.date}-${row.name}`}><b>{valueOf(row, stat)}</b><span>{row.name} · {row.team}</span></div>)}</div>
         )}
       </div>
       <LastTen games={games} stat={stat} />
       <div className="summary-section">
-        <h3>What {player.opp} allows to {position}</h3>
+        <h3>What <b className="summary-opponent">{player.opp}</b> allows to {position}</h3>
         <div className="summary-defense">{defense.map((row) => (
           <div key={row.stat} className={cn("summary-cell", partsOf(stat).includes(row.stat) || row.stat === stat ? "is-selected" : "")}>
             <b>{row.value == null ? "—" : row.value.toFixed(1)}</b><span>{statByKey(row.stat).label}</span>
-            <small>{row.rank == null ? "Unavailable" : `#${row.rank} of ${row.teams}`}</small>
+            <small className={row.rank == null ? "" : row.rank <= 10 ? "rank-soft" : row.rank > row.teams - 10 ? "rank-tough" : "rank-even"}>{row.rank == null ? "Unavailable" : `${ordinal(row.rank)} of ${row.teams}`}</small>
           </div>
         ))}</div>
-        <p className="summary-rank-label">#1 allows the most</p>
+        <p className="summary-rank-label">Rank 1 allows the most. <span className="rank-soft">Green = soft</span> · <span className="rank-even">Amber = average</span> · <span className="rank-tough">Red = tough</span></p>
       </div>
     </Glass>
   );

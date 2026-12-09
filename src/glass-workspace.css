@@ -60,6 +60,19 @@
 .summary-cell span, .summary-cell small { font-size: 10px; color: var(--dim); overflow-wrap: anywhere; }
 .summary-cell.is-selected { background: rgba(62,227,143,.1); box-shadow: inset 0 0 0 1px rgba(62,227,143,.45); }
 .summary-rank-label { color: var(--mute); margin: 10px 0 0; font-size: 11px; }
+.summary-opponent { color: var(--hit); }
+.summary-cell .rank-soft, .rank-soft { color: var(--hit); }
+.summary-cell .rank-tough, .rank-tough { color: var(--miss-hi); }
+.summary-cell .rank-even, .rank-even { color: var(--warm); }
+.matchup-summary .summary-section h3, .matchup-summary .panel-head { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.matchup-summary .panel-head h2 { font-size: 12px; letter-spacing: .08em; }
+.matchup-summary .panel-aside { font-size: 10px; }
+.matchup-summary .summary-cell, .matchup-summary .h2h-row > span, .matchup-summary .l10 > div { box-shadow: inset 0 0 0 1px var(--stroke); background: rgba(255,255,255,.06); }
+.matchup-summary .l10 > .is-picked, .matchup-summary .h2h-row > .is-picked, .matchup-summary .summary-cell.is-selected { background: rgba(62,227,143,.12); box-shadow: inset 0 0 0 1px rgba(62,227,143,.6); }
+.matchup-summary .summary-cell b, .matchup-summary .l10 b { font-size: 22px; }
+.matchup-summary .h2h-row [data-label] { font-size: 20px; font-weight: 700; }
+.matchup-summary .h2h-game small b { display: inline; font-size: inherit; }
+@media (max-width:720px) { .matchup-summary .h2h-row [data-label] { font-size: 16px; } .matchup-summary .panel-head { flex-wrap: wrap; } }
 @media (max-width:720px) { .summary-starters { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .h2h-row:not(.h2h-top) { background: rgba(255,255,255,.035); }
 .panel { padding: 22px; }

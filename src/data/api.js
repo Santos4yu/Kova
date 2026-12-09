@@ -29,7 +29,7 @@ const FRESH = { league: 5 * 60e3, player: 5 * 60e3, starters: 15 * 60e3, trends:
 
 // Keep a bounded copy of recent public answers across reloads. Only use
 // copies inside the normal freshness window, and refresh them on opening.
-const SAVED = `kova_data_v1:${BASE}:`;
+const SAVED = `kova_data_v2:${BASE}:`;
 const MAX_SAVED = 24;
 function saved(key, kind) {
   try {
@@ -58,7 +58,7 @@ async function tryJson(query, ms) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), ms);
   try {
-    const res = await fetch(`${BASE}?${query}`, { headers: { Accept: "application/json" }, signal: stop.signal });
+    const res = await fetch(`${BASE}?${query}&schema=rank-v2`, { headers: { Accept: "application/json" }, signal: stop.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
@@ -105,7 +105,15 @@ function useResource(key, query, kind) {
   return { status: hit?.status || "loading", retry: () => load(key, query, kind, true) };
 }
 
-export const useLeague = () => useResource("league", "resource=league", "league");
+export function useLeague() {
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") load("league", "resource=league", "league"); };
+    document.addEventListener("visibilitychange", refresh);
+    const timer = setInterval(refresh, FRESH.league);
+    return () => { document.removeEventListener("visibilitychange", refresh); clearInterval(timer); };
+  }, []);
+  return useResource("league", "resource=league", "league");
+}
 export const usePlayer = (id) => useResource(id ? `player:${id}` : null, `resource=player&id=${encodeURIComponent(id || "")}`, "player");
 export const useStarters = (team) => useResource(team ? `starters:${team}` : null, `resource=starters&team=${encodeURIComponent(team || "")}`, "starters");
 export const useTrends = () => useResource("trends", "resource=trends", "trends");

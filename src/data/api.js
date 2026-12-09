@@ -158,7 +158,7 @@ function dayLabel(iso) {
 
 // Each team's next game in the list (today or tomorrow).
 function gameOf(team) {
-  return (league().games || []).find((g) => g.home.team === team || g.away.team === team) || null;
+  return (league().games || []).find((g) => g.state !== "post" && (g.home.team === team || g.away.team === team)) || null;
 }
 
 const people = new Map();
@@ -193,6 +193,12 @@ function roster() {
 export const players = (lg) => (lg && lg !== "NBA" ? [] : [...roster().values()]);
 export const player = (id) => roster().get(String(id)) || null;
 export const playersTonight = () => players("NBA").filter((p) => p.opp);
+export const games = () => league().games || [];
+export function playerStatus(p) {
+  const reports = league().injuries?.[p.team];
+  const found = reports?.find((row) => String(row.id) === String(p.id) || row.name === p.name);
+  return { label: found?.status || (reports ? "Not on injury list" : "Report unavailable"), note: found?.note || "", fetchedAt: league().fetchedAt || null, listed: Boolean(found) };
+}
 export function similarityTarget(p, stat) {
   const teams = league().similarityTeams || {};
   const theirs = teams[p.opp];
@@ -231,6 +237,7 @@ export function watchToday(now = new Date()) {
   return [...list.values()];
 }
 export const gameLog = (id) => peek(`player:${id}`)?.games || [];
+export const playerLoadState = (id) => store.get(`player:${id}`)?.status || "idle";
 export const matchup = (team, pos) => league().dvp?.[team]?.[pos] || null;
 export const positionsFor = (team) => ["G", "F", "C"].filter((p) => league().dvp?.[team]?.[p]);
 export const teamRanks = (abbr) => league().teamRanks?.[abbr] || null;

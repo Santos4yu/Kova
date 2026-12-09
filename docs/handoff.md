@@ -57,6 +57,24 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Saved props, real mini charts, minutes, status and sharing
+
+Owner approved all proposed research tools. Added Saved navigation and
+device-local bookmarks of player/stat/line/matchup (up to 50). Saved cards
+compare the current standard line only for the same matchup. Storage errors
+are visible; old matchups are labeled. Trends adds game filtering, actual
+last-ten bars with a line marker, last-five minutes and injury-report status
+when listed. Research adds minutes context, Save and a PNG research-card
+preview with download/native file sharing when supported. Source data goes
+through api.js; confirmed starting lineups are not supplied by this feed.
+Status time says data fetched, rather than claiming ESPN published then.
+Selection highlights use neutral checks; data results/defense keep semantic
+green/red/amber. Corrected Trends defense wording to position totals per game.
+Verified build, storage/cache/rank tests, Chrome at 390px and 1440px with
+real API responses: game filter, save/reload/open/remove, minutes, share
+preview and PNG download, four tabs/sidebar and no overflow/page errors.
+Reviewed screenshots and exported card. No data-server changes.
+
 ### Dec 8: Refresh rank data and add meaningful summary colors
 
 Verified live coverage: all 30 teams have pace and G/F/C points-defense

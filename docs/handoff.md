@@ -57,6 +57,21 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Standing publishing instruction
+
+Owner: "always push it live". After required build/tests and phone checks,
+open the review PR and merge finished changes to main automatically.
+This overrides the earlier owner-merges-only instruction. Verify the
+deployment when possible and disclose any remaining deployment failures.
+
+### Dec 8: Restore the desktop matchup sidebar
+
+Owner requested Matchup/Shooting/Lines/Injuries back beside the chart.
+At 1081px and wider, Research has a 376px sticky right column with the
+matchup cards stacked inside it. Narrower screens keep the single-column
+flow. Rounded glass styling stays. Build and 390px/1440px browser checks
+cover layout and tab switching. Submitted as a separate review PR.
+
 ### Dec 8: Players to watch today
 
 Research shows today's team points and assists leaders on entry and below an open player's research. Tap a card to open that player. Rankings use team totals in the server's stored current-season box scores. The server change must reach Render for leader cards to populate.

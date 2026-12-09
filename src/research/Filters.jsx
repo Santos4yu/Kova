@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const MINUTES = [0, 48];
 export const MARGIN = [0, 40];
-export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN };
+export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN, similarPace: false, similarDefense: false };
 
 export const REST_OPTIONS = [
   { value: "any", label: "Any" },
@@ -27,7 +27,10 @@ export const RESULT_OPTIONS = [
 
 // One game against the filters (everything but teammates, which the
 // "Games like tonight" card handles).
-export function passes(g, f) {
+export function passes(g, f, target) {
+  if (f.similarPace && (target?.pace == null || g.pregame?.pace == null || Math.abs(g.pregame.pace - target.pace) > 3)) return false;
+  const defense = g.pregame?.defense?.[target?.pos]?.[target?.stat];
+  if (f.similarDefense && (target?.defense == null || defense == null || Math.abs(defense - target.defense) > target.defense * 0.1)) return false;
   if (f.opp !== "all" && g.opp !== f.opp) return false;
   if (f.season !== "all" && g.type !== f.season) return false;
   if (f.where === "home" && !g.home) return false;

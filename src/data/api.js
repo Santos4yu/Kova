@@ -185,6 +185,15 @@ function roster() {
 export const players = (lg) => (lg && lg !== "NBA" ? [] : [...roster().values()]);
 export const player = (id) => roster().get(String(id)) || null;
 export const playersTonight = () => players("NBA").filter((p) => p.opp);
+export function similarityTarget(p, stat) {
+  const teams = league().similarityTeams || {};
+  const ours = teams[p.team], theirs = teams[p.opp];
+  return {
+    pace: ours?.pace != null && theirs?.pace != null ? (ours.pace + theirs.pace) / 2 : null,
+    defense: theirs?.defense?.[p.pos]?.[stat] ?? null,
+    pos: p.pos, stat,
+  };
+}
 export function watchToday(now = new Date()) {
   const data = league();
   const list = new Map();

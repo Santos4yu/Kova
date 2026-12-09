@@ -57,6 +57,20 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Historical pace/defense matching and H2H polish
+
+Games like tonight includes Similar pace (within 3 possessions/48 minutes)
+and Similar selected-stat defense (within 10% allowance to selected position).
+Data uses season-to-date box scores strictly before each historical date,
+five-game minimum, dated box-score positions, and overtime normalization.
+Missing history is excluded, including older seasons not available in the
+current server payload. Match tonight enables available similarity filters.
+Chip counts combine existing filters; unavailable targets disable the chips.
+H2H selected cells fit the numbers, header highlighting removed, glass
+shadows and row fills softened. Tests cover boundary/missing data and
+server leakage/overtime/position-label cases. Both builds and 390px/1440px
+layout checks pass. Server companion PR must deploy before real matching.
+
 ### Dec 8: Softer graphite glass and compact game filters
 
 Owner liked the reference's compact filter groups and head-to-head sections.

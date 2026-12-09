@@ -33,12 +33,13 @@ function PlayerResearch({ player, start }) {
   const [active, setActive] = useState(() => new Set());
   const names = useMemo(() => [...new Set(log.flatMap((g) => g.without))], [log]);
   const set = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
+  const target = useMemo(() => api.similarityTarget(player, stat), [player, stat]);
 
   const pool = useMemo(() => {
-    let games = log.filter((g) => passes(g, filters));
+    let games = log.filter((g) => passes(g, filters, target));
     for (const name of active) games = games.filter((g) => g.without.includes(name));
     return games;
-  }, [log, filters, active]);
+  }, [log, filters, active, target]);
 
   const windowGames = {
     l5: pool.slice(0, 5),
@@ -92,7 +93,7 @@ function PlayerResearch({ player, start }) {
       return next;
     });
   const matchTonight = () => {
-    setFilters({ ...NO_FILTERS, where: player.home ? "home" : "away", rest: Math.min(player.rest ?? 1, 3) });
+    setFilters({ ...NO_FILTERS, where: player.home ? "home" : "away", rest: Math.min(player.rest ?? 1, 3), similarPace: target.pace != null, similarDefense: target.defense != null });
     setActive(new Set(player.out.filter((n) => names.includes(n))));
   };
   const reset = () => {
@@ -108,10 +109,18 @@ function PlayerResearch({ player, start }) {
     items: group.options.map(([value, label]) => ({
       label,
       selected: filters[group.key] === value,
-      count: log.filter((game) => passes(game, { ...filters, [group.key]: value }) && [...active].every((name) => game.without.includes(name))).length,
+      count: log.filter((game) => passes(game, { ...filters, [group.key]: value }, target) && [...active].every((name) => game.without.includes(name))).length,
       onClick: () => set(group.key, filters[group.key] === value ? group.reset : value),
     })),
   }));
+  choices.unshift({ label: "Matchup", items: [
+    { key: "similarDefense", label: `Similar ${info.short} defense`, title: "Within 10% of the upcoming opponent; at least 5 prior games", available: target.defense != null },
+    { key: "similarPace", label: "Similar pace", title: "Within 3 possessions per 48 minutes; at least 5 prior games", available: target.pace != null },
+  ].map((item) => ({
+    label: item.label, title: item.title, selected: filters[item.key], disabled: !item.available,
+    count: item.available ? log.filter((game) => passes(game, { ...filters, [item.key]: true }, target) && [...active].every((name) => game.without.includes(name))).length : null,
+    onClick: () => set(item.key, !filters[item.key]),
+  })) });
 
   return (
     <div className="research">

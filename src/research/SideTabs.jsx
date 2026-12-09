@@ -13,7 +13,7 @@ import { StartersVs } from "@/research/StartersVs";
 // The matchup column: Matchup (defense vs position, offense vs defense),
 // Shooting (the shot chart), Lines (PrizePicks line movement for the picked
 // stat) and Injuries, one at a time.
-export function SideTabs({ player, stat, selectedTab, onTabChange }) {
+export function SideTabs({ player, stat, selectedTab, onTabChange, onBack }) {
   const [localTab, setLocalTab] = useState("matchup");
   const tab = selectedTab ?? localTab;
   const setTab = onTabChange || setLocalTab;
@@ -31,6 +31,7 @@ export function SideTabs({ player, stat, selectedTab, onTabChange }) {
   }
   return (
     <div className="side">
+      {onBack && <button type="button" className="mobile-back-games research-action" onClick={onBack}>Back to games</button>}
       <div className="side-tabs glass">
         <Segmented
           label="Matchup details"

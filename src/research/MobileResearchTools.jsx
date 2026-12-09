@@ -1,4 +1,4 @@
-import { ChartColumn, Crosshair, Shield, SlidersHorizontal, X } from "lucide-react";
+import { Crosshair, Shield, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { RangeSlider } from "@/components/ui/RangeSlider";
 import { LikeTonight } from "@/research/Panels";
@@ -29,7 +29,6 @@ export function MobileResearchTools({ player, statLabel, defenseRank, overviewRe
   const opponents = [...new Set(log.map((game) => game.opp))].sort();
   return <>
     <nav className="mobile-research-tools" aria-label="Research shortcuts">
-      <button type="button" onClick={() => jump(null)}><ChartColumn size={18} /><span>Games</span></button>
       <button type="button" disabled={!player.opp} onClick={() => jump("matchup")}><Shield size={18} /><span>Defense{defenseRank ? ` #${defenseRank}` : ""}</span></button>
       <button type="button" disabled={!player.opp} onClick={() => jump("shooting")}><Crosshair size={18} /><span>Shot chart</span></button>
       <button type="button" aria-expanded={open} aria-controls="mobile-research-filter-sheet" onClick={() => setOpen(true)}><SlidersHorizontal size={18} /><span>Filters{changed ? ` (${changed})` : ""}</span></button>

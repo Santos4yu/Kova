@@ -27,7 +27,12 @@
 .o-like .fgroup-l { margin-bottom: 8px; color: var(--dim); }
 .h2h { gap: 6px; }
 .h2h-row:not(.h2h-top) { min-height: 54px; background: var(--tile); border-radius: 14px; }
-.h2h-row .is-picked { background: var(--accent-soft); border-radius: 8px; padding: 8px 2px; }
+.h2h-row .is-picked { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; justify-self: end; min-width: 36px; text-align: center; }
+.h2h-top .is-picked { background: transparent; padding: 0; }
+.h2h-row { column-gap: 8px; }
+.fchip:disabled { opacity: .5; cursor: default; }
+.glass { box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.h2h-row:not(.h2h-top) { background: rgba(255,255,255,.035); }
 .panel { padding: 22px; }
 .photo { background: none; border-radius: 0; }
 .seg, .fbtn, .stepper { border-radius: 20px; }

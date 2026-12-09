@@ -78,8 +78,8 @@ export function LikeTonight({ groups, active, onToggle, onMatch, fits, delay, ch
                 <div className="fgroup-l">{group.label}</div>
                 <div className="fchips">
                   {group.items.map((item) => (
-                    <button key={item.label} type="button" className={cn("fchip", item.selected && "is-on")} aria-pressed={item.selected} onClick={item.onClick}>
-                      {item.label}<small>{item.count}</small>
+                    <button key={item.label} type="button" className={cn("fchip", item.selected && "is-on")} title={item.title} disabled={item.disabled} aria-pressed={item.selected} onClick={item.onClick}>
+                      {item.label}<small>{item.disabled ? "Unavailable" : item.count}</small>
                     </button>
                   ))}
                 </div>

@@ -27,6 +27,29 @@ const subscribe = (fn) => {
 // How long a load stays fresh before a page asks again (ms).
 const FRESH = { league: 5 * 60e3, player: 5 * 60e3, starters: 15 * 60e3, trends: 5 * 60e3 };
 
+// Keep a bounded copy of recent public answers across reloads. Only use
+// copies inside the normal freshness window, and refresh them on opening.
+const SAVED = `kova_data_v1:${BASE}:`;
+const MAX_SAVED = 24;
+function saved(key, kind) {
+  try {
+    const hit = JSON.parse(localStorage.getItem(SAVED + key));
+    const age = Date.now() - hit?.at;
+    if (hit?.data && age >= 0 && age < FRESH[kind]) return hit;
+    localStorage.removeItem(SAVED + key);
+  } catch { /* storage unavailable or damaged: load normally */ }
+  return null;
+}
+function remember(key, data) {
+  try {
+    const keys = Object.keys(localStorage).filter((k) => k.startsWith(SAVED));
+    const oldest = keys.filter((k) => k !== SAVED + key)
+      .sort((a, b) => (JSON.parse(localStorage.getItem(a))?.at || 0) - (JSON.parse(localStorage.getItem(b))?.at || 0));
+    while (oldest.length >= MAX_SAVED) localStorage.removeItem(oldest.shift());
+    localStorage.setItem(SAVED + key, JSON.stringify({ data, at: Date.now() }));
+  } catch { /* full or disabled storage must never block a page */ }
+}
+
 // One try gives up after TIMEOUT ms; a failed or slow try is tried once more
 // (a little longer, in case the data server was waking up) before the page
 // shows its "Try again" state.
@@ -53,12 +76,19 @@ async function getJson(query) {
 
 function load(key, query, kind, force = false) {
   const now = Date.now();
-  const hit = store.get(key);
-  if (!force && hit && (hit.status === "loading" || (hit.status === "ready" && now - hit.at < FRESH[kind]))) return;
+  let hit = store.get(key);
+  if (hit?.loading || (!force && hit && (hit.status === "loading" || (hit.status === "ready" && now - hit.at < FRESH[kind])))) return;
+  if (!hit) {
+    const recent = saved(key, kind);
+    if (recent) hit = { ...recent, status: "ready" };
+  }
   store.set(key, { ...(hit || {}), status: hit?.data ? "ready" : "loading", loading: true });
   emit();
   getJson(query)
-    .then((data) => store.set(key, { status: "ready", data, at: Date.now() }))
+    .then((data) => {
+      store.set(key, { status: "ready", data, at: Date.now() });
+      remember(key, data);
+    })
     .catch((error) => store.set(key, hit?.data ? { ...hit, loading: false } : { status: "error", error, at: Date.now() }))
     .finally(emit);
 }

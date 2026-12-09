@@ -57,6 +57,33 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Rounded glass cards and player-focused Research
+
+- Owner provided three reference screenshots and authorized the complete
+  direction: distinct rounded Trends cards (two columns desktop, one phone),
+  a larger player cutout/name/average in one centered Research panel, and
+  compact supporting data below. Keep Kova's graphite identity and tools;
+  the reference's green branding, glows and explanatory footnotes were not
+  adopted. Expanded the same pending design PR instead of publishing.
+- `src/glass-workspace.css` layers the new layout over base styles. Main
+  navigation is above the page with all names visible. Trends cards keep
+  score, line, L5, last-10 record and actual hit/miss marks; Research keeps
+  every filter, line tier, chart interaction and matchup tab. Supporting
+  matchup cards use two columns desktop and one on phones. Moneylines and
+  watch cards share the rounded treatment. No server or model changes.
+- Checks: npm run build, existing cache tests, Chrome with real public API
+  data at 390px/1440px, all three pages, search/account, navigation, filters,
+  stat/window/line controls and Shooting. No sideways scroll or page errors.
+  Screenshots inspected. Main remains unchanged until owner merges the PR.
+
+### Dec 8: Flat redesign rejected and reverted before publishing
+
+Owner rejected the broader page redesign: "worse and blocky". Reverted
+all uncommitted page/navigation styling and layout changes. Preserve the
+previous glass design; cleaner must not mean flat, squared-off or stripped
+of depth. No redesign was pushed or deployed. The earlier logo/header PR
+remains separate and unmerged. Restored build passes.
+
 ### Dec 8: Angular K logo and simpler header (review separately)
 
 - New monochrome geometric K mark and larger lowercase wordmark; matching

@@ -1,0 +1,139 @@
+/* Rounded graphite research cards, with all tools kept in reach. */
+:root[data-palette="graphite"], :root:not([data-palette]) {
+  --panel: rgba(42,43,47,.72);
+  --panel-hi: rgba(76,77,83,.55);
+  --dim: #b9bac2;
+  --mute: #9698a3;
+}
+.topbar-in { max-width: 1000px; }
+.workspace-nav { position: relative; z-index: 2; max-width: 968px; margin: 28px auto 0; padding: 0 16px; }
+.workspace-nav .xtabs { display: inline-flex; gap: 4px; padding: 5px; border-radius: 18px; }
+.workspace-nav .xtab { min-width: 126px; height: 44px; padding: 0 16px; border-radius: 13px; }
+.workspace-nav .xtab-label { display: block; }
+.workspace-nav .xtab-fill { border-radius: 13px; background: var(--tile-3); }
+.page { max-width: 968px; padding: 24px 16px 64px; gap: 18px; }
+.page-head { padding: 0 2px 4px; }
+.page-head h1 { font-size: 30px; letter-spacing: -.04em; }
+.glass { border-radius: 26px; background: linear-gradient(150deg,var(--panel-hi),var(--panel) 72%); box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+.panel { padding: 22px; }
+.photo { background: none; border-radius: 0; }
+.seg, .fbtn, .stepper { border-radius: 20px; }
+.seg-pill { border-radius: 16px; box-shadow: none; }
+.seg-btn { min-height: 36px; }
+.fbtn { min-height: 38px; }
+.research { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+.research-main { display: contents; }
+.research-side { position: static; order: 3; }
+.panel-main { order: 1; padding: 22px; overflow: hidden; }
+.o-grade { order: 2; }
+.o-like { order: 4; }
+.o-h2h { order: 5; }
+.o-l10 { order: 6; }
+.chips { margin: 0 0 18px; gap: 6px; }
+.chip { border-radius: 18px; height: 30px; padding: 0 11px; font-size: 11.5px; background: var(--tile); }
+.chip-fill { border-radius: 18px; background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--stroke); }
+.research-hero { position: relative; min-height: 280px; padding: 20px 0 28px; }
+.who { display: block; }
+.who-copy { position: relative; z-index: 1; max-width: 68%; }
+.who-copy h1 { font-size: clamp(32px,4vw,48px); letter-spacing: -.045em; line-height: 1.04; }
+.who-game { font-size: 13px; margin-bottom: 12px; }
+.who-line { margin-top: 12px; font-size: 14px; }
+.who-photo.photo { position: absolute; right: -8px; bottom: 0; width: 290px !important; height: 245px !important; margin: 0; border-radius: 0; background: none; mask-image: linear-gradient(#000 80%,transparent); }
+.numbers { position: relative; z-index: 1; align-items: flex-end; margin-top: 32px; max-width: 66%; gap: 20px; }
+.big { font-size: 66px; font-weight: 650; }
+.big small { font-size: 19px; }
+.record-main { font-size: 23px; }
+.caption { font-size: 12px; line-height: 1.5; }
+.windows { margin: 0 -22px; padding: 16px 22px; gap: 8px; border-top: 1px solid var(--stroke); background: rgba(0,0,0,.12); }
+.window { padding: 10px 12px; border-radius: 15px; gap: 5px; }
+.window-k { font-size: 11px; }
+.controls { margin-top: 16px; gap: 10px; }
+.chart { margin-top: 22px; }
+.chart-wash-over, .chart-wash-under { opacity: .4; }
+.chart-key { margin-bottom: 4px; }
+.side { gap: 16px; }
+.side-tabs { align-self: flex-start; padding: 5px; border-radius: 18px; }
+.side-tabs .seg { background: transparent; }
+.side-body { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 16px; }
+.side-body > :only-child, .side-body > :nth-child(3) { grid-column: 1/-1; }
+.side-body > .panel { padding: 18px; }
+.grade-nums > div, .l10 > div, .lm-now > div { border-radius: 16px; }
+.panel-list.glass { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.trend-cols { display: none; }
+.trend { position: relative; display: grid; grid-template-columns: 54px minmax(0,1fr) 90px; grid-template-areas: 'photo player record' 'score recent dots'; gap: 18px 12px; min-height: 164px; padding: 22px 18px; border: 1px solid var(--stroke); border-radius: 22px; background: linear-gradient(145deg,var(--panel-hi),var(--panel)); box-shadow: 0 8px 24px rgba(0,0,0,.16); backdrop-filter: var(--blur); }
+.trend:hover { background: linear-gradient(145deg,var(--tile-3),var(--panel)); }
+.trend + .trend { margin-top: 0; }
+.trend > .photo { grid-area: photo; width: 54px !important; height: 52px !important; }
+.trend-who { grid-area: player; align-self: center; }
+.trend-who strong { font-size: 15px; line-height: 1.25; }
+.trend-who small { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin-top: 7px; font-size: 12px; white-space: normal; overflow: visible; }
+.trend-who small b { padding: 0; margin: 0; background: none; color: var(--hit-hi); font-size: 14px; }
+.trend-game { display: block; flex-basis: 100%; font-size: 10.5px; }
+.trend-grade { grid-area: score; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; white-space: nowrap; }
+.trend-grade > small { font-size: 10px; color: var(--mute); }
+.grade-chip { background: none; padding: 0; min-width: 0; height: auto; font-size: 20px; }
+.trend-rate { grid-area: recent; text-align: left; align-self: end; }
+.trend-rate b { font-size: 15px; }
+.trend-rate small { font-size: 10px; }
+.trend-rate + .trend-rate { grid-area: record; align-self: start; text-align: right; }
+.trend-rate + .trend-rate b { font-size: 29px; letter-spacing: -.04em; }
+.trend-rate em { font-size: 22px; font-style: normal; color: var(--dim); }
+.trend-dots { display: flex; grid-area: dots; align-self: end; justify-content: flex-end; gap: 3px; }
+.trend-dots i { width: 5px; height: 22px; border-radius: 3px; }
+.trend-go { display: none; }
+.ttag { display: none; }
+.panel-list > .state, .panel-list > .empty { grid-column: 1/-1; }
+.ml { padding: 22px; border-radius: 24px; gap: 10px; }
+.ml-side { min-height: 58px; }
+.ml-team strong { font-size: 16px; }
+.ml-price { font-size: 19px; }
+.watch-item { border-radius: 18px; }
+@media (max-width: 720px) {
+ .topbar-in { max-width: 600px; }
+ .workspace-nav { margin-top: 16px; padding: 0 14px; }
+ .workspace-nav .xtabs { display: flex; justify-content: space-between; }
+ .workspace-nav .xtab { min-width: 0; flex: 1; height: 44px; padding: 0 8px; font-size: 12px; }
+ .workspace-nav .xtab-label { margin-left: 6px; }
+ .workspace-nav .xtab-icon svg { width: 16px; }
+ .page { padding: 18px 14px 40px; gap: 16px; }
+ .page-head h1 { font-size: 27px; }
+ .panel { padding: 16px; border-radius: 24px; }
+ .panel-list.glass { grid-template-columns: 1fr; gap: 12px; }
+ .trend { min-height: 160px; padding: 20px 16px; grid-template-columns: 48px minmax(0,1fr) 88px; gap: 16px 10px; border-radius: 22px; }
+ .trend-who strong { font-size: 15px; white-space: normal; overflow: visible; }
+ .trend > .photo { width: 48px !important; height: 48px !important; }
+ .trend-game { display: block; }
+ .trend-who small { display: flex; }
+ .trend-tools { gap: 8px; }
+ .trend-tools .seg-btn { min-height: 38px; }
+ .panel-main { padding: 16px; }
+ .chips { flex-wrap: nowrap; gap: 6px; margin: 0 -16px; padding: 0 16px 10px; }
+ .chip { height: 30px; padding: 0 10px; font-size: 11px; }
+ .research-hero { min-height: 242px; padding: 18px 0 24px; }
+ .who-copy { max-width: 72%; }
+ .who-copy h1 { font-size: 31px; }
+ .who-game { font-size: 11px; gap: 4px; margin-bottom: 10px; }
+ .who-line { font-size: 11.5px; }
+ .who-photo.photo { width: 162px !important; height: 160px !important; right: -16px; }
+ .numbers { max-width: 66%; display: block; margin-top: 26px; }
+ .big { font-size: 49px; }
+ .big small { font-size: 13px; margin-left: 4px; }
+ .numbers .caption { font-size: 10px; max-width: 185px; }
+ .record { text-align: left; margin-top: 12px; }
+ .record-main { font-size: 18px; }
+ .record .caption { margin-top: 3px; }
+ .windows { margin: 0 -16px; padding: 12px 16px; gap: 5px; }
+ .window { padding: 9px 4px; border-radius: 12px; gap: 5px; }
+ .window-k { font-size: 10px; }
+ .window-pct { font-size: 15px; }
+ .window-avg { font-size: 9px; }
+ .controls { margin-top: 14px; gap: 10px; }
+ .side-body { grid-template-columns: minmax(0,1fr); }
+ .side-body > .panel { padding: 16px; }
+ .side-tabs { align-self: stretch; }
+ .grade-top { gap: 10px; }
+ .ml { padding: 18px 14px; }
+ .ml-team strong { font-size: 14px; }
+ .ml-side { gap: 8px; grid-template-columns: 32px minmax(0,1fr) 35px 51px; }
+ .ml-price { font-size: 17px; }
+}

@@ -122,6 +122,10 @@ export default function App() {
         </div>
       </header>
 
+      <div className="workspace-nav">
+        <ExpandableTabs tabs={TABS} selected={tab} onChange={go} className="dock glass-float" />
+      </div>
+
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={tab}
@@ -143,9 +147,6 @@ export default function App() {
         </motion.main>
       </AnimatePresence>
 
-      <div className="dock-wrap">
-        <ExpandableTabs tabs={TABS} selected={tab} onChange={go} className="dock glass-float" />
-      </div>
     </div>
   );
 }

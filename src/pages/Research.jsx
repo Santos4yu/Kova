@@ -105,9 +105,11 @@ function PlayerResearch({ player, start }) {
     <div className="research">
       <div className="research-main">
         <Glass className="panel panel-main">
-          <PlayerHead player={player} line={line} statLabel={info.label} />
           <StatChips value={stat} onChange={pickStat} />
-          <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
+          <div className="research-hero">
+            <PlayerHead player={player} line={line} statLabel={info.label} />
+            <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
+          </div>
           <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">
             <FilterBar log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />

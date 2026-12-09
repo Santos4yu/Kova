@@ -57,6 +57,26 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Remember recent data when reopening Kova
+
+- `src/data/api.js` now saves up to 24 successful public API answers on
+  the device. Reloads reuse copies within the existing freshness windows
+  (5 minutes for league, Trends and players; 15 for starters), while
+  requesting a fresh copy in the background. Expired, future-dated or
+  damaged copies are ignored; disabled/full storage does not block loads.
+  Concurrent refreshes of the same answer are prevented. No hosting keys.
+- Live public API timings before the change: league ~8 seconds, Trends
+  ~28 seconds. This change helps repeat visits/reloads; first visits and
+  uncached players can still wait on Render. Server precomputation remains
+  a separate possible improvement in Private-research.
+- Checked: npm ci and npm run build; four cache tests via
+  `node --test tests/data-cache.test.cjs`; Chrome with real public league
+  (531 players) and Trends (43 rows) responses. Cached Trends rendered in
+  ~740ms with network artificially delayed 4 seconds; 390px and 1366px
+  had no sideways scroll or page errors. No server changes.
+- Owner's current rule overrides old push instructions: changes go through
+  a pull request; owner reviews and merges main to deploy.
+
 ### Dec 8: Graphite look (default)
 
 Owner: "I hate the color make it premium like grey black white glass like

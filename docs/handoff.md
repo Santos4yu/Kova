@@ -57,6 +57,13 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Compact Trends cards
+
+Owner said cards were too large/empty. Reduced card padding, row gaps,
+photo size and explanation padding; removed minimum heights while keeping
+all information and tap targets. Build and 390px/1440px checks precede
+automatic publication.
+
 ### Dec 8: Clear filter checks, five-rank matching and combined matchup panel
 
 Games-like-tonight chips show empty boxes when off and green checks/outlines

@@ -57,6 +57,16 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 8: Prop explanations and search below navigation
+
+Owner explicitly requested short explanations inside Trends cards, overriding
+the older no-explanatory-footnotes rule for this feature. Added factual
+defense allowance/rank where the selected stat exists and last-five versus
+season averages with sample counts. Combo stats use game-log comparisons.
+Search moved from the top header into the page below the main navigation.
+Desktop sidebar remains. Build and 390px/1440px browser checks required
+before publishing through a PR under the standing auto-publish instruction.
+
 ### Dec 8: Standing publishing instruction
 
 Owner: "always push it live". After required build/tests and phone checks,

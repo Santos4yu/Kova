@@ -10,7 +10,7 @@ import { Popover } from "@/components/ui/Popover";
 import { Empty, Failed, Loading } from "@/components/ui/State";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
-import { NBA_STATS, partsOf, statByKey } from "@/data/stats";
+import { NBA_STATS, partsOf, statByKey, valueOf } from "@/data/stats";
 import { soft } from "@/lib/motion";
 import { cn, easyRank } from "@/lib/utils";
 
@@ -31,6 +31,25 @@ const sorters = {
   matchup: (a, b) => (b.mrank ?? 0) - (a.mrank ?? 0),
 };
 const tone = (pct) => (pct >= 70 ? "good" : pct <= 40 ? "bad" : "");
+
+function propReason(row, player) {
+  const games = api.gameLog(player.id);
+  const recent = games.slice(0, 5);
+  const season = games.filter((game) => game.current !== false);
+  const average = (list) => (list.reduce((sum, game) => sum + valueOf(game, row.stat), 0) / list.length).toFixed(1);
+  const notes = [];
+  const defense = player.opp && api.matchup(player.opp, player.pos)?.[row.stat]?.szn;
+  if (defense?.[0] != null && defense[1] != null) {
+    const position = { G: "guards", F: "forwards", C: "centers" }[player.pos] || "his position";
+    notes.push(`${player.opp} allows ${Number(defense[0]).toFixed(1)} ${statByKey(row.stat).label.toLowerCase()} per ${position === "his position" ? position : position.slice(0, -1)} (matchup rank #${easyRank(defense[1])}, #1 allows most).`);
+  }
+  if (recent.length && season.length) {
+    notes.push(`Last ${recent.length}: ${average(recent)} ${statByKey(row.stat).short} per game; season: ${average(season)} across ${season.length} games.`);
+  }
+  const headToHead = player.opp ? games.filter((game) => game.opp === player.opp).slice(0, 3) : [];
+  if (headToHead.length && notes.length < 2) notes.push(`Averaged ${average(headToHead)} in ${headToHead.length} recent games vs ${player.opp}.`);
+  return notes.join(" ");
+}
 
 // The filter panel's choices. Defense and shot ranks are the data's (30 =
 // allows the most); on screen they read #1 = allows the most.
@@ -200,6 +219,7 @@ export function Trends({ league, onOpen }) {
               const label = STAT_NAMES[row.stat] || statByKey(row.stat).label;
               const softD = row.mrank != null && row.mrank >= 21;
               const goodShots = row.srank != null && row.srank >= 19;
+              const reason = propReason(row, p);
               return (
                 <motion.button
                   layout={!reduce}
@@ -243,6 +263,7 @@ export function Trends({ league, onOpen }) {
                       ))}
                   </span>
                   <ChevronRight size={16} className="trend-go" />
+                  {reason && <span className="trend-reason">{reason}</span>}
                 </motion.button>
               );
             })}

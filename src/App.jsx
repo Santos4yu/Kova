@@ -114,7 +114,6 @@ export default function App() {
       <header className="topbar glass-bar">
         <div className="topbar-in">
           <Logo />
-          <div className="topbar-search">{search}</div>
           <div className="topbar-end">
             <Segmented className="header-league" label="League" size="sm" options={["NBA", "NFL"]} value={league} onChange={setLeague} />
             <AccountMenu palette={palette} onPalette={setPalette} />
@@ -135,6 +134,7 @@ export default function App() {
           exit={reduce ? undefined : { opacity: 0, y: -4 }}
           transition={{ duration: 0.22, ease }}
         >
+          <div className="page-player-search">{search}</div>
           {data.status === "loading" && <Loading label="Loading tonight's games" rows={4} />}
           {data.status === "error" && <Failed onRetry={data.retry} what="tonight's games" />}
           {data.status === "ready" && tab === "research" && (

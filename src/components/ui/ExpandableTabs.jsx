@@ -1,14 +1,7 @@
-// From the current site (components/ui/expandable-tabs.tsx): icons in a row,
-// and the picked one opens to show its name. Kova uses it as its dock.
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+// Main page navigation; every name stays visible beside its icon.
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { spring } from "@/lib/motion";
-
-const spanVariants = {
-  initial: { opacity: 0, scaleX: 0.86, x: -3 },
-  animate: { opacity: 1, scaleX: 1, x: 0 },
-  exit: { opacity: 0, scaleX: 0.9, x: -2 },
-};
 
 export function ExpandableTabs({ tabs, selected, onChange, className, ariaLabel = "Main" }) {
   const reduceMotion = useReducedMotion();
@@ -33,13 +26,7 @@ export function ExpandableTabs({ tabs, selected, onChange, className, ariaLabel 
             <motion.span layout="position" className="xtab-icon" aria-hidden="true">
               <Icon size={18} strokeWidth={1.8} />
             </motion.span>
-            <AnimatePresence initial={false} mode="popLayout">
-              {on && (
-                <motion.span variants={spanVariants} initial="initial" animate="animate" exit="exit" transition={transition} className="xtab-label">
-                  {tab.title}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <span className="xtab-label">{tab.title}</span>
           </motion.button>
         );
       })}

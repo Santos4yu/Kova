@@ -185,6 +185,23 @@ function roster() {
 export const players = (lg) => (lg && lg !== "NBA" ? [] : [...roster().values()]);
 export const player = (id) => roster().get(String(id)) || null;
 export const playersTonight = () => players("NBA").filter((p) => p.opp);
+export function watchToday(now = new Date()) {
+  const data = league();
+  const list = new Map();
+  for (const game of data.games || []) {
+    if (game.state === "post" || new Date(game.startsAt).toDateString() !== now.toDateString()) continue;
+    for (const [side, opponent] of [[game.away, game.home], [game.home, game.away]]) {
+      const injuries = data.injuries?.[side.team] || [];
+      for (const [id, stats] of Object.entries(data.teamLeaders?.[side.team] || {})) {
+        const p = player(id);
+        if (!p || list.has(id) || injuries.some(i => (String(i.id) === id || i.name === p.name) && STATUS_OUT.test(i.status))) continue;
+        const labels = stats.map(stat => ({ pts: "points", ast: "assists" })[stat]).filter(Boolean);
+        if (labels.length) list.set(id, { ...p, lead: labels.join(" & ") + " leader", next: (side === game.away ? "@ " : "vs ") + opponent.team + " · " + clock(game.startsAt) });
+      }
+    }
+  }
+  return [...list.values()];
+}
 export const gameLog = (id) => peek(`player:${id}`)?.games || [];
 export const matchup = (team, pos) => league().dvp?.[team]?.[pos] || null;
 export const positionsFor = (team) => ["G", "F", "C"].filter((p) => league().dvp?.[team]?.[p]);

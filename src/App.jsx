@@ -52,9 +52,8 @@ const fromHash = () => {
 function Logo() {
   return (
     <a className="logo" href="#research" aria-label="Kova home">
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-        <rect width="32" height="32" rx="9" style={{ fill: "var(--logo)" }} />
-        <path d="M11 8.5v15M11 16.5l8.5-8M14.2 13.6l6.3 9.9" fill="none" style={{ stroke: "var(--logo-ink)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <path fill="currentColor" d="M4 4h6v24H4zM13 15 23 4h8L20 16l11 12h-8L13 17z" />
       </svg>
       <span>kova</span>
     </a>
@@ -117,11 +116,15 @@ export default function App() {
           <Logo />
           <div className="topbar-search">{search}</div>
           <div className="topbar-end">
-            <Segmented label="League" size="sm" options={["NBA", "NFL"]} value={league} onChange={setLeague} />
+            <Segmented className="header-league" label="League" size="sm" options={["NBA", "NFL"]} value={league} onChange={setLeague} />
             <AccountMenu palette={palette} onPalette={setPalette} />
           </div>
         </div>
       </header>
+
+      <div className="workspace-nav">
+        <ExpandableTabs tabs={TABS} selected={tab} onChange={go} className="dock glass-float" />
+      </div>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
@@ -136,7 +139,6 @@ export default function App() {
           {data.status === "error" && <Failed onRetry={data.retry} what="tonight's games" />}
           {data.status === "ready" && tab === "research" && (
             <>
-              <div className="page-search">{search}</div>
               <Research league={league} playerId={playerId} start={start} onPick={(id) => open(id)} />
             </>
           )}
@@ -145,9 +147,6 @@ export default function App() {
         </motion.main>
       </AnimatePresence>
 
-      <div className="dock-wrap">
-        <ExpandableTabs tabs={TABS} selected={tab} onChange={go} className="dock glass-float" />
-      </div>
     </div>
   );
 }

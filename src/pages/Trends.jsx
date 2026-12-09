@@ -217,21 +217,22 @@ export function Trends({ league, onOpen }) {
                     <small>
                       <b>O {row.line}</b>
                       {label}
-                      <span className="trend-game"> · {p.next}</span>
+                      <span className="trend-game">{p.next}</span>
                       {softD && <span className="ttag">Soft D #{easyRank(row.mrank)}</span>}
                       {goodShots && <span className="ttag">Good shots</span>}
                     </small>
                   </span>
                   <span className="trend-grade">
-                    {row.grade ? <GradeChip grade={row.grade} /> : !api.gameLog(row.id).length && p.opp ? <i className="grade-wait" aria-label="Score loading" /> : null}
+                    <small>Kova score</small>
+                    {row.grade ? <GradeChip grade={row.grade} /> : !api.gameLog(row.id).length && p.opp ? <i className="grade-wait" aria-label="Score loading" /> : <span aria-label="Score unavailable">—</span>}
                   </span>
                   <span className="trend-rate">
                     <b className={tone(l5)}>{l5}%</b>
-                    <small>{row.hits.slice(0, 5).filter(Boolean).length}/5</small>
+                    <small>Last 5 · {row.hits.slice(0, 5).filter(Boolean).length}/5</small>
                   </span>
                   <span className="trend-rate">
-                    <b className={tone(l10)}>{l10}%</b>
-                    <small>{row.streak >= 3 ? `${row.streak} straight` : `${row.hits.filter(Boolean).length}/10`}</small>
+                    <b>{row.hits.filter(Boolean).length}<em>/{row.hits.length}</em></b>
+                    <small>Last {row.hits.length}{row.streak >= 3 ? ` · ${row.streak} straight` : ""}</small>
                   </span>
                   <span className="trend-dots" aria-hidden="true">
                     {row.hits

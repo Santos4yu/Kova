@@ -105,9 +105,11 @@ function PlayerResearch({ player, start }) {
     <div className="research">
       <div className="research-main">
         <Glass className="panel panel-main">
-          <PlayerHead player={player} line={line} statLabel={info.label} />
           <StatChips value={stat} onChange={pickStat} />
-          <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
+          <div className="research-hero">
+            <PlayerHead player={player} line={line} statLabel={info.label} />
+            <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
+          </div>
           <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">
             <FilterBar log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
@@ -143,27 +145,20 @@ function PlayerResearch({ player, start }) {
   );
 }
 
-// No player picked: the players behind tonight's best trends, else every
-// player with a game tonight is one search away.
 function Watch({ league, onPick }) {
-  const trends = api.useTrends();
+  const list = api.watchToday();
   if (league !== "NBA") return <Empty>NFL numbers aren't connected yet. NBA is live.</Empty>;
-  const ids = [...new Set(api.trends(league).map((t) => t.id))].slice(0, 12);
-  const list = ids.map((id) => api.player(id)).filter(Boolean);
-  if (trends.status === "loading" && !list.length) return <Loading label="Loading players to watch" />;
-  if (!list.length) {
-    const games = api.moneylines("NBA").length;
-    return <Empty>{games ? "Search a player above to start." : "No NBA games today. Search a player above to see his games."}</Empty>;
-  }
   return (
     <Glass className="panel">
-      <PanelHead title="Players to watch tonight" />
+      <PanelHead title="Players to watch today" />
+      {!list.length && <p className="empty">No team leaders available for today's games.</p>}
       <div className="watch">
         {list.map((p) => (
           <button type="button" className="watch-item" key={p.id} onClick={() => onPick(p.id)}>
             <PlayerPhoto player={p} height={44} />
             <span>
               <strong>{p.name}</strong>
+              <small>{p.team} · {p.lead}</small>
               <small>{p.next}</small>
             </span>
           </button>
@@ -181,5 +176,5 @@ export function Research({ league, playerId, start, onPick }) {
   if (data.status === "loading") return <Loading label={`Loading ${picked.name}`} rows={5} />;
   if (data.status === "error") return <Failed onRetry={data.retry} what={`${picked.name}'s games`} />;
   if (!api.gameLog(picked.id).length) return <Empty>No NBA games for {picked.name} in the last two seasons yet.</Empty>;
-  return <PlayerResearch key={`${picked.id}:${start?.stat || ""}`} player={picked} start={start} />;
+  return <><PlayerResearch key={`${picked.id}:${start?.stat || ""}`} player={picked} start={start} /><Watch league={league} onPick={onPick} /></>;
 }

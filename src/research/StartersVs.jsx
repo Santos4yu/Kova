@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { standard as ppIcon } from "@/assets/prizepicks";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
@@ -11,7 +11,6 @@ import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const POS_NAME = { G: "Guards", F: "Forwards", C: "Centers" };
-const SHOW = 6;
 
 const when = (iso) => {
   const days = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(`${iso}T12:00:00`).getTime()) / 86400000);
@@ -26,7 +25,7 @@ const when = (iso) => {
 // against his own standard PrizePicks line that night, for the stat picked.
 export function StartersVs({ opp, pos, stat, delay, exclude }) {
   const [position, setPosition] = useState(POS_NAME[pos] ? pos : "G");
-  const [all, setAll] = useState(false);
+  const listRef = useRef(null);
   const reduce = useReducedMotion();
   const data = api.useStarters(opp);
   const info = statByKey(stat);
@@ -42,7 +41,6 @@ export function StartersVs({ opp, pos, stat, delay, exclude }) {
   const overs = lined.filter((r) => r.over).length;
   const diff = lined.length ? lined.reduce((n, r) => n + (r.value - r.line), 0) / lined.length : 0;
   const diffPct = lined.length ? (lined.reduce((n, r) => n + (r.value - r.line) / r.line, 0) / lined.length) * 100 : 0;
-  const shown = all ? rows : rows.slice(0, SHOW);
   const sign = (n, d = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(d)}`;
   return (
     <Glass className="panel sv" delay={delay}>
@@ -55,7 +53,7 @@ export function StartersVs({ opp, pos, stat, delay, exclude }) {
         }
       />
       <div className="sv-tools">
-        <Segmented label="Position" size="sm" options={["G", "F", "C"].map((p) => ({ value: p, label: POS_NAME[p] }))} value={position} onChange={(p) => { setPosition(p); setAll(false); }} />
+        <Segmented label="Position" size="sm" options={["G", "F", "C"].map((p) => ({ value: p, label: POS_NAME[p] }))} value={position} onChange={(p) => { setPosition(p); listRef.current?.scrollTo({ top: 0 }); }} />
       </div>
       {lined.length ? (
         <div className="sv-sum">
@@ -83,13 +81,13 @@ export function StartersVs({ opp, pos, stat, delay, exclude }) {
           </button>
         </p>
       ) : rows.length ? (
-        <div className="sv-list">
+        <div className="sv-list" ref={listRef} tabIndex={0} role="region" aria-label={`Starting ${POS_NAME[position].toLowerCase()} vs ${opp} results`}>
           <div className="sv-row sv-top">
             <span>Player</span>
             <span>Min</span>
             <span>{info.short}</span>
           </div>
-          {shown.map((r) => {
+          {rows.map((r) => {
             const top = Math.max(r.line ?? 0, r.value, 1) * 1.25;
             return (
               <div className="sv-row" key={`${r.date}-${r.name}`}>
@@ -120,11 +118,6 @@ export function StartersVs({ opp, pos, stat, delay, exclude }) {
               </div>
             );
           })}
-          {rows.length > SHOW ? (
-            <button type="button" className="btn sv-more" onClick={() => setAll(!all)}>
-              {all ? "Show fewer" : `Show all ${rows.length}`}
-            </button>
-          ) : null}
         </div>
       ) : (
         <p className="empty">No starters at this position have faced {opp} yet.</p>

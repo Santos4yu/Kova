@@ -58,6 +58,19 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Equal-height shot/starter panels with an internal results scroll
+
+Owner asked starters card to reach the shot chart's bottom and show the
+rest without expansion. Desktop paired row now takes its height from the
+court; size-contained starters card fills that height and scrolls its list.
+All qualifying rows render; Show all/Show fewer removed. Sticky column
+headings, keyboard-focusable labeled region, thin scrollbar, position
+change resets to top. Other layouts cap list at 480px for touch scrolling.
+Build/12 tests pass. Real-data Chrome at 1440/1920 verified equal tops and
+bottoms, >6 rows, internal overflow and reaching bottom, no expand button,
+position reset; 390px list scroll and no overflow/errors also pass.
+Screenshot inspected. No data/backend changes. Publish via PR and verify.
+
 ### Dec 9: Center wide workspace, remove duplicated charts, unify filters
 
 Owner flagged left-pinned wide desktop and duplicate shot chart after

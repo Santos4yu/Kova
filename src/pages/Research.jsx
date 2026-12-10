@@ -1,4 +1,5 @@
 import { useDesktopResearch } from "@/lib/useDesktopResearch";
+import { DepthChart } from "@/research/DepthChart";
 import { Minus, Plus } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
@@ -32,7 +33,7 @@ const median = (list) => {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
 
-function PlayerResearch({ player, start }) {
+function PlayerResearch({ player, start, onPick }) {
   const desktop = useDesktopResearch();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const shotRef = useRef(null);
@@ -181,6 +182,7 @@ function PlayerResearch({ player, start }) {
           {player.opp ? <LikeTonight groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
           {player.opp ? <MatchupSummary player={player} games={log} stat={stat} /> : <LastTen games={log} stat={stat} delay={0.14} />}
         </Later>
+        <DepthChart key={`${player.team}:${player.opp}`} player={player} onPick={onPick} />
       </div>
       <aside className="research-side" ref={detailsRef}>
         <Later fallback={<Loading label="Loading the matchup" rows={4} />}>
@@ -223,5 +225,5 @@ export function Research({ league, playerId, start, onPick }) {
   if (data.status === "loading") return <Loading label={`Loading ${picked.name}`} rows={5} />;
   if (data.status === "error") return <Failed onRetry={data.retry} what={`${picked.name}'s games`} />;
   if (!api.gameLog(picked.id).length) return <Empty>No NBA games for {picked.name} in the last two seasons yet.</Empty>;
-  return <><PlayerResearch key={`${picked.id}:${start?.stat || ""}`} player={picked} start={start} /><Watch league={league} onPick={onPick} /></>;
+  return <><PlayerResearch key={`${picked.id}:${start?.stat || ""}`} player={picked} start={start} onPick={onPick} /><Watch league={league} onPick={onPick} /></>;
 }

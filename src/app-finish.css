@@ -438,3 +438,30 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 @media(max-width:720px) { .research .chart-axis img,.research .chart-axis svg { width:20px; height:20px; } }
 
 @media(max-width:720px) { .page-trends .panel-list.glass { grid-template-columns:minmax(0,1fr); } }
+/* Sourced five-position depth chart; backups remain reachable on a phone. */
+.depth-chart { order:7; min-width:0; }
+.depth-chart .panel-head { flex-wrap:wrap; gap:12px; }
+.depth-team { display:inline-flex; align-items:center; gap:6px; }
+.depth-meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; color:var(--mute); font-size:10px; margin:2px 0 14px; line-height:1.7; }
+.depth-key { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+.depth-key b { padding:1px 5px; background:var(--tile-2); color:var(--dim); border-radius:4px; font-size:9px; margin-left:5px; }
+.depth-scroll { overflow-x:auto; max-width:100%; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:var(--accent-line) transparent; border:1px solid var(--stroke); border-radius:11px; }
+.depth-table { border-collapse:separate; border-spacing:0; min-width:100%; font-size:12px; }
+.depth-table th { color:var(--mute); font-size:10px; font-weight:600; text-align:left; padding:12px 10px; white-space:nowrap; background:rgba(19,15,24,.96); }
+.depth-table th:first-child { position:sticky; left:0; z-index:2; min-width:38px; width:38px; }
+.depth-table td { min-width:164px; padding:4px; border-top:1px solid var(--stroke); }
+.depth-table tbody th { border-top:1px solid var(--stroke); }
+.depth-table tbody tr:nth-child(odd) td { background:var(--tile); }
+.depth-player { display:flex; align-items:center; gap:8px; text-align:left; width:100%; min-height:58px; padding:6px; border:1px solid transparent; border-radius:8px; background:transparent; }
+.depth-player:enabled:hover { background:var(--tile-2); }
+.depth-player:disabled { cursor:default; }
+.depth-player.is-selected { border-color:var(--accent-line); background:var(--accent-soft); }
+.depth-player .photo { flex:none; }
+.depth-player strong { display:block; max-width:130px; color:var(--text); font-size:11px; font-weight:550; line-height:1.4; }
+.depth-injury { display:inline-block; margin-top:4px; font-size:8px; font-weight:700; padding:2px 4px; border-radius:3px; }
+.depth-injury.injury-out,.depth-injury.injury-doubt { color:var(--miss); background:rgba(248,113,113,.12); }
+.depth-injury.injury-q { color:var(--warm); background:rgba(251,191,36,.12); }
+.depth-missing { display:block; text-align:center; color:var(--mute); }
+.depth-error { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+@media(max-width:720px) { .depth-table td { min-width:155px; } .depth-meta { font-size:10px; } }
+.depth-injury.injury-dtd { color:var(--warm); background:rgba(251,191,36,.12); }

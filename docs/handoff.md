@@ -57,6 +57,20 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Score sort honors available scores while others load
+
+Live scan fix confirmed Harden/Mitchell return as coverage grows (29 to
+85/168, 106 eligible props), instead of restarting. Found a second UI issue:
+Score sorting silently fell back to hit-rate order until every player
+score finished loading. Now ranks available scores immediately; pending
+scores stay beneath them and move into place as data arrives. No changes
+to score calculation. Final live backend scan reached 169/169 complete.
+Fresh trend namespace v4 avoids a v3 response cached before Render's
+rebuild; unknown completeness also refreshes rather than waiting five
+minutes. Real-data Chrome verified Harden 94 and Mitchell 92 in both
+Research and Trends at 390/1440px, no overflow/errors. Build and all 11
+frontend tests pass.
+
 ### Dec 9: Missing high-score trends traced to incomplete server scans
 
 Live feed checked only 18 of 168 board players and returned no Harden or

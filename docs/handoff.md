@@ -58,6 +58,18 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Match supplied green/amber/red data colors and four heatmap bands
+
+Owner supplied exact reference swatches. Shared result colors now use
+#34D399 green, #FBBF24 amber and #F87171 red. Heatmap uses four display
+bands: 1–5 tough red, 6–10 strong muted red, 11–15 average amber, 16–30
+soft green. Court green fills use #16A34A/#22C55E as in reference; removed
+orange/cyan five-band palette. Opaque zone fills prevent overlay mixing.
+Display verdict cutoffs follow these bands; underlying ranks/model/score
+unchanged. Black/burgundy glass retained. Build and 12 tests pass; real-data
+Chrome at 390/1440 verifies tokens/four bands/single court and no overflow
+or errors. Phone screenshot inspected. Publish via PR and verify live.
+
 ### Dec 9: Compact player identity/metrics row and coherent search focus
 
 Owner flagged oversized empty player header and nested rounded focus line

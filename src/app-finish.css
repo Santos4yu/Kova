@@ -1,9 +1,9 @@
 /* Shared app finish. Surface depth comes from light, spacing and hierarchy. */
 :root {
  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
- --hit: #14d3a1; --hit-hi: #36e6b4; --hit-lo: #079d79;
- --miss: #ff5368; --miss-hi: #ff7281; --miss-lo: #d83250;
- --warm: #f5c453;
+ --hit: #34d399; --hit-hi: #34d399; --hit-lo: #16a875;
+ --miss: #f87171; --miss-hi: #f87171; --miss-lo: #dc5059;
+ --warm: #fbbf24;
  --radius-card: 22px; --radius-control: 12px;
 }
 :root[data-palette="graphite"], :root:not([data-palette]) {

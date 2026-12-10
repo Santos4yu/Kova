@@ -21,16 +21,15 @@ const TWOS = ["ra", "paint", "mid"];
 // order on the shot chart (Dec 8); other defense ranks still read #1 =
 // allows the most.
 const BUCKETS = [
-  { to: 6, color: "#f34f66", label: "1–6" },
-  { to: 12, color: "#f48b43", label: "7–12" },
-  { to: 18, color: "#edc14b", label: "13–18" },
-  { to: 24, color: "#65c77c", label: "19–24" },
-  { to: 30, color: "#10c498", label: "25–30" },
+  { to: 5, color: "#f87171", fill: "#f87171", label: "1–5 Tough" },
+  { to: 10, color: "#f8717180", fill: "#8b464a", label: "6–10 Strong" },
+  { to: 15, color: "#fbbf24", fill: "#eab308", label: "11–15 Average" },
+  { to: 30, color: "#34d399", fill: "#16a34a", label: "16–30 Soft" },
 ];
-const bucketOf = (rank) => BUCKETS.find((b) => rank <= b.to) || BUCKETS[4];
+const bucketOf = (rank) => BUCKETS.find((b) => rank <= b.to) || BUCKETS[3];
 const colorOf = (rank) => bucketOf(rank).color;
 const inkOf = colorOf;
-const verdict = (rank) => (rank >= 19 ? { key: "soft", label: "Soft spot" } : rank <= 12 ? { key: "tough", label: "Tough spot" } : { key: "even", label: "Even" });
+const verdict = (rank) => (rank >= 16 ? { key: "soft", label: "Soft spot" } : rank <= 10 ? { key: "tough", label: "Tough spot" } : { key: "even", label: "Even" });
 
 // Half court, baseline at the bottom, drawn to the usual shot-chart
 // proportions: the three-point line a "U" about 60% of the width with
@@ -105,7 +104,7 @@ export function ShotChart({ playerId, opp, delay }) {
       text: `${opp} is #${zd.ra[1]} at the rim, #${zd.paint[1]} in the paint and #${zd.mid[1]} from midrange.`,
     },
   ];
-  const fill = (k) => ({ fill: colorOf(zd[k][1]), fillOpacity: 1 });
+  const fill = (k) => ({ fill: zd[k][1] >= 16 && ["paint", "mid"].includes(k) ? "#22c55e" : bucketOf(zd[k][1]).fill, fillOpacity: 1 });
   const t = reduce ? { duration: 0 } : soft;
   return (
     <Glass className="panel" delay={delay}>

@@ -384,3 +384,25 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
  .research-analysis>.sv>.panel-head,.research-analysis>.sv>.sv-tools,.research-analysis>.sv>.sv-sum { flex:none; }
  .research-analysis>.sv>.sv-list { flex:1; min-height:0; max-height:none; }
 }
+/* Keep player identity, metrics and portrait in one compact desktop row. */
+@media (min-width:1081px) {
+ .research .research-hero { display:grid; grid-template-columns:minmax(190px,1fr) minmax(190px,1fr) 112px; align-items:center; gap:16px; min-height:116px; padding:8px 0 12px; }
+ .research .research-hero .who { min-width:0; }
+ .research .research-hero .who-copy { max-width:none; }
+ .research .research-hero .who-copy h1 { font-size:25px; line-height:1.08; }
+ .research .research-hero .who-game { flex-wrap:wrap; line-height:1.4; font-size:10px; }
+ .research .research-hero .who-line { margin-top:8px; }
+ .research .research-hero .who-photo { width:112px !important; height:112px !important; right:0; bottom:7px; }
+ .research .research-hero .numbers { grid-column:2; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:10px 20px; max-width:none; margin:0; }
+ .research .research-hero .numbers>div:first-child { min-width:120px; flex:1; }
+ .research .research-hero .big { font-size:34px; }
+ .research .research-hero .record { flex:none; text-align:left; margin:0; }
+ .research .research-hero .record-main { font-size:19px; }
+ .research .research-hero .caption { font-size:10px; line-height:1.5; margin-top:4px; }
+ .research .research-utilities { margin-bottom:8px; min-height:32px; }
+}
+/* Focus belongs to the complete search field, not a second nested input. */
+.search-field:focus-within { border-color:var(--accent-line); box-shadow:0 0 0 2px var(--accent-soft); }
+.search-field input:focus,.search-field input:focus-visible { outline:none; box-shadow:none; border:0; border-radius:0; background:transparent; }
+.search-field input { height:100%; padding-block:0; }
+.search-pop { background:rgba(25,18,27,.96); border:1px solid var(--accent-line); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); box-shadow:0 16px 36px rgba(0,0,0,.36); }

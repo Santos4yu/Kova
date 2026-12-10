@@ -58,6 +58,20 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Compact player identity/metrics row and coherent search focus
+
+Owner flagged oversized empty player header and nested rounded focus line
+inside search. Desktop header now groups identity, metrics and portrait in
+one compact grid row; averages/hit count no longer stretch to opposite
+ends. Long names wrap within their column. Phone layout retained.
+Search focus ring belongs to the enclosing field; input retains a visible
+parent focus state without nested outline/border. Suggestions have a more
+opaque frosted background for readable results over underlying cards.
+Build/12 tests pass. Real-data Chrome at 1081/1440/1920/390 checks header
+height, no identity/metric overlap (Egor and Giannis), search focus and
+selection/Escape, no overflow/page errors. Screenshots inspected. No data
+or backend changes. Publish through PR and verify Cloudflare deployment.
+
 ### Dec 9: Equal-height shot/starter panels with an internal results scroll
 
 Owner asked starters card to reach the shot chart's bottom and show the

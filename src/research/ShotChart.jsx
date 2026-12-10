@@ -57,9 +57,9 @@ function weighted(keys, shots, zd) {
 // Threes use his three-point zones; points and combos with points use them
 // all. Null for other stats or with no shot data.
 const SHOT_STATS = { pts: null, pra: null, pr: null, pa: null, tpm: THREES };
-export function shotRank(playerId, opp, stat) {
+export function shotRank(playerId, opp, stat, profile) {
   if (!(stat in SHOT_STATS)) return null;
-  const shots = api.shots(playerId);
+  const shots = profile ? profile.shots : api.shots(playerId);
   const zd = api.zoneDefense(opp);
   if (!shots || !zd) return null;
   const keys = SHOT_STATS[stat] || Object.keys(ZONES);

@@ -100,7 +100,7 @@ const TrendCard = memo(function TrendCard({row,onOpen}) {
       </span>
       <span className="trend-grade">
         <small>Kova score</small>
-        {row.grade ? <GradeChip grade={row.grade} /> : !api.gameLog(row.id).length && p.opp ? <i className="grade-wait" aria-label="Score loading" /> : <span aria-label="Score unavailable">—</span>}
+        {row.grade ? <GradeChip grade={row.grade} /> : <span aria-label="Score unavailable">—</span>}
       </span>
       <span className="trend-rate">
         <b className={tone(l5)}>{l5}%</b>
@@ -110,7 +110,7 @@ const TrendCard = memo(function TrendCard({row,onOpen}) {
         <b>{row.hits.filter(Boolean).length}<em>/{row.hits.length}</em></b>
         <small>Last {row.hits.length}{row.streak >= 3 ? ` · ${row.streak} straight` : ""}</small>
       </span>
-      <span className="trend-dots"><MiniChart games={recentGames} stat={row.stat} line={row.line} status={api.playerLoadState(row.id)} /></span>
+      <span className="trend-dots"><MiniChart games={recentGames} stat={row.stat} line={row.line} /></span>
       <ChevronRight size={16} className="trend-go" />
       {reason && <span className="trend-reason">{reason}</span>}
       <div className="trend-actions"><SaveProp player={p} stat={row.stat} line={row.line} /></div>
@@ -132,8 +132,6 @@ export function Trends({ league, onOpen }) {
   const btnRef = useRef(null);
   const derived = useRef(new Map());
   const data = api.useTrends();
-  // Each row's score and shot read need his games: loaded a few at a time.
-  api.usePlayers([...new Set(api.trends(league).map((row) => row.id))]);
   if (league !== "NBA") return <Empty>NFL numbers aren't connected yet. NBA is live.</Empty>;
   if (data.status === "loading") return <Loading label="Loading trends" rows={5} />;
   if (data.status === "error") return <Failed onRetry={data.retry} what="trends" />;
@@ -142,19 +140,20 @@ export function Trends({ league, onOpen }) {
     const p = api.player(row.id);
     const key = `${row.id}:${row.stat}:${row.line}`;
     const inputs = api.trendInputs(row.id);
+    const profile = api.trendProfile(row.id);
     const cached = derived.current.get(key);
     const status = api.playerLoadState(row.id);
-    if (cached?.row === row && cached.league === inputs.league && cached.player === inputs.player && cached.status === status) return cached.view;
+    if (cached?.row === row && cached.league === inputs.league && cached.profile === profile && cached.player === inputs.player && cached.status === status) return cached.view;
     let details = cached?.details;
-    if (!cached || cached.league !== inputs.league || cached.player !== inputs.player) {
-      const games = api.gameLog(row.id);
+    if (!cached || cached.league !== inputs.league || cached.profile !== profile || cached.player !== inputs.player) {
+      const games = profile?.games || api.gameLog(row.id);
       const recentGames = games.slice(0,10);
-      details = { grade:gradeProp(p,row.stat,row.line), mrank:matchupRank(p,row.stat), srank:p.opp?shotRank(row.id,p.opp,row.stat):null,
+      details = { grade:gradeProp(p,row.stat,row.line,profile), mrank:matchupRank(p,row.stat), srank:p.opp?shotRank(row.id,p.opp,row.stat,profile):null,
         reason:trendNotes({player:{...p,pos:api.positionLabel(api.defensePosition(p,row.stat))},stat:row.stat,games,defense:api.defenseSummary(p,[row.stat])[0]}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
       if (derived.current.size > 1000) derived.current.clear();
     }
     const view = {...row,...details};
-    derived.current.set(key,{...inputs,details,row,view,status});
+    derived.current.set(key,{...inputs,profile,details,row,view,status});
     return view;
   });
   // Show the highest available scores immediately; pending scores remain below them.
@@ -201,6 +200,7 @@ export function Trends({ league, onOpen }) {
         </div>
       </div>
       {coverage?.complete === false && <p className="trend-scan-status" role="status">Checking more players · {coverage.checked} of {coverage.total}. This list updates automatically.</p>}
+      {coverage?.complete && coverage.updated && <p className="trend-scan-status">Board updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>}
       <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label="Filter trends" width={360}>
         <div className="more">
           <div className="more-row">

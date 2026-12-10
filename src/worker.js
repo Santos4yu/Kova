@@ -56,6 +56,15 @@ async function refresh(cache, key, target) {
 }
 
 export default {
+  async scheduled(_event, env, ctx) {
+    const origin = env.DATA_SERVER || UPSTREAM;
+    const target = new URL("/api/kova?resource=trends&scan=board-v5&schema=slots-v1", origin);
+    // Populate the shared origin cache even when nobody has Trends open.
+    ctx.waitUntil(fromUpstream(target).then(async (response) => {
+      if (!response.ok) throw new Error(`Trends refresh returned ${response.status}`);
+      await response.arrayBuffer();
+    }));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
@@ -63,14 +72,17 @@ export default {
       return json({ error: "Read only." }, 405, { Allow: "GET, HEAD" });
     }
     const target = new URL(url.pathname + url.search, env.DATA_SERVER || UPSTREAM);
-    const fresh = FRESH[url.searchParams.get("resource")] ?? 60;
+    const resource = url.searchParams.get("resource");
+    const fresh = FRESH[resource] ?? 60;
+    const staleLimit = resource === "trends" ? 5 * 60 : STALE;
+    const fallbackLimit = resource === "trends" ? staleLimit : KEEP;
     const cache = caches.default;
     const key = new Request(target.toString(), { method: "GET" });
 
     const hit = await cache.match(key);
     const age = hit ? (Date.now() - Number(hit.headers.get(BORN) || 0)) / 1000 : Infinity;
     if (hit && age < fresh) return toBrowser(hit, "fresh", fresh);
-    if (hit && age < STALE) {
+    if (hit && age < staleLimit) {
       ctx.waitUntil(refresh(cache, key, target).catch(() => {}));
       return toBrowser(hit, "stale", fresh);
     }
@@ -81,10 +93,10 @@ export default {
         ctx.waitUntil(store(cache, key, new Response(a, res)).catch(() => {}));
         return toBrowser(new Response(b, res), "miss", fresh);
       }
-      if (hit) return toBrowser(hit, "old", fresh);
+      if (hit && age < fallbackLimit) return toBrowser(hit, "old", fresh);
       return toBrowser(res, "miss", fresh);
     } catch {
-      if (hit) return toBrowser(hit, "old", fresh);
+      if (hit && age < fallbackLimit) return toBrowser(hit, "old", fresh);
       return json({ error: "The data server didn't answer." }, 502);
     }
   },

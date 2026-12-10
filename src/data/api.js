@@ -57,7 +57,7 @@ async function tryJson(query, ms) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), ms);
   try {
-    const schema = query === "resource=league" ? "starter-windows-v1" : query.startsWith("resource=player&") ? "confirmed-starters-v1" : "slots-v1";
+    const schema = query === "resource=league" ? "starter-windows-v1" : query.startsWith("resource=player&") ? "full-games-v2" : "slots-v1";
     const res = await fetch(`${BASE}?${query}&schema=${schema}`, { headers: { Accept: "application/json" }, signal: stop.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
@@ -128,8 +128,8 @@ export function useDepth(team) {
 }
 export const depthChart = (team) => peek(`depth:${team}`) || null;
 export const useStarters = (team) => useResource(team ? `starters:${team}` : null, `resource=starters&team=${encodeURIComponent(team || "")}`, "starters");
-const TREND_KEY = "trends:scan-v4";
-const TREND_QUERY = "resource=trends&scan=complete-v4";
+const TREND_KEY = "trends:board-v5";
+const TREND_QUERY = "resource=trends&scan=board-v5";
 export function useTrends() {
   useEffect(() => {
     const timer = setInterval(() => {
@@ -139,7 +139,8 @@ export function useTrends() {
   }, []);
   return useResource(TREND_KEY, TREND_QUERY, "trends");
 }
-export const trendCoverage = () => { const data = peek(TREND_KEY); return data && { complete: data.complete, checked: data.players, total: data.asked }; };
+export const trendCoverage = () => { const data = peek(TREND_KEY); return data && { complete: data.complete, checked: data.players, total: data.asked, updated: data.fetchedAt }; };
+export const trendProfile = (id) => peek(TREND_KEY)?.profiles?.[id];
 // Starts a load without reading it (so two loads can go out together).
 export const prefetchTrends = () => load(TREND_KEY, TREND_QUERY, "trends");
 // Loads several players' games (the Trends list's scores), a few at a time.
@@ -349,7 +350,9 @@ export function prizepicks(id, stat) {
   };
 }
 
-export const trends = (lg) => (lg && lg !== "NBA" ? [] : (peek(TREND_KEY)?.rows || []).filter((t) => player(t.id)));
+export const trends = (lg) => (lg && lg !== "NBA" ? [] : (peek(TREND_KEY)?.rows || []).filter(
+  (row) => (!row.startsAt || Date.parse(row.startsAt) > Date.now()) && player(row.id),
+));
 export function moneylines(lg) {
   if (lg && lg !== "NBA") return [];
   return (league().games || [])

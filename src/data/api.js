@@ -50,10 +50,9 @@ function remember(key, data) {
   } catch { /* full or disabled storage must never block a page */ }
 }
 
-// One try gives up after TIMEOUT ms; a failed or slow try is tried once more
-// (a little longer, in case the data server was waking up) before the page
-// shows its "Try again" state.
-const TIMEOUT = [12e3, 25e3];
+// The edge can wait up to 28 seconds on a cold upstream. Give it time to
+// answer, then retry transient errors without overlapping the first fetch.
+const TIMEOUT = 30e3;
 async function tryJson(query, ms) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), ms);
@@ -68,10 +67,10 @@ async function tryJson(query, ms) {
 }
 async function getJson(query) {
   try {
-    return await tryJson(query, TIMEOUT[0]);
+    return await tryJson(query, TIMEOUT);
   } catch {
     await new Promise((r) => setTimeout(r, 800));
-    return tryJson(query, TIMEOUT[1]);
+    return tryJson(query, TIMEOUT);
   }
 }
 
@@ -97,12 +96,11 @@ function load(key, query, kind, force = false) {
 const peek = (key) => store.get(key)?.data;
 
 function useResource(key, query, kind) {
-  useSyncExternalStore(subscribe, () => version);
+  const hit = useSyncExternalStore(subscribe, () => store.get(key));
   useEffect(() => {
     if (key) load(key, query, kind);
   }, [key, query, kind]);
   if (!key) return { status: "idle", retry: () => {} };
-  const hit = store.get(key);
   return { status: hit?.status || "loading", retry: () => load(key, query, kind, true) };
 }
 
@@ -115,7 +113,9 @@ export function useLeague() {
   }, []);
   return useResource("league", "resource=league", "league");
 }
-export const usePlayer = (id) => useResource(id ? `player:${id}` : null, `resource=player&id=${encodeURIComponent(id || "")}`, "player");
+const playerQuery = (id) => `resource=player&id=${encodeURIComponent(id || "")}`;
+export const usePlayer = (id) => useResource(id ? `player:${id}` : null, playerQuery(id), "player");
+export const prefetchPlayer = (id) => load(`player:${id}`, playerQuery(id), "player");
 export function useDepth(team) {
   useEffect(() => {
     if (!team) return;
@@ -153,7 +153,7 @@ export function usePlayers(ids) {
       if (stop || !queue.length) return;
       const id = queue.shift();
       if (store.get(`player:${id}`)?.status === "ready") return next();
-      load(`player:${id}`, `resource=player&id=${id}`, "player");
+      prefetchPlayer(id);
       const wait = () => (stop || store.get(`player:${id}`)?.status !== "loading" ? next() : setTimeout(wait, 120));
       wait();
     };

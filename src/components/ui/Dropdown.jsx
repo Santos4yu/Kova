@@ -5,12 +5,12 @@ import { useRef, useState } from "react";
 import { Popover } from "@/components/ui/Popover";
 import { cn } from "@/lib/utils";
 
-export function Dropdown({ label, options, value, onChange, display, active }) {
+export function Dropdown({ label, options, value, onChange, display, active, describeTrigger }) {
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
   return (
     <>
-      <button ref={btnRef} type="button" className={cn("fbtn", active && "is-active", open && "is-open")} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button ref={btnRef} type="button" className={cn("fbtn", active && "is-active", open && "is-open")} aria-label={describeTrigger && display ? `${label}, ${display}` : undefined} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{display || label}</span>
         <ChevronDown size={14} strokeWidth={2} className="fbtn-chev" />
       </button>

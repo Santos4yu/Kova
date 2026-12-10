@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Defense position picker and coverage fallback
+
+The Research position menu uses the shared filter dropdown. When a specific position lacks a usable rank, the panel labels and displays the corresponding group with its available windows. Exact-position rows show season ranks only.
+
 ### Dec 9: Five-position defense
 
 Added season splits from dated ESPN assignments and completed box scores. Matchup, Trends, score defense and historical filters use the listed slot when coverage qualifies, with group fallback. Five-position recent windows are unavailable. Predictive lift has not been backtested.

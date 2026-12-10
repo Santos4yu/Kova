@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import { Segmented } from "@/components/ui/Segmented";
 import { TeamLogo } from "@/components/ui/TeamLogo";
@@ -17,6 +18,8 @@ const DVP_STATS = [
   ["blk", "Blocks"],
 ];
 const POS_NAME = { G: "Guards", F: "Forwards", C: "Centers" };
+const POSITION_GROUP = { PG: "G", SG: "G", SF: "F", PF: "F", DC: "C" };
+const POSITION_NAME = { ...POS_NAME, PG: "PG · Point guard", SG: "SG · Shooting guard", SF: "SF · Small forward", PF: "PF · Power forward", DC: "C · Center" };
 
 // Rank 1 allows the fewest, 30 the most: a high rank is a soft spot.
 const strength = (rank) => (rank >= 21 ? { key: "soft", label: "Soft" } : rank <= 10 ? { key: "tough", label: "Tough" } : { key: "even", label: "Average" });
@@ -28,8 +31,12 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
   const positions = api.positionsFor(opp);
   const [position, setPosition] = useState(positions.includes(pos) ? pos : positions[0]);
   const [win, setWin] = useState("szn");
-  const rows = api.matchup(opp, position);
-  const detailed = !["G", "F", "C"].includes(position);
+  const group = POSITION_GROUP[position];
+  const selectedRows = api.matchup(opp, position);
+  const fallback = group && !selectedRows ? api.matchup(opp, group) : null;
+  const rows = selectedRows || fallback;
+  const detailed = Boolean(group && selectedRows);
+  const windows = detailed ? ["szn"] : ["szn", "l10", "l5"];
   const coverage = api.positionCoverage(opp, position);
   const picked = partsOf(stat);
   const reduce = useReducedMotion();
@@ -45,10 +52,15 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
         }
       />
       <div className="dvp-tools">
-        <label className="dvp-pos">Position <select value={position || ""} onChange={event => { setPosition(event.target.value); setWin("szn"); }}>
-          {positions.map(pos => <option key={pos} value={pos}>{POS_NAME[pos] || api.positionLabel(pos)}</option>)}
-        </select></label>
-        {!detailed && <Segmented
+        <Dropdown
+          label="Defensive position"
+          display={POS_NAME[position] || api.positionLabel(position)}
+          options={positions.map(value => ({ value, label: POSITION_NAME[value] }))}
+          value={position}
+          onChange={value => { setPosition(value); setWin("szn"); }}
+          describeTrigger
+        />
+        {rows && !detailed && <Segmented
           label="Window"
           size="sm"
           options={[
@@ -61,6 +73,7 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
         />}
       </div>
       {detailed && <p className="panel-aside">{coverage ?? 0} games covered · ESPN listed positions</p>}
+      {fallback && <p className="dvp-coverage" role="status">Limited {api.positionLabel(position)} data. Showing {POS_NAME[group].toLowerCase()}.</p>}
       {rows ? (
         <div className="dvp">
           <div className="dvp-row dvp-top">
@@ -85,11 +98,14 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
                 <span className="dvp-bar">
                   <motion.i className={`is-${s.key}`} initial={reduce ? false : { width: 0 }} animate={{ width: `${(rank / 30) * 100}%` }} transition={soft} />
                 </span>
-                {["szn", "l10", "l5"].map((w) => (
-                  <span key={w} className={cn("dvp-rank", `is-${strength(row[w][1]).key}`, w === win && "is-on")}>
-                    #{easyRank(row[w][1])}
-                  </span>
-                ))}
+                {["szn", "l10", "l5"].map((w) => {
+                  const rank = windows.includes(w) ? row[w]?.[1] : null;
+                  return rank == null ? <span key={w} /> : (
+                    <span key={w} className={cn("dvp-rank", `is-${strength(rank).key}`, w === win && "is-on")}>
+                      #{easyRank(rank)}
+                    </span>
+                  );
+                })}
                 <span className={cn("tag", `tag-${s.key}`)}>{s.label}</span>
               </div>
             );

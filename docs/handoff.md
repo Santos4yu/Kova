@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Confirmed NBA starting-position splits
+
+Exact-position defense averages use the opposing starter's box-score totals, matched to NBA-confirmed starting positions. Research and Trends label these as starter splits. The same rankings feed matchup research, filters and the score's defense input.
+
 ### Dec 9: Defense position picker and coverage fallback
 
 The Research position menu uses the shared filter dropdown. When a specific position lacks a usable rank, the panel labels and displays the corresponding group with its available windows. Exact-position rows show season ranks only.

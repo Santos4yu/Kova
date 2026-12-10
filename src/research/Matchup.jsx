@@ -72,7 +72,7 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
           onChange={setWin}
         />}
       </div>
-      {detailed && <p className="panel-aside">{coverage ?? 0} games covered · ESPN listed positions</p>}
+      {detailed && <p className="dvp-coverage">{coverage ?? 0} games · {api.hasConfirmedStarterDefense() ? `Per opposing starting ${api.positionLabel(position)} · NBA confirmed lineups` : "ESPN listed positions"}</p>}
       {fallback && <p className="dvp-coverage" role="status">Limited {api.positionLabel(position)} data. Showing {POS_NAME[group].toLowerCase()}.</p>}
       {rows ? (
         <div className="dvp">

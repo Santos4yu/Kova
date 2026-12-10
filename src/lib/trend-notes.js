@@ -7,7 +7,7 @@ export function trendNotes({player,stat,games,defense}) {
  const unit=statByKey(stat).short;
  const notes=[];
  if(defense?.rank&&Number.isFinite(defense.value)&&defense.teams>=25){
-  const position={G:'guards',F:'forwards',C:'centers'}[player.pos]||(player.pos ? player.pos+'s' : 'this position');
+  const position=defense.starters ? `starting ${player.pos}s` : ({G:'guards',F:'forwards',C:'centers'}[player.pos]||(player.pos ? player.pos+'s' : 'this position'));
   const tough=defense.rank>20;
   const place=tough?defense.teams-defense.rank+1:defense.rank;
   const rank=place===1?'the '+(tough?'fewest':'most'):`the ${ordinal(place)}-${tough?'fewest':'most'}`;

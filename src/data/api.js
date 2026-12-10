@@ -25,7 +25,7 @@ const subscribe = (fn) => {
   return () => listeners.delete(fn);
 };
 // How long a load stays fresh before a page asks again (ms).
-const FRESH = { league: 5 * 60e3, player: 5 * 60e3, starters: 15 * 60e3, trends: 5 * 60e3 };
+const FRESH = { league: 5 * 60e3, player: 5 * 60e3, starters: 15 * 60e3, depth: 15 * 60e3, trends: 5 * 60e3 };
 
 // Keep a bounded copy of recent public answers across reloads. Only use
 // copies inside the normal freshness window, and refresh them on opening.
@@ -115,6 +115,17 @@ export function useLeague() {
   return useResource("league", "resource=league", "league");
 }
 export const usePlayer = (id) => useResource(id ? `player:${id}` : null, `resource=player&id=${encodeURIComponent(id || "")}`, "player");
+export function useDepth(team) {
+  useEffect(() => {
+    if (!team) return;
+    const refresh = () => { if (document.visibilityState === "visible") load(`depth:${team}`, `resource=depth&team=${encodeURIComponent(team)}`, "depth"); };
+    document.addEventListener("visibilitychange",refresh);
+    const timer=setInterval(refresh,FRESH.depth);
+    return () => {document.removeEventListener("visibilitychange",refresh);clearInterval(timer);};
+  },[team]);
+  return useResource(team ? `depth:${team}` : null, `resource=depth&team=${encodeURIComponent(team || "")}`, "depth");
+}
+export const depthChart = (team) => peek(`depth:${team}`) || null;
 export const useStarters = (team) => useResource(team ? `starters:${team}` : null, `resource=starters&team=${encodeURIComponent(team || "")}`, "starters");
 const TREND_KEY = "trends:scan-v4";
 const TREND_QUERY = "resource=trends&scan=complete-v4";

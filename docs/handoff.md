@@ -58,6 +58,24 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Sourced matchup depth chart
+
+Added Depth chart below research details: current team/opponent selector,
+PG/SG/SF/PF/C rows and ESPN-ordered starter/backups, all supplied depths
+reachable in a horizontally scrollable table. Sticky position labels,
+keyboard focus, current-player highlighting and click-to-research for
+known roster players. Injury tags come from existing sourced reports
+(OUT/Q/DOUBT/DTD); missing reports do not imply a healthy status.
+Labels say ESPN listed depth and show check time, not confirmed starters.
+New useDepth resource refreshes when stale/visible and every 15 minutes;
+team changes reset horizontal scroll. Source endpoint is companion
+Private-research change; no inferred player order or placeholder numbers.
+Build and 15 frontend tests pass. Backend: 15 Kova API and 13 existing depth
+tests/build pass. Real public ESPN CLE/MIA responses used to verify five
+rows/order, team switching, highlighting, phone sideways scroll and opening
+Mitchell at 390/1440, no overflow/page errors. Screenshots inspected.
+Publish both PRs, then verify the live source endpoint and website.
+
 ### Dec 9: Fast Trends, evidence-based notes and the promised Research chart
 
 Owner reported slow/choppy sort animations and generic write-ups, then

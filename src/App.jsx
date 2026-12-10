@@ -1,4 +1,3 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Bookmark, CircleDollarSign, Search, TrendingUp } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AccountMenu, PALETTES } from "@/components/ui/AccountMenu";
@@ -6,7 +5,6 @@ import { ExpandableTabs } from "@/components/ui/ExpandableTabs";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
-import { ease } from "@/lib/motion";
 import { Failed, Loading } from "@/components/ui/State";
 import { Moneylines } from "@/pages/Moneylines";
 import { Research } from "@/pages/Research";
@@ -76,12 +74,12 @@ export default function App() {
   const [league, setLeague] = useState("NBA");
   const [playerId, setPlayerId] = useState(savedPlayer);
   const data = api.useLeague();
-  // Trends goes out with tonight's games, not after them.
   useEffect(() => {
-    api.prefetchTrends();
-  }, []);
+    if (league !== "NBA") return;
+    if (tab === "trends") api.prefetchTrends();
+    if (tab === "research" && playerId) api.prefetchPlayer(playerId);
+  }, [tab, league, playerId]);
   const [start, setStart] = useState(null);
-  const reduce = useReducedMotion();
   const [palette, setPalette] = usePalette();
 
   useEffect(() => {
@@ -93,8 +91,8 @@ export default function App() {
   const go = useCallback((next) => {
     setTab(next);
     history.replaceState(null, "", `#${next}`);
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  }, [reduce]);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
   const open = useCallback((id, from = null) => {
     setPlayerId(id);
     setStart(from);
@@ -127,15 +125,7 @@ export default function App() {
         <ExpandableTabs tabs={TABS} selected={tab} onChange={go} className="dock glass-float" />
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.main
-          key={tab}
-          className={`page page-${tab}`}
-          initial={reduce ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0, y: -4 }}
-          transition={{ duration: 0.22, ease }}
-        >
+        <main className={`page page-${tab}`}>
           <div className="page-player-search">{search}</div>
           {data.status === "loading" && <Loading label="Loading tonight's games" rows={4} />}
           {data.status === "error" && <Failed onRetry={data.retry} what="tonight's games" />}
@@ -147,8 +137,7 @@ export default function App() {
           {data.status === "ready" && tab === "trends" && <Trends league={league} onOpen={open} />}
           {data.status === "ready" && tab === "moneylines" && <Moneylines league={league} />}
           {data.status === "ready" && tab === "saved" && <Saved onOpen={open} />}
-        </motion.main>
-      </AnimatePresence>
+        </main>
 
     </div>
   );

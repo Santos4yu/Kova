@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 10: Desktop navigation and initial loading
+
+The desktop rail uses a compact frosted panel and an immediate active state. Switching pages no longer waits for an exit animation. Research starts the selected player's request alongside league data. Trends preloads only on its own NBA route, and individual data requests no longer rerender unrelated resource subscribers.
+
 ### Dec 9: Recent position ranks and NBA averages
 
 Confirmed starter defense adds Season, Last 10 and Last 5 values and ranks. Rows compare the selected window to the average of the 30 teams. Recent coverage counts describe verified games inside each window. PickFinder documents a different sample that includes reserves.

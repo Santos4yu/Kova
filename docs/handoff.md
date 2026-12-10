@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Recent position ranks and NBA averages
+
+Confirmed starter defense adds Season, Last 10 and Last 5 values and ranks. Rows compare the selected window to the average of the 30 teams. Recent coverage counts describe verified games inside each window. PickFinder documents a different sample that includes reserves.
+
 ### Dec 9: Confirmed NBA starting-position splits
 
 Exact-position defense averages use the opposing starter's box-score totals, matched to NBA-confirmed starting positions. Research and Trends label these as starter splits. The same rankings feed matchup research, filters and the score's defense input.

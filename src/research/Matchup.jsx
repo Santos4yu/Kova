@@ -20,6 +20,7 @@ const DVP_STATS = [
 const POS_NAME = { G: "Guards", F: "Forwards", C: "Centers" };
 const POSITION_GROUP = { PG: "G", SG: "G", SF: "F", PF: "F", DC: "C" };
 const POSITION_NAME = { ...POS_NAME, PG: "PG · Point guard", SG: "SG · Shooting guard", SF: "SF · Small forward", PF: "PF · Power forward", DC: "C · Center" };
+const WINDOWS = [{ value: "szn", label: "Season" }, { value: "l10", label: "Last 10" }, { value: "l5", label: "Last 5" }];
 
 // Rank 1 allows the fewest, 30 the most: a high rank is a soft spot.
 const strength = (rank) => (rank >= 21 ? { key: "soft", label: "Soft" } : rank <= 10 ? { key: "tough", label: "Tough" } : { key: "even", label: "Average" });
@@ -36,8 +37,9 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
   const fallback = group && !selectedRows ? api.matchup(opp, group) : null;
   const rows = selectedRows || fallback;
   const detailed = Boolean(group && selectedRows);
-  const windows = detailed ? ["szn"] : ["szn", "l10", "l5"];
-  const coverage = api.positionCoverage(opp, position);
+  const windows = WINDOWS.filter(({ value }) => Object.values(rows || {}).some(row => row[value]?.[1] != null));
+  const activeWindow = windows.some(({ value }) => value === win) ? win : "szn";
+  const coverage = api.positionCoverage(opp, position, activeWindow);
   const picked = partsOf(stat);
   const reduce = useReducedMotion();
   return (
@@ -60,53 +62,54 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
           onChange={value => { setPosition(value); setWin("szn"); }}
           describeTrigger
         />
-        {rows && !detailed && <Segmented
+        {windows.length > 1 && <Segmented
           label="Window"
           size="sm"
-          options={[
-            { value: "szn", label: "Season" },
-            { value: "l10", label: "L10" },
-            { value: "l5", label: "L5" },
-          ]}
-          value={win}
+          options={windows}
+          value={activeWindow}
           onChange={setWin}
         />}
       </div>
-      {detailed && <p className="dvp-coverage">{coverage ?? 0} games · {api.hasConfirmedStarterDefense() ? `Per opposing starting ${api.positionLabel(position)} · NBA confirmed lineups` : "ESPN listed positions"}</p>}
+      {detailed && <p className="dvp-coverage">{coverage ?? 0}{activeWindow === "szn" ? "" : activeWindow === "l10" ? " of 10" : " of 5"} games · {api.hasConfirmedStarterDefense() ? `Per opposing starting ${api.positionLabel(position)} · NBA confirmed lineups` : "ESPN listed positions"}</p>}
       {fallback && <p className="dvp-coverage" role="status">Limited {api.positionLabel(position)} data. Showing {POS_NAME[group].toLowerCase()}.</p>}
       {rows ? (
         <div className="dvp">
           <div className="dvp-row dvp-top">
             <span>Stat</span>
             <span />
-            <span className={cn(win === "szn" && "is-on")}>Szn</span>
-            <span className={cn(win === "l10" && "is-on")}>{!detailed && "L10"}</span>
-            <span className={cn(win === "l5" && "is-on")}>{!detailed && "L5"}</span>
+            <span className={cn(activeWindow === "szn" && "is-on")}>Szn</span>
+            <span className={cn(activeWindow === "l10" && "is-on")}>L10</span>
+            <span className={cn(activeWindow === "l5" && "is-on")}>L5</span>
             <span />
           </div>
           {DVP_STATS.map(([key, name]) => {
             const row = rows[key];
             if (!row) return null;
-            const [value, rank] = row[win];
-            const s = strength(rank);
+            const [value, rank] = row[activeWindow] || [];
+            const average = api.matchupLeagueAverage(fallback ? group : position, key, activeWindow);
+            const difference = value != null && average > 0 ? Math.round((value / average - 1) * 100) : null;
+            const s = rank == null ? null : strength(rank);
             return (
               <div className={cn("dvp-row", picked.includes(key) && "is-picked")} key={key}>
                 <span className="dvp-stat">
                   <strong>{name}</strong>
-                  <small>{one(value)} allowed</small>
+                  <small>{value == null ? "Unavailable" : `${one(value)} allowed`}</small>
+                  {difference != null && <small>
+                    NBA avg {one(average)} · <span className={difference > 0 ? "rank-soft" : difference < 0 ? "rank-tough" : ""}>{difference > 0 ? "+" : ""}{difference}%</span>
+                  </small>}
                 </span>
                 <span className="dvp-bar">
-                  <motion.i className={`is-${s.key}`} initial={reduce ? false : { width: 0 }} animate={{ width: `${(rank / 30) * 100}%` }} transition={soft} />
+                  {s && <motion.i className={`is-${s.key}`} initial={reduce ? false : { width: 0 }} animate={{ width: `${(rank / 30) * 100}%` }} transition={soft} />}
                 </span>
                 {["szn", "l10", "l5"].map((w) => {
-                  const rank = windows.includes(w) ? row[w]?.[1] : null;
-                  return rank == null ? <span key={w} /> : (
-                    <span key={w} className={cn("dvp-rank", `is-${strength(rank).key}`, w === win && "is-on")}>
+                  const rank = row[w]?.[1];
+                  return rank == null ? <span key={w} className="dvp-rank" aria-label="Unavailable">—</span> : (
+                    <span key={w} className={cn("dvp-rank", `is-${strength(rank).key}`, w === activeWindow && "is-on")}>
                       #{easyRank(rank)}
                     </span>
                   );
                 })}
-                <span className={cn("tag", `tag-${s.key}`)}>{s.label}</span>
+                {s && <span className={cn("tag", `tag-${s.key}`)}>{s.label}</span>}
               </div>
             );
           })}
@@ -115,6 +118,7 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
             <i />
             <span>Soft</span>
           </div>
+          <p className="dvp-coverage dvp-rank-note">Rank #1 allows the most.</p>
         </div>
       ) : (
         <p className="empty">No numbers for this matchup yet.</p>

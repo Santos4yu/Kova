@@ -247,6 +247,7 @@ export function watchToday(now = new Date()) {
   }
   return [...list.values()];
 }
+export const trendInputs = (id) => ({ league: peek("league"), player: peek(`player:${id}`) });
 export const gameLog = (id) => peek(`player:${id}`)?.games || [];
 export const playerLoadState = (id) => store.get(`player:${id}`)?.status || "idle";
 export const matchup = (team, pos) => league().dvp?.[team]?.[pos] || null;

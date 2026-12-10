@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { GameCard } from "@/research/GameCard";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { barParts, POTENTIALS, statByKey, valueOf } from "@/data/stats";
-import { soft } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 // The chart keeps one height whatever the window: the tallest bar (or
@@ -52,7 +51,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA", player 
   const scale = (v) => (v / top) * PLOT;
   const lineY = scale(line);
   const dense = list.length > 12;
-  const t = reduce ? { duration: 0 } : soft;
+  const t = reduce ? { duration: 0 } : { duration: .18, ease: "easeOut" };
   const cols = list.length + (tonight ? 1 : 0);
   const shownGhosts = ghosts.filter((x) => x != null);
   const ghostAvg = shownGhosts.length ? shownGhosts.reduce((a, b) => a + b, 0) / shownGhosts.length : null;
@@ -68,7 +67,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA", player 
           const h = Math.max(scale(v), 3);
           const ghost = ghosts[i];
           const gh = ghost != null ? scale(ghost) : 0;
-          const delay = reduce ? 0 : i * 0.02;
+          const delay = 0;
           return (
             <button
               type="button"
@@ -112,7 +111,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA", player 
         {tonight && (
           <div className="bar-col bar-col-next">
             <span className="bar-val">?</span>
-            <motion.div className="bar bar-next" initial={false} animate={{ height: Math.max(lineY, 24) }} transition={t} />
+            <motion.div className="bar bar-next" initial={false} animate={{ height: Math.max(PLOT * .92, 24) }} transition={t} />
           </div>
         )}
         <motion.div className="chart-line" initial={false} animate={{ bottom: lineY }} transition={t} aria-hidden="true">
@@ -124,7 +123,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA", player 
           const [, m, d] = game.date.split("-");
           return (
             <div key={game.date}>
-              <TeamLogo abbr={game.opp} league={league} size={dense ? 14 : 20} />
+              <TeamLogo abbr={game.opp} league={league} size={dense ? 16 : 26} />
               <b>
                 {game.home ? "" : "@"}
                 {game.opp}
@@ -135,7 +134,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA", player 
         })}
         {tonight && (
           <div className="axis-next">
-            <TeamLogo abbr={tonight.opp} league={league} size={dense ? 14 : 20} />
+            <TeamLogo abbr={tonight.opp} league={league} size={dense ? 16 : 26} />
             <b>{tonight.label}</b>
             {!dense && <span>Tonight</span>}
           </div>

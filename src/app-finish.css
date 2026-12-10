@@ -285,7 +285,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
  .research-side .grade-head { flex-wrap:wrap; gap:6px; }
  .research-side .grade-head h2 { font-size:13px; }
  .research-side .dvp-row { grid-template-columns:minmax(0,1fr) 32px 28px 28px 28px 52px; gap:5px; padding-inline:5px; }
- 
+
  .research-side .dvp-row .tag { font-size:8px; padding-inline:5px; }
  .research-side .grade-factors { font-size:11px; }
  .research .panel-main { border-radius:16px; padding:16px; }
@@ -346,4 +346,32 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
  .desktop-line-movement .lm-list { max-height:120px; overflow:auto; }
  .desktop-line-movement .empty { font-size:11px; margin-block:10px; }
  .desktop-line-movement .lm-checked { font-size:10px; }
+}
+
+/* Center within the usable screen after the rail; one chart and one filter sheet. */
+@media (min-width:1180px) {
+ .page,.page-research { margin-left:calc(164px + max(0px,(100% - 1664px)/2)); margin-right:auto; }
+}
+@media (min-width:1081px) {
+ .research-analysis { scroll-margin-top:84px; }
+ .research .side-tabs { display:flex; align-items:center; gap:6px; }
+ .research .side-tabs .seg { flex:1; min-width:0; }
+ .desktop-shot-jump { min-height:36px; font-size:10px; padding:6px 9px; white-space:nowrap; }
+ .research .panel-main .mobile-research-tools { display:none; }
+ .research .research-utilities { margin:0 0 10px; padding-top:0; min-height:36px; }
+}
+.pop-head { color:var(--mute); font-size:11px; font-weight:500; padding:12px 14px 8px; }
+.pop-list { padding:4px 6px 7px; }
+.pop-item { min-height:42px; border-radius:8px; padding:9px 10px; }
+.pop-item.is-on { background:var(--accent-soft); color:var(--text); }
+.pop-check { color:var(--accent); }
+.pop-item-l em { background:var(--accent-soft); color:var(--accent); border-radius:5px; padding:3px 6px; font-size:10px; }
+.filter-quick-groups { display:grid; gap:18px; border-top:1px solid var(--stroke); padding:18px 0; }
+.filter-quick-groups h3 { margin:0 0 10px; font-size:13px; font-weight:600; }
+.filter-quick-groups .fchip { min-height:44px; border-radius:9px; padding:8px 11px; }
+.filter-quick-groups .fchip.is-on { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent-line); }
+.filter-context .o-like { margin-top:14px; }
+@media (min-width:721px) {
+ .mobile-filter-dialog { width:460px; }
+ .mobile-filter-selects select { background:#27212b; }
 }

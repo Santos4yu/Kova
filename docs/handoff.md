@@ -58,6 +58,28 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Center wide workspace, remove duplicated charts, unify filters
+
+Owner flagged left-pinned wide desktop and duplicate shot chart after
+Shooting selection. Workspace now centers within the area after the rail
+at large widths. A responsive hook mounts paired analysis only on desktop;
+SideTabs mounts its court only below desktop. Desktop Shot chart action
+jumps to the single court below the chart instead of rendering another.
+Recent starters likewise mount only in the appropriate layout.
+Chart-row filter icon and phone shortcut now open one shared grouped
+filter sheet (desktop side dialog / phone bottom sheet). Removed redundant
+desktop header filter button and its spacing hack. Rest/Result promoted
+above the collapsed teammate/similarity section. Added real game-usage
+range filtering and histogram; missing usage excluded when range active.
+Additional filter count includes all range/similarity filters. Existing
+opponent/season/venue dropdowns retain checks and have cleaner styling.
+Chart height now responds to viewport changes (150 phone / 208 desktop).
+Build and 12 frontend tests pass. Real-data Chrome checks center geometry
+at 1440/1920/2560, one mounted court/jump across breakpoints, unified filter
+open/presets/reset, Season/Home dropdown selections, chart heights at
+390/320/1080, no overflow/errors. Inspected wide and filter screenshots.
+No backend or scoring changes. Publish via PR and verify Cloudflare live.
+
 ### Dec 9: Black/burgundy glass and compact research workspace
 
 Owner approved reference-style structure with black glass and minimal

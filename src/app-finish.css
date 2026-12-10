@@ -375,3 +375,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
  .mobile-filter-dialog { width:460px; }
  .mobile-filter-selects select { background:#27212b; }
 }
+
+/* The court sets the paired row height; starters fill it and scroll inside. */
+.sv-list { max-height:480px; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:var(--accent-line) transparent; align-content:start; }
+.sv-list .sv-top { position:sticky; top:0; z-index:2; background:var(--float); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+@media (min-width:1081px) {
+ .research-analysis>.sv { contain:size; height:100%; min-height:0; display:flex; flex-direction:column; align-self:stretch; }
+ .research-analysis>.sv>.panel-head,.research-analysis>.sv>.sv-tools,.research-analysis>.sv>.sv-sum { flex:none; }
+ .research-analysis>.sv>.sv-list { flex:1; min-height:0; max-height:none; }
+}

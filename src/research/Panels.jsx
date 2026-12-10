@@ -161,7 +161,7 @@ export function MatchupSummary({ player, games, stat }) {
       </div>
       <LastTen games={games} stat={stat} />
       <div className="summary-section">
-        <h3>What <b className="summary-opponent">{player.opp}</b> allows to {position}</h3>
+        <h3>What <b className="summary-opponent">{player.opp}</b> allows to {defense.every(row => row.starters) ? `starting ${api.positionLabel(api.defensePosition(player, stats[0]))}s` : position}</h3>
         <div className="summary-defense">{defense.map((row) => (
           <div key={row.stat} className={cn("summary-cell", partsOf(stat).includes(row.stat) || row.stat === stat ? "is-selected" : "")}>
             <b>{row.value == null ? "—" : row.value.toFixed(1)}</b><span>{statByKey(row.stat).label}</span>

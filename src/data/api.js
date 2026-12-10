@@ -223,6 +223,7 @@ export function playerStatus(p) {
 }
 export const listedPosition = (p) => league().listedPositions?.[p.id] ?? null;
 export const positionLabel = (pos) => pos === "DC" ? "C" : pos;
+export const hasConfirmedStarterDefense = () => league().defensePositionSource === "nba-confirmed-starters";
 export function defensePosition(p, stat) {
   const slot = listedPosition(p);
   const team = league().similarityTeams?.[p.opp];
@@ -245,7 +246,7 @@ export function defenseSummary(p, stats) {
     const pos = defensePosition(p, stat);
     if (pos !== p.pos) {
       const team = league().similarityTeams[p.opp];
-      return { stat, value: team.defense[pos][stat], rank: team.defenseRanks[pos][stat], teams: Object.values(league().similarityTeams).filter(row => row.defenseRanks?.[pos]?.[stat] != null).length };
+      return { stat, value: team.defense[pos][stat], rank: team.defenseRanks[pos][stat], teams: Object.values(league().similarityTeams).filter(row => row.defenseRanks?.[pos]?.[stat] != null).length, starters: hasConfirmedStarterDefense() };
     }
     const totals = Object.entries(league().dvp || {}).map(([team, positions]) => {
       const values = parts(stat).map((key) => positions[p.pos]?.[key]?.szn?.[0]);

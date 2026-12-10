@@ -28,3 +28,7 @@ test('rank ranges include boundaries, reject missing data and preserve rank dire
   assert.equal(passes({ ...game, fga: 12 }, { ...NO_FILTERS, attempts: [12,20] }, target), true);
   assert.equal(passes(game, { ...NO_FILTERS, attempts: [12,20] }, target), false);
 });
+test('usage ranges require a real usage sample and include endpoints', () => {
+ assert.equal(passes({...game,usage:25},{...NO_FILTERS,usage:[25,35]},target),true);
+ assert.equal(passes(game,{...NO_FILTERS,usage:[25,35]},target),false);
+});

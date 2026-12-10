@@ -1,12 +1,12 @@
 import { Crosshair, Shield, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { FilterExplorer } from "@/research/FilterExplorer";
 import { LikeTonight } from "@/research/Panels";
 import { NO_FILTERS } from "@/research/Filters";
 
-export function MobileResearchTools({ stat, line, target, pool, player, statLabel, defenseRank, overviewRef, detailsRef, onTabChange, log, filters, set, groups, choices, active, onToggle, onMatch, fits, onReset }) {
+export function MobileResearchTools({ open, onOpenChange, stat, line, target, pool, player, statLabel, defenseRank, overviewRef, detailsRef, onTabChange, log, filters, set, groups, choices, active, onToggle, onMatch, fits, onReset }) {
   const dialog = useRef(null);
-  const [open, setOpen] = useState(false);
+  const setOpen = onOpenChange;
   const changed = Object.keys(NO_FILTERS).filter((key) => JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length + active.size;
   useEffect(() => {
     if (!open) return;
@@ -32,6 +32,7 @@ export function MobileResearchTools({ stat, line, target, pool, player, statLabe
         <header className="mobile-filter-head"><div><h2>Filters</h2><small>{fits} of {log.length} games · {statLabel}</small></div><button type="button" className="research-action" aria-label="Close research filters" onClick={close}><X size={20} /></button></header>
         <div className="mobile-filter-scroll">
           <FilterExplorer stat={stat} line={line} target={target} pool={pool} log={log} filters={filters} set={set} />
+          <div className="filter-quick-groups">{choices.filter(group => group.label !== "Matchup").map(group => <section key={group.label}><h3>{group.label === "Rest" ? "Days of rest" : group.label}</h3><div className="fchips">{group.items.map(item => <button key={item.label} type="button" className={`fchip ${item.selected ? "is-on" : ""}`} aria-pressed={item.selected} onClick={item.onClick}>{item.selected ? "✓ " : ""}{item.label}<small>{item.count}</small></button>)}</div></section>)}</div>
           <details className="filter-context"><summary>Opponent, season &amp; venue{[filters.opp, filters.season, filters.where].some(value => value !== "all") ? " · Filtered" : ""}</summary>
           <div className="mobile-filter-selects">
             <label>Opponent<select aria-label="Opponent" value={filters.opp} onChange={(event) => set("opp", event.target.value)}><option value="all">All opponents</option>{opponents.map((opp) => <option key={opp} value={opp}>vs {opp}{opp === player.opp ? " · Upcoming" : ""}</option>)}</select></label>
@@ -39,7 +40,9 @@ export function MobileResearchTools({ stat, line, target, pool, player, statLabe
             <label>Venue<select aria-label="Venue" value={filters.where} onChange={(event) => set("where", event.target.value)}><option value="all">Home and away</option><option value="home">Home</option><option value="away">Away</option></select></label>
           </div>
           </details>
-          <LikeTonight groups={groups} choices={choices} active={active} onToggle={onToggle} onMatch={onMatch} fits={fits} canMatch={Boolean(player.opp)} />
+          <details className="filter-context"><summary>Teammates and similar matchups</summary>
+          <LikeTonight groups={groups} choices={choices.filter(group => group.label === "Matchup")} active={active} onToggle={onToggle} onMatch={onMatch} fits={fits} canMatch={Boolean(player.opp)} />
+          </details>
         </div>
         <footer className="mobile-filter-footer"><span><b>{fits}</b> games fit</span><button type="button" className="research-action" onClick={onReset}>Reset</button><button type="button" className="research-action mobile-filter-apply" onClick={() => { close(); jump(null); }}>Done</button></footer>
       </div>}

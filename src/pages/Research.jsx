@@ -1,3 +1,4 @@
+import { useDesktopResearch } from "@/lib/useDesktopResearch";
 import { Minus, Plus } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
@@ -32,6 +33,9 @@ const median = (list) => {
 };
 
 function PlayerResearch({ player, start }) {
+  const desktop = useDesktopResearch();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const shotRef = useRef(null);
   const log = api.gameLog(player.id);
   const [stat, setStat] = useState(start?.stat || "pts");
   const lineFor = (key) => api.prizepicks(player.id, key)?.standard ?? api.defaultLine(key, player.id);
@@ -142,11 +146,11 @@ function PlayerResearch({ player, start }) {
             <PlayerHead player={player} line={line} statLabel={info.label} />
             <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
           </div>
-          <MobileResearchTools stat={stat} line={line} target={target} pool={pool} player={player} statLabel={info.label} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} overviewRef={overviewRef} detailsRef={detailsRef} onTabChange={setSideTab} log={log} filters={filters} set={set} groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} onReset={reset} />
+          <MobileResearchTools open={filtersOpen} onOpenChange={setFiltersOpen} stat={stat} line={line} target={target} pool={pool} player={player} statLabel={info.label} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} overviewRef={overviewRef} detailsRef={detailsRef} onTabChange={setSideTab} log={log} filters={filters} set={set} groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} onReset={reset} />
           <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
           <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">
-            <FilterBar log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
+            <FilterBar onMore={() => setFiltersOpen(true)} moreOpen={filtersOpen} log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
             <div className="line-row">
               <LineDropdown board={board} line={line} onPick={setLine} values={values} />
               <div className="stepper c-line" aria-label="Line">
@@ -164,12 +168,12 @@ function PlayerResearch({ player, start }) {
           <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
           <MinutesContext games={log} shown={shown} />
         </Glass>
-        {player.opp && <div className="research-analysis">
+        {desktop && player.opp && <div className="research-analysis" ref={shotRef}>
           <ShotChart playerId={player.id} opp={player.opp} />
           <StartersVs opp={player.opp} pos={player.pos} stat={stat} exclude={player.name} />
         </div>}
         <Later wait={60}>
-          {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
+          {!desktop && player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
           {player.opp ? <LikeTonight groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
           {player.opp ? <MatchupSummary player={player} games={log} stat={stat} /> : <LastTen games={log} stat={stat} delay={0.14} />}
         </Later>
@@ -177,7 +181,7 @@ function PlayerResearch({ player, start }) {
       <aside className="research-side" ref={detailsRef}>
         <Later fallback={<Loading label="Loading the matchup" rows={4} />}>
           <div className="desktop-line-movement"><LineMoves board={board} statLabel={info.label} /></div>
-          <SideTabs beforeBody={<div className="sidebar-grade"><GradeCard compact grade={gradeProp(player, stat, line)} unit={info.short} /></div>} player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} onBack={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" })} />
+          <SideTabs desktop={desktop} onShooting={() => shotRef.current?.scrollIntoView({block:"start",behavior:"instant"})} beforeBody={<div className="sidebar-grade"><GradeCard compact grade={gradeProp(player, stat, line)} unit={info.short} /></div>} player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} onBack={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" })} />
         </Later>
       </aside>
     </div>

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GameCard } from "@/research/GameCard";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { barParts, POTENTIALS, statByKey, valueOf } from "@/data/stats";
@@ -12,8 +12,6 @@ import { cn } from "@/lib/utils";
 // a short window (L5, H2H, a tight filter) gets wide, close bars; long ones
 // get thin bars. 22px stays free above the tallest bar for its number.
 const PHONE = typeof matchMedia === "function" && matchMedia("(max-width: 720px)").matches;
-const HEIGHT = PHONE ? 150 : 208;
-const PLOT = HEIGHT - 22;
 const SEGMENT_LABEL = 26; // a part this tall shows its number over its name
 const SEGMENT_INLINE = 14; // shorter, but this tall: number and name on one line
 const sizeFor = (n) => (n <= 6 ? { gap: 12, bar: 230, wide: true } : n <= 10 ? { gap: 8, bar: 72 } : n <= 15 ? { gap: 6, bar: 48 } : { gap: 3, bar: 36 });
@@ -26,6 +24,15 @@ const sizeFor = (n) => (n <= 6 ? { gap: 12, bar: 230, wide: true } : n <= 10 ? {
 // tonight's game waits at the end as a dashed slot. Bars grow in when the
 // page opens and glide when the stat, window or line changes.
 export function TrendChart({ games, stat, line, tonight, league = "NBA", player }) {
+  const [phone, setPhone] = useState(PHONE);
+  useEffect(() => {
+    const media = matchMedia("(max-width:720px)");
+    const update = () => setPhone(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const HEIGHT = phone ? 150 : 208;
+  const PLOT = HEIGHT - 22;
   const reduce = useReducedMotion();
   const [picked, setPicked] = useState(null);
   const anchor = useRef(null);

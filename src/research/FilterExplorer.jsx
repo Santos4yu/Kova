@@ -3,6 +3,7 @@ import { RangeSlider } from "@/components/ui/RangeSlider";
 import { statByKey, valueOf } from "@/data/stats";
 const fields = [
  {key:'minutes',label:'Minutes',group:'Stats',full:[0,48],read:g=>g.min},
+ {key:'usage',label:'Usage',group:'Stats',full:[0,60],read:g=>g.usage},
  {key:'attempts',label:'FG attempts',group:'Stats',full:[0,50],read:g=>g.fga},
  {key:'defenseRange',label:'Position defense',group:'Defense',full:[1,30],read:(g,t)=>g.pregame?.defenseRanks?.[t?.pos]?.[t?.stat],target:t=>t?.defense,presets:[['Soft',1,10],['Middle',11,20],['Tough',21,30]]},
  {key:'paceRange',label:'Pace',group:'Defense',full:[1,30],read:g=>g.pregame?.paceRank,target:t=>t?.pace,presets:[['Fast',1,10],['Middle',11,20],['Slow',21,30]]},

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const MINUTES = [0, 48];
 export const MARGIN = [0, 40];
-export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN, similarPace: false, similarDefense: false, defenseRange: [1, 30], paceRange: [1, 30], attempts: [0, 50] };
+export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN, similarPace: false, similarDefense: false, defenseRange: [1, 30], paceRange: [1, 30], attempts: [0, 50], usage: [0, 60] };
 
 export const REST_OPTIONS = [
   { value: "any", label: "Any" },
@@ -31,6 +31,7 @@ export function passes(g, f, target) {
   const inRange = (value, range, full) => !range || (range[0] === full[0] && range[1] === full[1]) || (Number.isFinite(value) && value >= range[0] && value <= range[1]);
   if (!inRange(g.pregame?.defenseRanks?.[target?.pos]?.[target?.stat], f.defenseRange, [1, 30])) return false;
   if (!inRange(g.pregame?.paceRank, f.paceRange, [1, 30])) return false;
+  if (!inRange(g.usage, f.usage, [0, 60])) return false;
   if (!inRange(g.fga, f.attempts, [0, 50])) return false;
   if (f.similarPace && (target?.pace == null || g.pregame?.paceRank == null || Math.abs(g.pregame.paceRank - target.pace) > 5)) return false;
   const defense = g.pregame?.defenseRanks?.[target?.pos]?.[target?.stat];
@@ -63,13 +64,13 @@ function Chips({ options, value, onChange, tonight }) {
   );
 }
 
-export function FilterBar({ log, filters, set, tonight, fits, onReset }) {
+export function FilterBar({ log, filters, set, tonight, fits, onReset, onMore, moreOpen }) {
   const [more, setMore] = useState(false);
   const moreRef = useRef(null);
   const count = (test) => log.filter(test).length;
   const opps = [...new Set(log.map((g) => g.opp))].sort((a, b) => (a === tonight.opp ? -1 : b === tonight.opp ? 1 : a.localeCompare(b)));
   const off = (range, full) => range[0] !== full[0] || range[1] !== full[1];
-  const extra = [off(filters.minutes, MINUTES), filters.rest !== "any", filters.result !== "any" || off(filters.margin, MARGIN)].filter(Boolean).length;
+  const extra = Object.keys(NO_FILTERS).filter(key => !["opp", "season", "where"].includes(key) && JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length;
   const marginText = `${filters.margin[0]}–${filters.margin[1]}${filters.margin[1] === MARGIN[1] ? "+" : ""} pts`;
   const seasonNames = { all: "All games", reg: "Regular season", pre: "Preseason", post: "Postseason" };
   const tonightRest = Math.min(tonight.rest, 3);
@@ -106,7 +107,7 @@ export function FilterBar({ log, filters, set, tonight, fits, onReset }) {
           { value: "away", label: "Away", tag: tonight.home ? null : "Tonight", count: count((g) => !g.home) },
         ]}
       />
-      <button ref={moreRef} type="button" className={cn("fbtn fbtn-icon", extra && "is-active", more && "is-open")} aria-label="More filters" aria-expanded={more} onClick={() => setMore(!more)}>
+      <button ref={moreRef} type="button" className={cn("fbtn fbtn-icon", extra && "is-active", more && "is-open")} aria-label="More filters" aria-expanded={onMore ? moreOpen : more} onClick={() => onMore ? onMore() : setMore(!more)}>
         <SlidersHorizontal size={15} strokeWidth={2} />
         {extra ? <b className="fbtn-count">{extra}</b> : null}
       </button>

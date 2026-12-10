@@ -21,11 +21,11 @@ const TWOS = ["ra", "paint", "mid"];
 // order on the shot chart (Dec 8); other defense ranks still read #1 =
 // allows the most.
 const BUCKETS = [
-  { to: 6, color: "#e47484", label: "1–6" },
-  { to: 12, color: "#d59670", label: "7–12" },
-  { to: 18, color: "#d1ba7a", label: "13–18" },
-  { to: 24, color: "#80b893", label: "19–24" },
-  { to: 30, color: "#45be98", label: "25–30" },
+  { to: 6, color: "#f34f66", label: "1–6" },
+  { to: 12, color: "#f48b43", label: "7–12" },
+  { to: 18, color: "#edc14b", label: "13–18" },
+  { to: 24, color: "#65c77c", label: "19–24" },
+  { to: 30, color: "#10c498", label: "25–30" },
 ];
 const bucketOf = (rank) => BUCKETS.find((b) => rank <= b.to) || BUCKETS[4];
 const colorOf = (rank) => bucketOf(rank).color;
@@ -105,7 +105,7 @@ export function ShotChart({ playerId, opp, delay }) {
       text: `${opp} is #${zd.ra[1]} at the rim, #${zd.paint[1]} in the paint and #${zd.mid[1]} from midrange.`,
     },
   ];
-  const fill = (k) => ({ fill: colorOf(zd[k][1]), fillOpacity: 0.48 });
+  const fill = (k) => ({ fill: colorOf(zd[k][1]), fillOpacity: 1 });
   const t = reduce ? { duration: 0 } : soft;
   return (
     <Glass className="panel" delay={delay}>

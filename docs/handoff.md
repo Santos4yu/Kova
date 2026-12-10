@@ -7,12 +7,12 @@ Read this before starting. Newest notes go at the top of "Log".
 - Plain words, one step at a time, exact taps; they mostly use a phone and
   get lost easily. Use they/them. Their local time is UTC-7.
 - When they ask a question, answer it; don't change code unasked.
-- Look (Dec 8): graphite glass (black, greys, white, like a Mac's dark
-  mode), smooth calm motion, compact and clean. (Was colorful glass.) Never AI-
-  looking: no glows, gradient text, neon badges, white pill switches, white
-  edge lines, little side color stripes, or explanatory footnotes under
-  cards. Competitor screenshots are references for what to show only;
-  Kova has its own look and words.
+- Look (Dec 9, latest): rich deep-blue surfaces with pronounced frosted
+  glass across cards, controls and sheets. Owner rejected muted pastel
+  charts and opaque flat graphite. Use vivid teal/red data, clear amber,
+  saturated distinct court zones; keep compact mobile hierarchy and player
+  photo. No literal textures, glows, gradient text, neon badges or side
+  stripes. Competitor references guide quality/color, not branding.
 - Product rules: free data only; never suggest unders (low scores read
   "Pass" or "Tough matchup"); defense ranks read #1 = allows the most; the
   0-100 Kova score rates the matchup and never moves with the line.
@@ -56,6 +56,21 @@ Read this before starting. Newest notes go at the top of "Log".
   address (keeps it awake and the line history filling).
 
 ## Log
+
+### Dec 9: Restore pronounced frost and richer chart colors
+
+Owner explicitly rejected the muted colors and removal of glass. Shared
+palette now has deep-blue ambient backdrop, translucent blue surfaces,
+28px blurred/saturated main cards and 20px Trends cards, frosted search,
+header, controls and 36px sheets. Background remains calm with no stripes
+or literal texture. Teal/red charts and amber are richer; bar labels follow
+result color. Shot court colors are opaque per zone: transparent nested
+rectangles had mixed into muddy pastel colors. Rank meanings/data unchanged.
+Compact layout, inline shortcuts and score/scan fixes retained. Updated
+standing look preference above so future helpers don't flatten it again.
+Build/11 tests pass. Real-data Chrome checks four pages, Save/Share,
+filters/shot chart and 320/375/390/720/1440 widths; inspected phone previews.
+No backend changes. Publish via PR and verify Cloudflare live.
 
 ### Dec 9: Score sort honors available scores while others load
 

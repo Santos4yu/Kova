@@ -11,6 +11,9 @@ import { MatchupSummary, LastTen, LikeTonight } from "@/research/Panels";
 import { GradeCard } from "@/research/Grade";
 import { LineDropdown } from "@/research/PrizePicks";
 import { gradeProp } from "@/lib/model";
+import { ShotChart } from "@/research/ShotChart";
+import { StartersVs } from "@/research/StartersVs";
+import { LineMoves } from "@/research/PrizePicks";
 import { SideTabs } from "@/research/SideTabs";
 import { avg } from "@/lib/utils";
 import { Empty, Failed, Loading } from "@/components/ui/State";
@@ -161,6 +164,10 @@ function PlayerResearch({ player, start }) {
           <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
           <MinutesContext games={log} shown={shown} />
         </Glass>
+        {player.opp && <div className="research-analysis">
+          <ShotChart playerId={player.id} opp={player.opp} />
+          <StartersVs opp={player.opp} pos={player.pos} stat={stat} exclude={player.name} />
+        </div>}
         <Later wait={60}>
           {player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
           {player.opp ? <LikeTonight groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
@@ -169,7 +176,8 @@ function PlayerResearch({ player, start }) {
       </div>
       <aside className="research-side" ref={detailsRef}>
         <Later fallback={<Loading label="Loading the matchup" rows={4} />}>
-          <SideTabs player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} onBack={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" })} />
+          <div className="desktop-line-movement"><LineMoves board={board} statLabel={info.label} /></div>
+          <SideTabs beforeBody={<div className="sidebar-grade"><GradeCard compact grade={gradeProp(player, stat, line)} unit={info.short} /></div>} player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} onBack={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" })} />
         </Later>
       </aside>
     </div>

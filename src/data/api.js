@@ -58,7 +58,7 @@ async function tryJson(query, ms) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), ms);
   try {
-    const schema = /^resource=(league|player)(?:&|$)/.test(query) ? "confirmed-starters-v1" : "slots-v1";
+    const schema = query === "resource=league" ? "starter-windows-v1" : query.startsWith("resource=player&") ? "confirmed-starters-v1" : "slots-v1";
     const res = await fetch(`${BASE}?${query}&schema=${schema}`, { headers: { Accept: "application/json" }, signal: stop.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
@@ -230,7 +230,10 @@ export function defensePosition(p, stat) {
   const team = league().similarityTeams?.[p.opp];
   return slot && team?.coverage?.[slot] >= 10 && team.defenseRanks?.[slot]?.[stat] != null ? slot : p.pos;
 }
-export const positionCoverage = (team, pos) => league().similarityTeams?.[team]?.coverage?.[pos];
+export const positionCoverage = (team, pos, window = "szn") => {
+  const entry = league().similarityTeams?.[team];
+  return window === "szn" ? entry?.coverage?.[pos] : entry?.starterWindows?.[window]?.coverage;
+};
 export function similarityTarget(p, stat) {
   const teams = league().similarityTeams || {};
   const theirs = teams[p.opp];
@@ -282,7 +285,20 @@ export function matchup(team, pos) {
   const data = league().similarityTeams?.[team];
   const ranks = data?.defenseRanks?.[pos];
   if (!ranks || positionCoverage(team, pos) < 10) return null;
-  return Object.fromEntries(Object.entries(ranks).map(([stat, rank]) => [stat, { szn: [data.defense[pos][stat], 31 - rank], l10: [null, null], l5: [null, null] }]));
+  return Object.fromEntries(Object.keys(ranks).map(stat => [stat, Object.fromEntries(["szn", "l10", "l5"].map(window => {
+    const entry = window === "szn" ? data : data.starterWindows?.[window];
+    const rank = entry?.defenseRanks?.[pos]?.[stat];
+    return [window, rank == null ? [null, null] : [entry.defense[pos][stat], 31 - rank]];
+  }))]));
+}
+export function matchupLeagueAverage(pos, stat, window) {
+  const exact = ["PG", "SG", "SF", "PF", "DC"].includes(pos);
+  const values = exact
+    ? Object.values(league().similarityTeams || {}).map(team =>
+      (window === "szn" ? team : team.starterWindows?.[window])?.defense?.[pos]?.[stat])
+    : Object.values(league().dvp || {}).map(team => team[pos]?.[stat]?.[window]?.[0]);
+  const measured = values.filter(Number.isFinite);
+  return measured.length === 30 ? measured.reduce((total, value) => total + value, 0) / measured.length : null;
 }
 export const positionsFor = (team) => [...["G", "F", "C"].filter(pos => league().dvp?.[team]?.[pos]), ...["PG", "SG", "SF", "PF", "DC"]];
 export const teamRanks = (abbr) => league().teamRanks?.[abbr] || null;

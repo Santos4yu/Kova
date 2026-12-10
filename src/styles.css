@@ -580,6 +580,9 @@ h1, h2 { margin: 0; }
 .dvp-top .is-on { color: var(--text); }
 .dvp-stat strong { display: block; font: 600 13px/1.2 var(--font); }
 .dvp-stat small { display: block; margin-top: 2px; color: var(--mute); font: 500 11px/1 var(--font); }
+.dvp-stat { padding-block: 7px; }
+.dvp-stat small:last-child { line-height: 1.25; }
+.dvp-rank-note { margin: 8px 0 0; }
 .dvp-bar { height: 5px; border-radius: 3px; background: var(--tile-2); overflow: hidden; }
 .dvp-bar i { display: block; height: 100%; border-radius: 3px; }
 .dvp-bar .is-soft { background: var(--hit); }

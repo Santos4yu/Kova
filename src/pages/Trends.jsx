@@ -112,6 +112,7 @@ export function Trends({ league, onOpen }) {
   if (league !== "NBA") return <Empty>NFL numbers aren't connected yet. NBA is live.</Empty>;
   if (data.status === "loading") return <Loading label="Loading trends" rows={5} />;
   if (data.status === "error") return <Failed onRetry={data.retry} what="trends" />;
+  const coverage = api.trendCoverage();
   const all = api.trends(league).map((row) => {
     const p = api.player(row.id);
     return { ...row, grade: gradeProp(p, row.stat, row.line), mrank: matchupRank(p, row.stat), srank: p.opp ? shotRank(row.id, p.opp, row.stat) : null };
@@ -162,6 +163,7 @@ export function Trends({ league, onOpen }) {
           </button>
         </div>
       </div>
+      {coverage?.complete === false && <p className="trend-scan-status" role="status">Checking more players · {coverage.checked} of {coverage.total}. This list updates automatically.</p>}
       <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label="Filter trends" width={360}>
         <div className="more">
           <div className="more-row">

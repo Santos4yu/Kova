@@ -57,6 +57,21 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Missing high-score trends traced to incomplete server scans
+
+Live feed checked only 18 of 168 board players and returned no Harden or
+Donovan Mitchell rows, while Research still graded their matchup. Backend
+companion keeps pending full-game history jobs running across requests,
+uses no period/dunk enrichment for Trends, refreshes incomplete scans after
+15 seconds and returns all qualifying props without a 60-row hit-rate cap.
+Frontend uses a new trend cache/query key, shows honest partial coverage and
+refreshes incomplete results every 30 seconds while visible. Edge freshness
+for Trends reduced to 15 seconds. Score/model unchanged; Matchup sort is
+still separate from Score. Backend regression tests cover pending-job
+continuation, short partial-cache TTL, deduplication and >60 qualifiers.
+Build and 11 frontend tests pass. Backend tests and live verification are
+recorded in the companion data-server PR; verify both deployments.
+
 ### Dec 9: Cohesive mobile app finish across the workspace
 
 Owner rejected the generic visual finish and requested a premium mobile

@@ -116,9 +116,20 @@ export function useLeague() {
 }
 export const usePlayer = (id) => useResource(id ? `player:${id}` : null, `resource=player&id=${encodeURIComponent(id || "")}`, "player");
 export const useStarters = (team) => useResource(team ? `starters:${team}` : null, `resource=starters&team=${encodeURIComponent(team || "")}`, "starters");
-export const useTrends = () => useResource("trends", "resource=trends", "trends");
+const TREND_KEY = "trends:scan-v3";
+const TREND_QUERY = "resource=trends&scan=complete-v3";
+export function useTrends() {
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") load(TREND_KEY, TREND_QUERY, "trends", peek(TREND_KEY)?.complete === false);
+    }, 30e3);
+    return () => clearInterval(timer);
+  }, []);
+  return useResource(TREND_KEY, TREND_QUERY, "trends");
+}
+export const trendCoverage = () => { const data = peek(TREND_KEY); return data && { complete: data.complete, checked: data.players, total: data.asked }; };
 // Starts a load without reading it (so two loads can go out together).
-export const prefetchTrends = () => load("trends", "resource=trends", "trends");
+export const prefetchTrends = () => load(TREND_KEY, TREND_QUERY, "trends");
 // Loads several players' games (the Trends list's scores), a few at a time.
 export function usePlayers(ids) {
   useSyncExternalStore(subscribe, () => version);
@@ -288,7 +299,7 @@ export function prizepicks(id, stat) {
   };
 }
 
-export const trends = (lg) => (lg && lg !== "NBA" ? [] : (peek("trends")?.rows || []).filter((t) => player(t.id)));
+export const trends = (lg) => (lg && lg !== "NBA" ? [] : (peek(TREND_KEY)?.rows || []).filter((t) => player(t.id)));
 export function moneylines(lg) {
   if (lg && lg !== "NBA") return [];
   return (league().games || [])

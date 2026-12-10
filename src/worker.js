@@ -14,7 +14,7 @@ const UPSTREAM_TIMEOUT = 28e3; // a trends rebuild on Render takes ~21-23 s
 const STALE = 60 * 60; // seconds
 const KEEP = 24 * 60 * 60; // seconds
 // Fresh time (seconds) by `resource`.
-const FRESH = { league: 60, trends: 60, player: 120, starters: 300 };
+const FRESH = { league: 60, trends: 15, player: 120, starters: 300 };
 const BORN = "X-Kova-Cached-At";
 
 const json = (body, status, extra = {}) =>

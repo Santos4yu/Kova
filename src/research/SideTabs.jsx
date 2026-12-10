@@ -59,7 +59,7 @@ export function SideTabs({ player, stat, selectedTab, onTabChange, onBack, befor
         >
           {(tab === "matchup" || (desktop && tab === "shooting")) && (
             <>
-              <DefenseVsPosition opp={player.opp} pos={player.pos} stat={stat} />
+              <DefenseVsPosition key={api.defensePosition(player, stat)} opp={player.opp} pos={api.defensePosition(player, stat)} stat={stat} />
               {!desktop && <div className="sidebar-starters"><StartersVs opp={player.opp} pos={player.pos} stat={stat} exclude={player.name} /></div>}
               <OffenseVsDefense team={player.team} opp={player.opp} />
             </>

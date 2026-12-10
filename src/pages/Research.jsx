@@ -130,7 +130,7 @@ function PlayerResearch({ player, start, onPick }) {
     })),
   }));
   choices.unshift({ label: "Matchup", items: [
-    { key: "similarDefense", label: `Similar ${info.short} defense`, title: "Opponent defense within 5 ranks; at least 5 prior games", available: target.defense != null },
+    { key: "similarDefense", label: `Similar ${info.short} defense · ${api.positionLabel(target.pos || player.pos)}`, title: "Opponent defense within 5 ranks, using the same position for every comparison", available: target.defense != null },
     { key: "similarPace", label: "Similar pace", title: "Opponent pace within 5 ranks; at least 5 prior games", available: target.pace != null },
   ].map((item) => ({
     label: item.label, title: item.title, selected: filters[item.key], disabled: !item.available,

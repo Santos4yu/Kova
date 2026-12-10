@@ -111,7 +111,8 @@ export function gradeProp(player, stat, line) {
   let paceDelta = base * (paceF - 1);
 
   // Defense vs position, part by part
-  const dvp = api.matchup(player.opp, player.pos);
+  const defensePos = api.defensePosition(player, stat);
+  const dvp = api.matchup(player.opp, defensePos);
   let defDelta = 0;
   const defRanks = [];
   for (const k of parts) {
@@ -184,7 +185,7 @@ export function gradeProp(player, stat, line) {
       key: "defense",
       label: "Defense vs position",
       delta: defDelta,
-      note: defRank ? `${player.opp} is #${31 - defRank} vs ${({ G: "guards", F: "forwards", C: "centers" })[player.pos] || "his position"}: ${defRank > 15 ? `allows the ${ordinal(31 - defRank)} most` : `allows the ${ordinal(defRank)} fewest`}` : "No defense numbers yet",
+      note: defRank ? `${player.opp} is #${31 - defRank} vs ${({ G: "guards", F: "forwards", C: "centers" })[defensePos] || api.positionLabel(defensePos)}: ${defRank > 15 ? `allows the ${ordinal(31 - defRank)} most` : `allows the ${ordinal(defRank)} fewest`}` : "No defense numbers yet",
     },
     parts.some((k) => k === "pts" || k === "tpm") && {
       key: "shots",

@@ -13,7 +13,7 @@ import { StartersVs } from "@/research/StartersVs";
 // The matchup column: Matchup (defense vs position, offense vs defense),
 // Shooting (the shot chart), Lines (PrizePicks line movement for the picked
 // stat) and Injuries, one at a time.
-export function SideTabs({ player, stat, selectedTab, onTabChange, onBack }) {
+export function SideTabs({ player, stat, selectedTab, onTabChange, onBack, beforeBody }) {
   const [localTab, setLocalTab] = useState("matchup");
   const tab = selectedTab ?? localTab;
   const setTab = onTabChange || setLocalTab;
@@ -46,6 +46,7 @@ export function SideTabs({ player, stat, selectedTab, onTabChange, onBack }) {
           onChange={setTab}
         />
       </div>
+      {beforeBody}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={tab}
@@ -58,7 +59,7 @@ export function SideTabs({ player, stat, selectedTab, onTabChange, onBack }) {
           {tab === "matchup" && (
             <>
               <DefenseVsPosition opp={player.opp} pos={player.pos} stat={stat} />
-              <StartersVs opp={player.opp} pos={player.pos} stat={stat} exclude={player.name} />
+              <div className="sidebar-starters"><StartersVs opp={player.opp} pos={player.pos} stat={stat} exclude={player.name} /></div>
               <OffenseVsDefense team={player.team} opp={player.opp} />
             </>
           )}

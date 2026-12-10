@@ -8,9 +8,10 @@ const sign = (n) => (Math.abs(n) < 0.05 ? "0.0" : (n > 0 ? "+" : "−") + Math.a
 
 // The model's score for the over, 0 to 100, in a ring filled to match, then
 // the projection against the line and what moved it.
-export function GradeCard({ grade, unit, delay }) {
+export function GradeCard({ grade, unit, delay, compact = false }) {
   const reduce = useReducedMotion();
   if (!grade) return null;
+  const Details = compact ? "details" : "div";
   const r = 34;
   const c = 2 * Math.PI * r;
   const biggest = Math.max(...grade.factors.map((f) => Math.abs(f.delta)), 0.5);
@@ -62,6 +63,8 @@ export function GradeCard({ grade, unit, delay }) {
           </div>
         </div>
       </div>
+      <Details className={compact ? "grade-details" : "grade-details-open"}>
+      {compact && <summary>Score breakdown</summary>}
       <div className="factors">
         <div className="factor factor-base">
           <span className="factor-k">His form</span>
@@ -90,6 +93,7 @@ export function GradeCard({ grade, unit, delay }) {
           );
         })}
       </div>
+      </Details>
     </Glass>
   );
 }

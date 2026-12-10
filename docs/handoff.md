@@ -7,12 +7,13 @@ Read this before starting. Newest notes go at the top of "Log".
 - Plain words, one step at a time, exact taps; they mostly use a phone and
   get lost easily. Use they/them. Their local time is UTC-7.
 - When they ask a question, answer it; don't change code unasked.
-- Look (Dec 9, latest): rich deep-blue surfaces with pronounced frosted
-  glass across cards, controls and sheets. Owner rejected muted pastel
-  charts and opaque flat graphite. Use vivid teal/red data, clear amber,
-  saturated distinct court zones; keep compact mobile hierarchy and player
-  photo. No literal textures, glows, gradient text, neon badges or side
-  stripes. Competitor references guide quality/color, not branding.
+- Look (Dec 9, latest approved): near-black frosted glass with a deep,
+  subdued burgundy tint (like the reference's dark purple). Minimal red
+  for selected controls/small accents, not bright red everywhere. Keep
+  vivid teal/red chart result colors. Compact reference-style workspace:
+  desktop left nav, chart then paired research panels, tools on right;
+  phones retain compact player/photo and inline shortcuts. No glows,
+  gradient text, neon badges, literal textures or side stripes.
 - Product rules: free data only; never suggest unders (low scores read
   "Pass" or "Tough matchup"); defense ranks read #1 = allows the most; the
   0-100 Kova score rates the matchup and never moves with the line.
@@ -56,6 +57,22 @@ Read this before starting. Newest notes go at the top of "Log".
   address (keeps it awake and the line history filling).
 
 ## Log
+
+### Dec 9: Black/burgundy glass and compact research workspace
+
+Owner approved reference-style structure with black glass and minimal
+subdued red instead of purple/blue. Updated shared palette and surfaces.
+Desktop gets left navigation rail at 1180px+, a tighter player/chart card,
+paired shot chart/recent starters below it, and line movement plus compact
+score and matchup tools on the right. Score factors expand on demand;
+full line graph and alternate lines remain in Lines tab/line dropdown.
+Mobile keeps original inline shortcuts, full score and compact card.
+Desktop chart height reduced to 208px, phone stays 150px. Data/score and
+scan fixes unchanged. No invented depth-chart/tracking sections.
+Build and 11 tests pass. Real-data Chrome at 320/375/390/720/1440 checked
+all pages, Save/Share, filters, shot chart and score expansion, panel order,
+nav rail and no overflow/page errors. Inspected final phone/desktop shots.
+No backend changes. Publish through PR and verify Cloudflare deployment.
 
 ### Dec 9: Restore pronounced frost and richer chart colors
 

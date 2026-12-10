@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 // a short window (L5, H2H, a tight filter) gets wide, close bars; long ones
 // get thin bars. 22px stays free above the tallest bar for its number.
 const PHONE = typeof matchMedia === "function" && matchMedia("(max-width: 720px)").matches;
-const HEIGHT = PHONE ? 150 : 256;
+const HEIGHT = PHONE ? 150 : 208;
 const PLOT = HEIGHT - 22;
 const SEGMENT_LABEL = 26; // a part this tall shows its number over its name
 const SEGMENT_INLINE = 14; // shorter, but this tall: number and name on one line

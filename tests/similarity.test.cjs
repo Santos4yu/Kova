@@ -20,3 +20,11 @@ test('missing historical numbers never match', () => {
   assert.equal(passes({ ...game, pregame: undefined }, { ...NO_FILTERS, similarPace: true }, target), false);
   assert.equal(passes(game, { ...NO_FILTERS, similarDefense: true }, { ...target, defense: null }), false);
 });
+test('rank ranges include boundaries, reject missing data and preserve rank direction', () => {
+  assert.equal(passes(game, { ...NO_FILTERS, defenseRange: [21,30] }, target), true);
+  assert.equal(passes(game, { ...NO_FILTERS, defenseRange: [1,10] }, target), false);
+  assert.equal(passes(game, { ...NO_FILTERS, paceRange: [1,15] }, target), true);
+  assert.equal(passes({ ...game, pregame: undefined }, { ...NO_FILTERS, paceRange: [1,15] }, target), false);
+  assert.equal(passes({ ...game, fga: 12 }, { ...NO_FILTERS, attempts: [12,20] }, target), true);
+  assert.equal(passes(game, { ...NO_FILTERS, attempts: [12,20] }, target), false);
+});

@@ -57,6 +57,25 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Distribution filters inspired by the new research references
+
+Added grouped Stats/Defense/Game controls with real game distributions,
+dual sliders, selected-range removal chips, average of the selected prop,
+hit rate against its current line, and matching game counts. Minutes,
+FG attempts, absolute final margin, pregame position-defense ranks and
+pregame pace ranks work together with existing filters. Defense presets
+use Kova's direction: 1–10 soft, 11–20 middle, 21–30 tough; pace 1 fastest.
+Missing historical ranks/attempts never enter an active range filter.
+All-range defaults preserve existing behavior. Rank coverage is shown.
+Same sheet works at phone and desktop (right side on desktop), with
+Reset/Done and native Escape/focus handling. Compact player card and
+inline shortcuts retained. No fabricated tracking/odds filters or backend
+changes. Potential assists and historical betting totals remain unsupported.
+Build and 11 tests pass; real-data Chrome at 320/390/1440 checked presets,
+sliders, reset, removal controls, Escape, overflow and page errors.
+Phone/desktop screenshots inspected. Owner's standing auto-live approval
+applies; publish through a PR and verify Cloudflare deployment.
+
 ### Dec 8: Compact mobile research and inline shortcuts
 
 Owner wants the player/photo card retained, a shorter chart and no dock

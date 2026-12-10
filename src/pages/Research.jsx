@@ -139,7 +139,7 @@ function PlayerResearch({ player, start }) {
             <PlayerHead player={player} line={line} statLabel={info.label} />
             <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
           </div>
-          <MobileResearchTools player={player} statLabel={info.label} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} overviewRef={overviewRef} detailsRef={detailsRef} onTabChange={setSideTab} log={log} filters={filters} set={set} groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} onReset={reset} />
+          <MobileResearchTools stat={stat} line={line} target={target} pool={pool} player={player} statLabel={info.label} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} overviewRef={overviewRef} detailsRef={detailsRef} onTabChange={setSideTab} log={log} filters={filters} set={set} groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} onReset={reset} />
           <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
           <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">

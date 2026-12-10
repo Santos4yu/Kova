@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const MINUTES = [0, 48];
 export const MARGIN = [0, 40];
-export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN, similarPace: false, similarDefense: false };
+export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN, similarPace: false, similarDefense: false, defenseRange: [1, 30], paceRange: [1, 30], attempts: [0, 50] };
 
 export const REST_OPTIONS = [
   { value: "any", label: "Any" },
@@ -28,6 +28,10 @@ export const RESULT_OPTIONS = [
 // One game against the filters (everything but teammates, which the
 // "Games like tonight" card handles).
 export function passes(g, f, target) {
+  const inRange = (value, range, full) => !range || (range[0] === full[0] && range[1] === full[1]) || (Number.isFinite(value) && value >= range[0] && value <= range[1]);
+  if (!inRange(g.pregame?.defenseRanks?.[target?.pos]?.[target?.stat], f.defenseRange, [1, 30])) return false;
+  if (!inRange(g.pregame?.paceRank, f.paceRange, [1, 30])) return false;
+  if (!inRange(g.fga, f.attempts, [0, 50])) return false;
   if (f.similarPace && (target?.pace == null || g.pregame?.paceRank == null || Math.abs(g.pregame.paceRank - target.pace) > 5)) return false;
   const defense = g.pregame?.defenseRanks?.[target?.pos]?.[target?.stat];
   if (f.similarDefense && (target?.defense == null || defense == null || Math.abs(defense - target.defense) > 5)) return false;

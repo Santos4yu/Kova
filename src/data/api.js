@@ -58,7 +58,7 @@ async function tryJson(query, ms) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), ms);
   try {
-    const res = await fetch(`${BASE}?${query}&schema=rank-v2`, { headers: { Accept: "application/json" }, signal: stop.signal });
+    const res = await fetch(`${BASE}?${query}&schema=slots-v1`, { headers: { Accept: "application/json" }, signal: stop.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
@@ -221,18 +221,32 @@ export function playerStatus(p) {
   const found = reports?.find((row) => String(row.id) === String(p.id) || row.name === p.name);
   return { label: found?.status || (reports ? "Not on injury list" : "Report unavailable"), note: found?.note || "", fetchedAt: league().fetchedAt || null, listed: Boolean(found) };
 }
+export const listedPosition = (p) => league().listedPositions?.[p.id] ?? null;
+export const positionLabel = (pos) => pos === "DC" ? "C" : pos;
+export function defensePosition(p, stat) {
+  const slot = listedPosition(p);
+  const team = league().similarityTeams?.[p.opp];
+  return slot && team?.coverage?.[slot] >= 10 && team.defenseRanks?.[slot]?.[stat] != null ? slot : p.pos;
+}
+export const positionCoverage = (team, pos) => league().similarityTeams?.[team]?.coverage?.[pos];
 export function similarityTarget(p, stat) {
   const teams = league().similarityTeams || {};
   const theirs = teams[p.opp];
+  const pos = defensePosition(p, stat);
   return {
     pace: theirs?.paceRank ?? null,
-    defense: theirs?.defenseRanks?.[p.pos]?.[stat] ?? null,
-    pos: p.pos, stat,
+    defense: theirs?.defenseRanks?.[pos]?.[stat] ?? null,
+    pos, stat,
   };
 }
 export function defenseSummary(p, stats) {
   const parts = (stat) => ({ pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"] })[stat] || [stat];
   return stats.map((stat) => {
+    const pos = defensePosition(p, stat);
+    if (pos !== p.pos) {
+      const team = league().similarityTeams[p.opp];
+      return { stat, value: team.defense[pos][stat], rank: team.defenseRanks[pos][stat], teams: Object.values(league().similarityTeams).filter(row => row.defenseRanks?.[pos]?.[stat] != null).length };
+    }
     const totals = Object.entries(league().dvp || {}).map(([team, positions]) => {
       const values = parts(stat).map((key) => positions[p.pos]?.[key]?.szn?.[0]);
       return { team, value: values.every((value) => value != null) ? values.reduce((a, b) => a + b, 0) : null };
@@ -261,8 +275,14 @@ export function watchToday(now = new Date()) {
 export const trendInputs = (id) => ({ league: peek("league"), player: peek(`player:${id}`) });
 export const gameLog = (id) => peek(`player:${id}`)?.games || [];
 export const playerLoadState = (id) => store.get(`player:${id}`)?.status || "idle";
-export const matchup = (team, pos) => league().dvp?.[team]?.[pos] || null;
-export const positionsFor = (team) => ["G", "F", "C"].filter((p) => league().dvp?.[team]?.[p]);
+export function matchup(team, pos) {
+  if (!["PG", "SG", "SF", "PF", "DC"].includes(pos)) return league().dvp?.[team]?.[pos] || null;
+  const data = league().similarityTeams?.[team];
+  const ranks = data?.defenseRanks?.[pos];
+  if (!ranks || positionCoverage(team, pos) < 10) return null;
+  return Object.fromEntries(Object.entries(ranks).map(([stat, rank]) => [stat, { szn: [data.defense[pos][stat], 31 - rank], l10: [null, null], l5: [null, null] }]));
+}
+export const positionsFor = (team) => [...["G", "F", "C"].filter(pos => league().dvp?.[team]?.[pos]), ...["PG", "SG", "SF", "PF", "DC"]];
 export const teamRanks = (abbr) => league().teamRanks?.[abbr] || null;
 export const injuries = (abbr) => league().injuries?.[abbr] || [];
 export const injuriesKnown = (abbr) => Boolean(league().injuries?.[abbr]);

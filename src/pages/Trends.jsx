@@ -21,7 +21,7 @@ const STAT_NAMES = { recYds: "Rec yards" };
 // What tonight's opponent allows to his position in this stat (defense vs
 // position, season rank; 30 = allows the most). Combos average their parts.
 function matchupRank(p, stat) {
-  const rows = api.matchup(p.opp, p.pos);
+  const rows = api.matchup(p.opp, api.defensePosition(p, stat));
   if (!rows) return null;
   const ranks = partsOf(stat).map((k) => rows[k]?.szn?.[1]).filter(Boolean);
   return ranks.length ? Math.round(ranks.reduce((a, b) => a + b, 0) / ranks.length) : null;
@@ -150,7 +150,7 @@ export function Trends({ league, onOpen }) {
       const games = api.gameLog(row.id);
       const recentGames = games.slice(0,10);
       details = { grade:gradeProp(p,row.stat,row.line), mrank:matchupRank(p,row.stat), srank:p.opp?shotRank(row.id,p.opp,row.stat):null,
-        reason:trendNotes({player:p,stat:row.stat,games,defense:api.defenseSummary(p,[row.stat])[0]}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
+        reason:trendNotes({player:{...p,pos:api.positionLabel(api.defensePosition(p,row.stat))},stat:row.stat,games,defense:api.defenseSummary(p,[row.stat])[0]}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
       if (derived.current.size > 1000) derived.current.clear();
     }
     const view = {...row,...details};

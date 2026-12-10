@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Five-position defense
+
+Added season splits from dated ESPN assignments and completed box scores. Matchup, Trends, score defense and historical filters use the listed slot when coverage qualifies, with group fallback. Five-position recent windows are unavailable. Predictive lift has not been backtested.
+
 ### Dec 9: Sourced matchup depth chart
 
 Added Depth chart below research details: current team/opponent selector,

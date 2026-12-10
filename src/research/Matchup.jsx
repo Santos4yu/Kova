@@ -29,6 +29,8 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
   const [position, setPosition] = useState(positions.includes(pos) ? pos : positions[0]);
   const [win, setWin] = useState("szn");
   const rows = api.matchup(opp, position);
+  const detailed = !["G", "F", "C"].includes(position);
+  const coverage = api.positionCoverage(opp, position);
   const picked = partsOf(stat);
   const reduce = useReducedMotion();
   return (
@@ -43,12 +45,10 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
         }
       />
       <div className="dvp-tools">
-        {positions.length > 1 ? (
-          <Segmented label="Position" size="sm" options={positions.map((p) => ({ value: p, label: POS_NAME[p] || p }))} value={position} onChange={setPosition} />
-        ) : (
-          <span className="dvp-pos">{POS_NAME[position] || position}</span>
-        )}
-        <Segmented
+        <label className="dvp-pos">Position <select value={position || ""} onChange={event => { setPosition(event.target.value); setWin("szn"); }}>
+          {positions.map(pos => <option key={pos} value={pos}>{POS_NAME[pos] || api.positionLabel(pos)}</option>)}
+        </select></label>
+        {!detailed && <Segmented
           label="Window"
           size="sm"
           options={[
@@ -58,16 +58,17 @@ export function DefenseVsPosition({ opp, pos, stat, delay }) {
           ]}
           value={win}
           onChange={setWin}
-        />
+        />}
       </div>
+      {detailed && <p className="panel-aside">{coverage ?? 0} games covered · ESPN listed positions</p>}
       {rows ? (
         <div className="dvp">
           <div className="dvp-row dvp-top">
             <span>Stat</span>
             <span />
             <span className={cn(win === "szn" && "is-on")}>Szn</span>
-            <span className={cn(win === "l10" && "is-on")}>L10</span>
-            <span className={cn(win === "l5" && "is-on")}>L5</span>
+            <span className={cn(win === "l10" && "is-on")}>{!detailed && "L10"}</span>
+            <span className={cn(win === "l5" && "is-on")}>{!detailed && "L5"}</span>
             <span />
           </div>
           {DVP_STATS.map(([key, name]) => {

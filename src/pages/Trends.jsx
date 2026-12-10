@@ -1,6 +1,5 @@
-import { motion, useReducedMotion } from "motion/react";
 import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { GradeChip } from "@/research/Grade";
 import { shotRank } from "@/research/ShotChart";
@@ -11,7 +10,7 @@ import { Empty, Failed, Loading } from "@/components/ui/State";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
 import { NBA_STATS, partsOf, statByKey, valueOf } from "@/data/stats";
-import { soft } from "@/lib/motion";
+import { trendNotes } from "@/lib/trend-notes";
 import { cn, easyRank } from "@/lib/utils";
 import { SaveProp } from "@/components/ui/SaveProp";
 import { MiniChart } from "@/components/ui/MiniChart";
@@ -35,25 +34,6 @@ const sorters = {
   matchup: (a, b) => (b.mrank ?? 0) - (a.mrank ?? 0),
 };
 const tone = (pct) => (pct >= 70 ? "good" : pct <= 40 ? "bad" : "");
-
-function propReason(row, player) {
-  const games = api.gameLog(player.id);
-  const recent = games.slice(0, 5);
-  const season = games.filter((game) => game.current !== false);
-  const average = (list) => (list.reduce((sum, game) => sum + valueOf(game, row.stat), 0) / list.length).toFixed(1);
-  const notes = [];
-  const defense = player.opp && api.matchup(player.opp, player.pos)?.[row.stat]?.szn;
-  if (defense?.[0] != null && defense[1] != null) {
-    const position = { G: "guards", F: "forwards", C: "centers" }[player.pos] || "his position";
-    notes.push(`${player.opp} allows ${Number(defense[0]).toFixed(1)} ${statByKey(row.stat).label.toLowerCase()} to ${position} per game (matchup rank #${easyRank(defense[1])}, #1 allows most).`);
-  }
-  if (recent.length && season.length) {
-    notes.push(`Last ${recent.length}: ${average(recent)} ${statByKey(row.stat).short} per game; season: ${average(season)} across ${season.length} games.`);
-  }
-  const headToHead = player.opp ? games.filter((game) => game.opp === player.opp).slice(0, 3) : [];
-  if (headToHead.length && notes.length < 2) notes.push(`Averaged ${average(headToHead)} in ${headToHead.length} recent games vs ${player.opp}.`);
-  return notes.join(" ");
-}
 
 // The filter panel's choices. Defense and shot ranks are the data's (30 =
 // allows the most); on screen they read #1 = allows the most.
@@ -95,6 +75,51 @@ function Chips({ options, value, onChange }) {
   );
 }
 
+const TrendCard = memo(function TrendCard({row,onOpen}) {
+  const p = api.player(row.id);
+  const l5 = rate(row.hits.slice(0, 5));
+  const l10 = rate(row.hits);
+  const label = STAT_NAMES[row.stat] || statByKey(row.stat).label;
+  const softD = row.mrank != null && row.mrank >= 21;
+  const goodShots = row.srank != null && row.srank >= 19;
+  const { reason, recentGames, minutes } = row;
+  return (
+    <article className="trend" style={{backdropFilter:"none",WebkitBackdropFilter:"none"}} key={`${row.id}-${row.stat}`}>
+      <button type="button" className="trend-open" aria-label={`Open ${p.name} ${label}`} onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })} />
+      <PlayerPhoto player={p} height={44} />
+      <span className="trend-who">
+        <strong>{p.name}</strong>
+        <small>
+          <b>O {row.line}</b>
+          {label}
+          <span className="trend-game">{p.next}</span>
+          <span className="trend-minutes">{minutes.length ? `${(minutes.reduce((sum, game) => sum + game.min, 0) / minutes.length).toFixed(1)} MIN · last ${minutes.length}` : ""}<PlayerStatus player={p} compact /></span>
+          {softD && <span className="ttag">Soft D #{easyRank(row.mrank)}</span>}
+          {goodShots && <span className="ttag">Good shots</span>}
+        </small>
+      </span>
+      <span className="trend-grade">
+        <small>Kova score</small>
+        {row.grade ? <GradeChip grade={row.grade} /> : !api.gameLog(row.id).length && p.opp ? <i className="grade-wait" aria-label="Score loading" /> : <span aria-label="Score unavailable">—</span>}
+      </span>
+      <span className="trend-rate">
+        <b className={tone(l5)}>{l5}%</b>
+        <small>Last 5 · {row.hits.slice(0, 5).filter(Boolean).length}/5</small>
+      </span>
+      <span className="trend-rate">
+        <b>{row.hits.filter(Boolean).length}<em>/{row.hits.length}</em></b>
+        <small>Last {row.hits.length}{row.streak >= 3 ? ` · ${row.streak} straight` : ""}</small>
+      </span>
+      <span className="trend-dots"><MiniChart games={recentGames} stat={row.stat} line={row.line} status={api.playerLoadState(row.id)} /></span>
+      <ChevronRight size={16} className="trend-go" />
+      {reason && <span className="trend-reason">{reason}</span>}
+      <div className="trend-actions"><SaveProp player={p} stat={row.stat} line={row.line} /></div>
+    </article>
+  );
+
+});
+
+
 // Props whose recent games clear tonight's line: hit rate over the last 5
 // and 10, the run of games behind it, and how soft the matchup is. Tap one
 // to open its research. The filter panel narrows them by stat, defense vs
@@ -105,7 +130,7 @@ export function Trends({ league, onOpen }) {
   const [open, setOpen] = useState(false);
   const [gameId, setGameId] = useState(null);
   const btnRef = useRef(null);
-  const reduce = useReducedMotion();
+  const derived = useRef(new Map());
   const data = api.useTrends();
   // Each row's score and shot read need his games: loaded a few at a time.
   api.usePlayers([...new Set(api.trends(league).map((row) => row.id))]);
@@ -115,7 +140,22 @@ export function Trends({ league, onOpen }) {
   const coverage = api.trendCoverage();
   const all = api.trends(league).map((row) => {
     const p = api.player(row.id);
-    return { ...row, grade: gradeProp(p, row.stat, row.line), mrank: matchupRank(p, row.stat), srank: p.opp ? shotRank(row.id, p.opp, row.stat) : null };
+    const key = `${row.id}:${row.stat}:${row.line}`;
+    const inputs = api.trendInputs(row.id);
+    const cached = derived.current.get(key);
+    const status = api.playerLoadState(row.id);
+    if (cached?.row === row && cached.league === inputs.league && cached.player === inputs.player && cached.status === status) return cached.view;
+    let details = cached?.details;
+    if (!cached || cached.league !== inputs.league || cached.player !== inputs.player) {
+      const games = api.gameLog(row.id);
+      const recentGames = games.slice(0,10);
+      details = { grade:gradeProp(p,row.stat,row.line), mrank:matchupRank(p,row.stat), srank:p.opp?shotRank(row.id,p.opp,row.stat):null,
+        reason:trendNotes({player:p,stat:row.stat,games,defense:api.defenseSummary(p,[row.stat])[0]}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
+      if (derived.current.size > 1000) derived.current.clear();
+    }
+    const view = {...row,...details};
+    derived.current.set(key,{...inputs,details,row,view,status});
+    return view;
   });
   // Show the highest available scores immediately; pending scores remain below them.
   const selectedGame = api.games().find((game) => game.id === gameId);
@@ -222,57 +262,7 @@ export function Trends({ league, onOpen }) {
               <span className="trend-cols-dots">Last 10</span>
               <span className="trend-cols-go" />
             </div>
-            {rows.map((row, i) => {
-              const p = api.player(row.id);
-              const l5 = rate(row.hits.slice(0, 5));
-              const l10 = rate(row.hits);
-              const label = STAT_NAMES[row.stat] || statByKey(row.stat).label;
-              const softD = row.mrank != null && row.mrank >= 21;
-              const goodShots = row.srank != null && row.srank >= 19;
-              const reason = propReason(row, p);
-              const recentGames = api.gameLog(row.id).slice(0, 10);
-              const minutes = recentGames.slice(0, 5).filter((game) => Number.isFinite(game.min));
-              return (
-                <motion.article
-                  layout={!reduce}
-                  transition={softSpring}
-                  className="trend"
-                  key={`${row.id}-${row.stat}`}
-                  initial={reduce ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0, transition: { ...softSpring, delay: reduce ? 0 : Math.min(i, 12) * 0.03 } }}
-                >
-                  <button type="button" className="trend-open" aria-label={`Open ${p.name} ${label}`} onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })} />
-                  <PlayerPhoto player={p} height={44} />
-                  <span className="trend-who">
-                    <strong>{p.name}</strong>
-                    <small>
-                      <b>O {row.line}</b>
-                      {label}
-                      <span className="trend-game">{p.next}</span>
-                      <span className="trend-minutes">{minutes.length ? `${(minutes.reduce((sum, game) => sum + game.min, 0) / minutes.length).toFixed(1)} MIN · last ${minutes.length}` : ""}<PlayerStatus player={p} compact /></span>
-                      {softD && <span className="ttag">Soft D #{easyRank(row.mrank)}</span>}
-                      {goodShots && <span className="ttag">Good shots</span>}
-                    </small>
-                  </span>
-                  <span className="trend-grade">
-                    <small>Kova score</small>
-                    {row.grade ? <GradeChip grade={row.grade} /> : !api.gameLog(row.id).length && p.opp ? <i className="grade-wait" aria-label="Score loading" /> : <span aria-label="Score unavailable">—</span>}
-                  </span>
-                  <span className="trend-rate">
-                    <b className={tone(l5)}>{l5}%</b>
-                    <small>Last 5 · {row.hits.slice(0, 5).filter(Boolean).length}/5</small>
-                  </span>
-                  <span className="trend-rate">
-                    <b>{row.hits.filter(Boolean).length}<em>/{row.hits.length}</em></b>
-                    <small>Last {row.hits.length}{row.streak >= 3 ? ` · ${row.streak} straight` : ""}</small>
-                  </span>
-                  <span className="trend-dots"><MiniChart games={recentGames} stat={row.stat} line={row.line} status={api.playerLoadState(row.id)} /></span>
-                  <ChevronRight size={16} className="trend-go" />
-                  {reason && <span className="trend-reason">{reason}</span>}
-                  <div className="trend-actions"><SaveProp player={p} stat={row.stat} line={row.line} /></div>
-                </motion.article>
-              );
-            })}
+            {rows.map(row => <TrendCard key={`${row.id}-${row.stat}`} row={row} onOpen={onOpen} />)}
           </>
         ) : all.length ? (
           <div className="state">
@@ -288,5 +278,3 @@ export function Trends({ league, onOpen }) {
     </>
   );
 }
-
-const softSpring = soft;

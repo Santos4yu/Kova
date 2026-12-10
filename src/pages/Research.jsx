@@ -148,7 +148,6 @@ function PlayerResearch({ player, start }) {
           </div>
           <MobileResearchTools open={filtersOpen} onOpenChange={setFiltersOpen} stat={stat} line={line} target={target} pool={pool} player={player} statLabel={info.label} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} overviewRef={overviewRef} detailsRef={detailsRef} onTabChange={setSideTab} log={log} filters={filters} set={set} groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} onReset={reset} />
           <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
-          <WindowCards windows={windows} value={win} onChange={setWin} />
           <div className="controls">
             <FilterBar onMore={() => setFiltersOpen(true)} moreOpen={filtersOpen} log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
             <div className="line-row">
@@ -165,6 +164,11 @@ function PlayerResearch({ player, start }) {
               </div>
             </div>
           </div>
+          <div className="chart-overview">
+            <div className="chart-hit-summary"><span>{label === "season" ? "Season" : label}</span><strong className={shown.length && hits/shown.length>=.6 ? "good" : shown.length && hits/shown.length<=.4 ? "bad" : ""}>{shown.length ? `${Math.round(hits/shown.length*100)}%` : "—"}<small>{hits} of {shown.length}</small></strong></div>
+            <WindowCards windows={windows} value={win} onChange={setWin} />
+          </div>
+          <div className="chart-average-row">Average: <b>{shown.length ? avg(values).toFixed(1) : "—"}</b><span>Median: <b>{shown.length ? median(values) : "—"}</b></span></div>
           <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
           <MinutesContext games={log} shown={shown} />
         </Glass>

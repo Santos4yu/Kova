@@ -58,6 +58,33 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Fast Trends, evidence-based notes and the promised Research chart
+
+Owner reported slow/choppy sort animations and generic write-ups, then
+reiterated the Research chart arrangement previously described but not
+implemented. Trends now uses plain keyed articles without layout springs
+or staggered entrance delays. Per-card backdrop blur explicitly disabled
+in both browser properties; layered glass colors remain. Offscreen cards
+use block-only intrinsic sizing/content visibility, avoiding width caching
+across phone resize. Derived scores/ranks/notes cache by player+league data
+and resource status. Memoized cards and stable navigation callbacks avoid
+rerendering every SVG/card on sorts or unrelated player arrivals.
+Notes use actual combo defense totals, current-season non-preseason form,
+and teammate-out splits with at least five games and explicit counts.
+Single H2H games and thin splits don't become insights; no generated data,
+LLM calls or score/model changes. Tests cover sample limits/missing values.
+Research now places filters above a hit-rate-left/window-right summary,
+with average/median below, compact value badges, bigger desktop logos,
+aligned dates, clear line label and tall upcoming outline. Phone summary
+wraps; no extra page height in chart bars. Bar transitions are 180ms without
+per-game stagger and honor reduced motion.
+Build and 15 tests pass. Real-data Chrome checked L5 summary against bars,
+L10 changes, sort/filter selection, notes, no per-card animations/blur,
+390/1440 overflow/errors and screenshots. Final 4x CPU sort-to-paint samples
+were 62–163ms (browser test, not a universal device FPS claim). A prior
+check encountered transient API 502; final test preserved actual retry
+behavior and passed. Publish via PR and verify Cloudflare deployment.
+
 ### Dec 9: Match supplied green/amber/red data colors and four heatmap bands
 
 Owner supplied exact reference swatches. Shared result colors now use

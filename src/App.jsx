@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Bookmark, CircleDollarSign, Search, TrendingUp } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AccountMenu, PALETTES } from "@/components/ui/AccountMenu";
 import { ExpandableTabs } from "@/components/ui/ExpandableTabs";
 import { SearchBar } from "@/components/ui/SearchBar";
@@ -90,12 +90,12 @@ export default function App() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  const go = (next) => {
+  const go = useCallback((next) => {
     setTab(next);
     history.replaceState(null, "", `#${next}`);
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  };
-  const open = (id, from = null) => {
+  }, [reduce]);
+  const open = useCallback((id, from = null) => {
     setPlayerId(id);
     setStart(from);
     try {
@@ -106,7 +106,7 @@ export default function App() {
     const p = api.player(id);
     if (p) setLeague(p.league);
     go("research");
-  };
+  }, [go]);
   const search = <SearchBar players={api.players(league)} onSelect={(p) => open(p.id)} placeholder={`Search ${league} players`} />;
 
   return (

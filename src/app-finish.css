@@ -406,3 +406,35 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .search-field input:focus,.search-field input:focus-visible { outline:none; box-shadow:none; border:0; border-radius:0; background:transparent; }
 .search-field input { height:100%; padding-block:0; }
 .search-pop { background:rgba(25,18,27,.96); border:1px solid var(--accent-line); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); box-shadow:0 16px 36px rgba(0,0,0,.36); }
+/* Fast Trends: no staggered card movement or per-card backdrop compositing. */
+.page-trends .trend { backdrop-filter:none; -webkit-backdrop-filter:none; content-visibility:auto; contain-intrinsic-block-size:auto 260px; min-width:0; transition:border-color .12s; }
+.page-trends .trend:hover { background:linear-gradient(145deg,var(--panel-hi),var(--panel)); }
+.chart-overview { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 -16px; padding:10px 16px; border-block:1px solid var(--stroke); background:rgba(0,0,0,.13); }
+.chart-hit-summary { flex:none; min-width:130px; }
+.chart-hit-summary>span { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.065em; color:var(--mute); margin-bottom:5px; }
+.chart-hit-summary strong { font-size:28px; letter-spacing:-.04em; line-height:1; }
+.chart-hit-summary small { font-size:11px; color:var(--dim); margin-left:7px; font-weight:500; letter-spacing:0; }
+.research .chart-overview .windows { margin:0; padding:0; flex:1; max-width:470px; border:0; background:transparent; }
+.chart-average-row { display:flex; gap:6px; align-items:center; color:var(--dim); font-size:11px; padding:9px 0; border-bottom:1px solid var(--stroke); }
+.chart-average-row span { margin-left:12px; }
+.chart-average-row b { color:var(--text); }
+.research .bar-val { background:#30333b; color:#fff !important; border-radius:6px; padding:3px 5px; margin-bottom:3px; font-size:11px; }
+.research .chart-line { border-top:1px dashed rgba(235,239,246,.72); }
+.research .chart-line span { background:#f0edf2; color:#151319; border:0; border-radius:5px; }
+.research .bar-next { border-color:#6d7281; background:transparent; }
+.research .bar-col-next .bar-val { background:transparent; color:var(--mute) !important; }
+.research .chart-axis { height:62px; }
+.research .chart-axis b { font-size:10px; }
+.research .chart-wash-over,.research .chart-wash-under { opacity:.5; }
+@media(max-width:720px) {
+ .chart-overview { flex-wrap:wrap; gap:9px; padding:10px 12px; }
+ .chart-hit-summary { min-width:0; width:100%; display:flex; justify-content:space-between; align-items:center; }
+ .chart-hit-summary>span { margin:0; }
+ .chart-hit-summary strong { font-size:23px; }
+ .research .chart-overview .windows { max-width:none; width:100%; }
+ .research .chart-axis { height:58px; }
+}
+.chart-overview { margin-top:10px; }
+@media(max-width:720px) { .research .chart-axis img,.research .chart-axis svg { width:20px; height:20px; } }
+
+@media(max-width:720px) { .page-trends .panel-list.glass { grid-template-columns:minmax(0,1fr); } }

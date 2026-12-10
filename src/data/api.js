@@ -116,12 +116,12 @@ export function useLeague() {
 }
 export const usePlayer = (id) => useResource(id ? `player:${id}` : null, `resource=player&id=${encodeURIComponent(id || "")}`, "player");
 export const useStarters = (team) => useResource(team ? `starters:${team}` : null, `resource=starters&team=${encodeURIComponent(team || "")}`, "starters");
-const TREND_KEY = "trends:scan-v3";
-const TREND_QUERY = "resource=trends&scan=complete-v3";
+const TREND_KEY = "trends:scan-v4";
+const TREND_QUERY = "resource=trends&scan=complete-v4";
 export function useTrends() {
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") load(TREND_KEY, TREND_QUERY, "trends", peek(TREND_KEY)?.complete === false);
+      if (document.visibilityState === "visible") load(TREND_KEY, TREND_QUERY, "trends", Boolean(peek(TREND_KEY)) && peek(TREND_KEY)?.complete !== true);
     }, 30e3);
     return () => clearInterval(timer);
   }, []);

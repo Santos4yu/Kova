@@ -117,16 +117,13 @@ export function Trends({ league, onOpen }) {
     const p = api.player(row.id);
     return { ...row, grade: gradeProp(p, row.stat, row.line), mrank: matchupRank(p, row.stat), srank: p.opp ? shotRank(row.id, p.opp, row.stat) : null };
   });
-  // Scores need each player's games, which arrive one by one: until they're
-  // all in, rows keep the hit-rate order (shown at once) instead of
-  // reshuffling on every arrival.
-  const scored = all.every((row) => row.grade || !api.player(row.id)?.opp || api.gameLog(row.id).length);
+  // Show the highest available scores immediately; pending scores remain below them.
   const selectedGame = api.games().find((game) => game.id === gameId);
   const gameRows = selectedGame ? all.filter((row) => {
     const p = api.player(row.id);
     return (p.team === selectedGame.home.team || p.team === selectedGame.away.team) && p.startsAt === selectedGame.startsAt;
   }) : all;
-  const rows = gameRows.filter((row) => fits(row, filter)).sort(sort === "grade" && !scored ? sorters.rate : sorters[sort]);
+  const rows = gameRows.filter((row) => fits(row, filter)).sort(sorters[sort]);
   const set = (key, value) => setFilter((f) => ({ ...f, [key]: value }));
   // Each choice shows how many props it would leave, with the other filters kept.
   const counted = (key, options) => options.map((o) => ({ ...o, count: gameRows.filter((r) => fits(r, { ...filter, [key]: o.value })).length }));

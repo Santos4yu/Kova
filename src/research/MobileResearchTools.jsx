@@ -31,12 +31,14 @@ export function MobileResearchTools({ stat, line, target, pool, player, statLabe
       {open && <div className="mobile-filter-content">
         <header className="mobile-filter-head"><div><h2>Filters</h2><small>{fits} of {log.length} games · {statLabel}</small></div><button type="button" className="research-action" aria-label="Close research filters" onClick={close}><X size={20} /></button></header>
         <div className="mobile-filter-scroll">
+          <FilterExplorer stat={stat} line={line} target={target} pool={pool} log={log} filters={filters} set={set} />
+          <details className="filter-context"><summary>Opponent, season &amp; venue{[filters.opp, filters.season, filters.where].some(value => value !== "all") ? " · Filtered" : ""}</summary>
           <div className="mobile-filter-selects">
             <label>Opponent<select aria-label="Opponent" value={filters.opp} onChange={(event) => set("opp", event.target.value)}><option value="all">All opponents</option>{opponents.map((opp) => <option key={opp} value={opp}>vs {opp}{opp === player.opp ? " · Upcoming" : ""}</option>)}</select></label>
             <label>Season<select aria-label="Season" value={filters.season} onChange={(event) => set("season", event.target.value)}>{[["all", "All games"], ["reg", "Regular season"], ["pre", "Preseason"], ["post", "Postseason"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <label>Venue<select aria-label="Venue" value={filters.where} onChange={(event) => set("where", event.target.value)}><option value="all">Home and away</option><option value="home">Home</option><option value="away">Away</option></select></label>
           </div>
-          <FilterExplorer stat={stat} line={line} target={target} pool={pool} log={log} filters={filters} set={set} />
+          </details>
           <LikeTonight groups={groups} choices={choices} active={active} onToggle={onToggle} onMatch={onMatch} fits={fits} canMatch={Boolean(player.opp)} />
         </div>
         <footer className="mobile-filter-footer"><span><b>{fits}</b> games fit</span><button type="button" className="research-action" onClick={onReset}>Reset</button><button type="button" className="research-action mobile-filter-apply" onClick={() => { close(); jump(null); }}>Done</button></footer>

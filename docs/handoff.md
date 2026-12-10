@@ -57,6 +57,32 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 9: Cohesive mobile app finish across the workspace
+
+Owner rejected the generic visual finish and requested a premium mobile
+app feel. Added app-finish.css as the shared final surface/control system:
+quieter graphite background without diagonal stripes, layered dark panels,
+cool muted selection tint, consistent corners and system typography,
+slimmer in-page navigation, refined search, readable chart grid/line labels,
+calmer teal/coral result colors and compact player card/photo retained.
+Refined Trends cards/notes, defense/H2H tiles, Moneylines value labels,
+Saved cards and an intentional empty Saved state with Browse trends.
+Filter categories now lead; opponent/season/venue expand below with a
+Filtered indicator when active. Filter hit rates use result-sensitive
+color rather than always green. Shot chart retains existing rank meaning
+but uses calmer colors and readable court lines/labels. Share preview
+centered. No research dock overlays content. Data/model behavior unchanged.
+The new final style layer also removes repeated card blur to keep mobile
+rendering lighter; header/dialog blur remains. No raster textures, glows,
+new fonts, fabricated data or backend changes.
+Build and all 11 tests pass. Real-data Chrome checked all four pages,
+Saved empty/populated and save toggle, sharing, Defense/Shot shortcuts,
+filter presets/reset, expanded venue control, Escape, and research/filter
+overflow at 320/375/390/720/1440px. Inspected phone, desktop, shot chart,
+filter and sharing screenshots. One direct Render check briefly returned
+502; final full check passed through the normal Cloudflare data endpoint.
+Publish through PR with standing owner approval; verify Cloudflare live.
+
 ### Dec 9: Distribution filters inspired by the new research references
 
 Added grouped Stats/Defense/Game controls with real game distributions,

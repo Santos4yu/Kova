@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Bookmark, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useSaved, removeSaved } from "@/lib/saved-props";
 import * as api from "@/data/api";
@@ -13,7 +13,7 @@ export function Saved({ onOpen }) {
   return <>
     <div className="page-head"><h1>Saved props</h1><span className="saved-count">{saved.length} saved on this device</span></div>
     {error && <p role="status">{error}</p>}
-    {!saved.length && <div className="glass panel"><p className="empty">Save a prop from Trends or Research to keep its line here.</p></div>}
+    {!saved.length && <div className="glass panel saved-empty"><Bookmark aria-hidden="true" /><h2>No saved props yet</h2><p>Save a prop from Trends or Research to keep the player, line and matchup here.</p><a className="research-action" href="#trends">Browse trends</a></div>}
     <div className="saved-grid">{saved.map((entry) => {
       const p = api.player(entry.id);
       const sameGame = p && p.startsAt === entry.startsAt;

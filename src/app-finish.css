@@ -178,14 +178,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .saved-open>.photo,.watch-item .photo { border-radius:10px; background:var(--tile-2); }
 .saved-open strong { font-weight:600; letter-spacing:-.025em; }
 .state,.empty { color:var(--dim); }
-.mobile-filter-dialog,.share-dialog { background:linear-gradient(155deg,rgba(48,32,45,.79),rgba(17,13,22,.83) 65%); backdrop-filter:blur(36px) saturate(150%); -webkit-backdrop-filter:blur(36px) saturate(150%); border:1px solid var(--accent-line); box-shadow:0 30px 80px rgba(0,0,0,.4); }
-.mobile-filter-dialog::backdrop,.share-dialog::backdrop { background:rgba(3,5,9,.60); backdrop-filter:blur(8px); }
-.mobile-filter-head { padding:24px 20px 16px; }
-.mobile-filter-head h2 { font-size:22px; font-weight:650; letter-spacing:-.035em; }
-.mobile-filter-head small { color:var(--mute); }
-.mobile-filter-scroll { padding:16px 20px; }
-.mobile-filter-footer { background:rgba(7,10,16,.35); }
-.mobile-filter-selects select { background:#28212b; border-radius:10px; color:var(--dim); }
+.share-dialog { background:linear-gradient(155deg,rgba(48,32,45,.79),rgba(17,13,22,.83) 65%); backdrop-filter:blur(36px) saturate(150%); -webkit-backdrop-filter:blur(36px) saturate(150%); border:1px solid var(--accent-line); box-shadow:0 30px 80px rgba(0,0,0,.4); }
+.share-dialog::backdrop { background:rgba(3,5,9,.60); backdrop-filter:blur(8px); }
 .filter-category { grid-template-columns:58px 1fr; }
 .filter-category button,.filter-presets button { border-radius:10px; background:rgba(193,163,183,.045); color:var(--dim); }
 .filter-category button[aria-pressed=true],.filter-presets button[aria-pressed=true] { color:var(--text); background:var(--tile-3); box-shadow:none; border-color:var(--accent-line); }
@@ -194,9 +188,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .filter-histogram { height:64px; gap:4px; }
 .filter-histogram i { opacity:.85; }
 .filter-detail p { color:var(--mute); font-size:11px; }
-.filter-context { border-block:1px solid var(--stroke); padding:14px 0; margin:2px 0 18px; }
-.filter-context summary { font-size:12px; font-weight:600; cursor:pointer; min-height:30px; padding-top:7px; color:var(--dim); }
-.filter-context .mobile-filter-selects { margin-top:14px; }
 .o-like .fchip { border-radius:9px; background:var(--tile); font-size:11px; font-weight:550; box-shadow:inset 0 0 0 1px var(--stroke); }
 .o-like .fchip.is-on { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent-line); }
 .o-like .fchip.is-on .filter-check { background:var(--accent); color:var(--base); }
@@ -255,9 +246,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
  .summary-cell { min-height:65px; }
  .matchup-summary .summary-cell b { font-size:22px; }
  .summary-defense { gap:7px; }
- .mobile-filter-dialog { border-radius:24px 24px 0 0; max-height:88dvh; height:88dvh; border-bottom:0; }
- .mobile-filter-head { padding:24px 18px 14px; }
- .mobile-filter-scroll { padding:4px 18px 18px; }
  .filter-categories { margin:16px 0; }
  .filter-category { grid-template-columns:52px 1fr; gap:6px; }
  .filter-category button { padding-inline:11px; }
@@ -309,7 +297,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .court-border { stroke:rgba(176,205,241,.25); }
 .court-pill { fill:rgba(5,17,31,.83); }
 .zone-rank { font-weight:700; }
-@supports not (backdrop-filter:blur(1px)) { .glass,.trend,.mobile-filter-dialog,.share-dialog { background:#201821; } }
+@supports not (backdrop-filter:blur(1px)) { .glass,.trend,.share-dialog { background:#201821; } }
 .bar-col:has(.bar.is-hit) .bar-val { color:var(--hit); }
 .bar-col:has(.bar.is-miss) .bar-val { color:var(--miss); }
 /* Compact research workspace, with a quiet burgundy selection system. */
@@ -386,7 +374,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 @media (max-width:720px) {
  .research .panel-main { background:linear-gradient(150deg,rgba(66,41,55,.35),rgba(14,13,19,.67) 70%); }
- .mobile-filter-selects select { background:#27212b; }
 }
 
 .grade-details summary { cursor:pointer; color:var(--dim); font-size:11px; padding:12px 0 2px; }
@@ -427,12 +414,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .filter-quick-groups h3 { margin:0 0 10px; font-size:13px; font-weight:600; }
 .filter-quick-groups .fchip { min-height:44px; border-radius:9px; padding:8px 11px; }
 .filter-quick-groups .fchip.is-on { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent-line); }
-.filter-context .o-like { margin-top:14px; }
-@media (min-width:721px) {
- .mobile-filter-dialog { width:460px; }
- .mobile-filter-selects select { background:#27212b; }
-}
-
 /* The court sets the paired row height; starters fill it and scroll inside. */
 .sv-list { max-height:480px; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:var(--accent-line) transparent; align-content:start; }
 .sv-header { padding:2px 0 12px; }

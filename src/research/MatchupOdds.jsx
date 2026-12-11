@@ -31,12 +31,12 @@ export function MatchupOdds({ player }) {
         ) : <p className="market-unavailable">ESPN has no projection for this game.</p>}
       </div>
       <div className="market-spreads">
-        <h3>DraftKings spread</h3>
+        <h3 className="spread-heading">DraftKings spread<img src="https://a.espncdn.com/i/betting/Draftkings_Dark.svg" alt="" width="78" height="20" /></h3>
         {spread ? (
           <dl>
             {["away", "home"].map(side => (
               <div key={side}>
-                <dt>{game[side].team} <small>{side}</small></dt>
+                <dt><TeamLogo abbr={game[side].team} league={player.league} size={18} />{game[side].team} <small>{side}</small></dt>
                 <dd><strong>{Number.isFinite(spread[side]?.line) ? signed(spread[side].line) : "—"}</strong>
                   {Number.isFinite(spread[side]?.price) && <small>{signed(spread[side].price)}</small>}
                 </dd>

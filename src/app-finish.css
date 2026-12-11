@@ -108,6 +108,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .trend-who strong { font-weight:650; letter-spacing:-.025em; }
 .trend-who small { color:var(--dim); line-height:1.45; }
 .trend-who small>b { color:var(--hit); font-size:12px; font-weight:650; }
+.trend-badges { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.trend-defense-badge { display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:3px 6px; border:1px solid color-mix(in srgb,currentColor 23%,transparent); border-radius:6px; background:var(--tile); font-size:10px; font-weight:650; line-height:1.2; }
+.trend-defense-badge svg { flex:none; }
+.trend-defense-badge.is-soft { color:var(--hit-hi); }
+.trend-defense-badge.is-average { color:var(--warm); }
+.trend-defense-badge.is-tough { color:var(--miss-hi); }
 .trend-game { color:var(--mute); font-size:10px; }
 .trend-rate>b { font-weight:650; letter-spacing:-.04em; }
 .trend-rate>small,.trend-grade>small { color:var(--mute); font-size:10px; }

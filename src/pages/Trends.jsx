@@ -1,4 +1,4 @@
-import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, Shield, SlidersHorizontal, X } from "lucide-react";
 import { memo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { GradeChip } from "@/research/Grade";
@@ -9,7 +9,7 @@ import { Popover } from "@/components/ui/Popover";
 import { Empty, Failed, Loading } from "@/components/ui/State";
 import { Segmented } from "@/components/ui/Segmented";
 import * as api from "@/data/api";
-import { NBA_STATS, partsOf, statByKey, valueOf } from "@/data/stats";
+import { NBA_STATS, statByKey, valueOf } from "@/data/stats";
 import { trendNotes } from "@/lib/trend-notes";
 import { cn, easyRank } from "@/lib/utils";
 import { SaveProp } from "@/components/ui/SaveProp";
@@ -18,14 +18,6 @@ import { PlayerStatus } from "@/components/ui/PlayerStatus";
 import { GameStrip } from "@/components/ui/GameStrip";
 
 const STAT_NAMES = { recYds: "Rec yards" };
-// What tonight's opponent allows to his position in this stat (defense vs
-// position, season rank; 30 = allows the most). Combos average their parts.
-function matchupRank(p, stat) {
-  const rows = api.matchup(p.opp, api.defensePosition(p, stat));
-  if (!rows) return null;
-  const ranks = partsOf(stat).map((k) => rows[k]?.szn?.[1]).filter(Boolean);
-  return ranks.length ? Math.round(ranks.reduce((a, b) => a + b, 0) / ranks.length) : null;
-}
 const rate = (list) => Math.round((list.filter(Boolean).length / list.length) * 100);
 const sorters = {
   grade: (a, b) => (b.grade?.score ?? 0) - (a.grade?.score ?? 0),
@@ -80,8 +72,8 @@ const TrendCard = memo(function TrendCard({row,onOpen}) {
   const l5 = rate(row.hits.slice(0, 5));
   const l10 = rate(row.hits);
   const label = STAT_NAMES[row.stat] || statByKey(row.stat).label;
-  const softD = row.mrank != null && row.mrank >= 21;
-  const goodShots = row.srank != null && row.srank >= 19;
+  const defenseTone = row.mrank >= 21 ? "soft" : row.mrank <= 10 ? "tough" : "average";
+  const defenseText = { soft: "Soft", tough: "Tough", average: "Average" }[defenseTone];
   const { reason, recentGames, minutes } = row;
   return (
     <article className="trend" style={{backdropFilter:"none",WebkitBackdropFilter:"none"}} key={`${row.id}-${row.stat}`}>
@@ -94,9 +86,13 @@ const TrendCard = memo(function TrendCard({row,onOpen}) {
           {label}
           <span className="trend-game">{p.next}</span>
           <span className="trend-minutes">{minutes.length ? `${(minutes.reduce((sum, game) => sum + game.min, 0) / minutes.length).toFixed(1)} MIN · last ${minutes.length}` : ""}<PlayerStatus player={p} compact /></span>
-          {softD && <span className="ttag">Soft D #{easyRank(row.mrank)}</span>}
-          {goodShots && <span className="ttag">Good shots</span>}
         </small>
+        {row.mrank != null && <span className="trend-badges">
+          <span className={`trend-defense-badge is-${defenseTone}`} title={`Season defense vs ${row.defensePos} · #1 allows the most`}>
+            <Shield aria-hidden="true" size={12} />
+            <span>{p.opp} · {defenseText} #{easyRank(row.mrank)} vs {row.defensePos}</span>
+          </span>
+        </span>}
       </span>
       <span className="trend-grade">
         <small>Kova score</small>
@@ -148,8 +144,11 @@ export function Trends({ league, onOpen }) {
     if (!cached || cached.league !== inputs.league || cached.profile !== profile || cached.player !== inputs.player) {
       const games = profile?.games || api.gameLog(row.id);
       const recentGames = games.slice(0,10);
-      details = { grade:gradeProp(p,row.stat,row.line,profile), mrank:matchupRank(p,row.stat), srank:p.opp?shotRank(row.id,p.opp,row.stat,profile):null,
-        reason:trendNotes({player:{...p,pos:api.positionLabel(api.defensePosition(p,row.stat))},stat:row.stat,games,defense:api.defenseSummary(p,[row.stat])[0]}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
+      const position = api.defensePosition(p,row.stat);
+      const defense = api.defenseSummary(p,[row.stat])[0];
+      const badgePosition = { G:"Guards", F:"Forwards", C:"Centers" }[position] || api.positionLabel(position);
+      details = { grade:gradeProp(p,row.stat,row.line,profile), mrank:defense.rank != null && defense.teams === 30 ? easyRank(defense.rank) : null, defensePos:badgePosition, srank:p.opp?shotRank(row.id,p.opp,row.stat,profile):null,
+        reason:trendNotes({player:{...p,pos:api.positionLabel(position)},stat:row.stat,games,defense}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
       if (derived.current.size > 1000) derived.current.clear();
     }
     const view = {...row,...details};

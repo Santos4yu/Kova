@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 10: Trends defense badges
+
+Trend cards label the opponent's season allowance by position and prop stat. Badge, write-up, matchup sort and defense filters use the same rank. Badges require all 30 teams in the comparison.
+
 ### Dec 10: Faster player research and complete Trends cards
 
 Trends uses stored box scores in bulk and sends compact scoring, games and shot inputs with the board. The frontend no longer fetches each card's Research payload. A two-minute Worker cron refreshes the board through the origin cache. Older lines expire or disappear at tipoff. Research requests full-game logs directly and skips unused history enrichment.

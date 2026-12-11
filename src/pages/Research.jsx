@@ -171,8 +171,8 @@ function PlayerResearch({ player, start, onPick }) {
           </div>
           <div className="chart-average-row">Average: <b>{shown.length ? avg(values).toFixed(1) : "—"}</b><span>Median: <b>{shown.length ? median(values) : "—"}</b></span></div>
           <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
-          <MinutesContext games={log} shown={shown} />
         </Glass>
+        <MinutesContext shown={shown} label={label} league={player.league} />
         {desktop && player.opp && <div className="research-analysis" ref={shotRef}>
           <ShotChart playerId={player.id} opp={player.opp} />
           <StartersVs player={player} stat={stat} />

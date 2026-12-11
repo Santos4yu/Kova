@@ -205,34 +205,36 @@ export function Trends({ league, onOpen }) {
 
   return (
     <>
-      <GameStrip value={selectedGame ? gameId : null} onChange={chooseGame} />
-      <div className="page-head trends-head">
-        <div className="trends-heading">
-          <h1>Trends</h1>
-          {coverage?.complete === false && <span role="status">Checking players · {coverage.checked} of {coverage.total}</span>}
-          {coverage?.complete && coverage.updated && <span>Updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
+      <section className="trends-dashboard" aria-label="Trends controls">
+        <div className="page-head trends-head">
+          <div className="trends-heading">
+            <h1>Trends</h1>
+            {coverage?.complete === false && <span role="status">Checking players · {coverage.checked} of {coverage.total}</span>}
+            {coverage?.complete && coverage.updated && <span>Updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
+          </div>
+          <Segmented className="trend-view" label="Trends view" size="sm" options={[{ value: "table", label: "Table" }, { value: "cards", label: "Cards" }]} value={view} onChange={setView} />
+          <div className="trend-tools">
+            <Segmented
+              label="Sort"
+              size="sm"
+              options={[
+                { value: "grade", label: "Score" },
+                { value: "rate", label: "Hit rate" },
+                { value: "streak", label: "Streak" },
+                { value: "matchup", label: "Matchup" },
+              ]}
+              value={sort}
+              onChange={key => chooseSort(key)}
+            />
+            <button ref={btnRef} type="button" className={cn("fbtn", active.length && "is-active", open && "is-open")} aria-expanded={open} onClick={() => setOpen(!open)}>
+              <SlidersHorizontal size={15} strokeWidth={2} />
+              Filter
+              {active.length ? <b className="fbtn-count">{active.length}</b> : null}
+            </button>
+          </div>
         </div>
-        <Segmented className="trend-view" label="Trends view" size="sm" options={[{ value: "table", label: "Table" }, { value: "cards", label: "Cards" }]} value={view} onChange={setView} />
-        <div className="trend-tools">
-          <Segmented
-            label="Sort"
-            size="sm"
-            options={[
-              { value: "grade", label: "Score" },
-              { value: "rate", label: "Hit rate" },
-              { value: "streak", label: "Streak" },
-              { value: "matchup", label: "Matchup" },
-            ]}
-            value={sort}
-            onChange={key => chooseSort(key)}
-          />
-          <button ref={btnRef} type="button" className={cn("fbtn", active.length && "is-active", open && "is-open")} aria-expanded={open} onClick={() => setOpen(!open)}>
-            <SlidersHorizontal size={15} strokeWidth={2} />
-            Filter
-            {active.length ? <b className="fbtn-count">{active.length}</b> : null}
-          </button>
-        </div>
-      </div>
+        <GameStrip value={selectedGame ? gameId : null} onChange={chooseGame} />
+      </section>
       <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label="Filter trends" width={360}>
         <div className="more">
           <div className="more-row">

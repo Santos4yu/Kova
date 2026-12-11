@@ -5,6 +5,7 @@ import "./styles.css";
 import "./glass-workspace.css";
 import "./research-tools.css";
 import "./app-finish.css";
+import "./matchup-workspace.css";
 
 // Feels like an app: no pinch or double-tap zoom. The viewport tag covers
 // most phones; iPhone Safari ignores it, so its pinch gestures are stopped

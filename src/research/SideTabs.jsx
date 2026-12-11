@@ -6,6 +6,7 @@ import { ease } from "@/lib/motion";
 import * as api from "@/data/api";
 import { statByKey } from "@/data/stats";
 import { DefenseVsPosition, Injuries, OffenseVsDefense } from "@/research/Matchup";
+import { MatchupOdds } from "@/research/MatchupOdds";
 import { LineMoves } from "@/research/PrizePicks";
 import { ShotChart } from "@/research/ShotChart";
 import { StartersVs } from "@/research/StartersVs";
@@ -59,6 +60,7 @@ export function SideTabs({ player, stat, selectedTab, onTabChange, onBack, befor
         >
           {(tab === "matchup" || (desktop && tab === "shooting")) && (
             <>
+              <MatchupOdds player={player} />
               <DefenseVsPosition key={api.defensePosition(player, stat)} opp={player.opp} pos={api.defensePosition(player, stat)} stat={stat} />
               {!desktop && <div className="sidebar-starters"><StartersVs player={player} stat={stat} /></div>}
               <OffenseVsDefense team={player.team} opp={player.opp} />

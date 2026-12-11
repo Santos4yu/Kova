@@ -211,7 +211,7 @@ html { scrollbar-width: thin; scrollbar-color: #454b55 var(--base); }
 .app .research .chips .chip.is-on { color: #10151d; }
 .app .research .chips .chip.is-on .chip-fill { background: #b9daff; border: 0; border-radius: 7px; }
 @container (max-width: 570px) {
-  .app .research .chips { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .app .research .chips { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .app .research .chips .chip { height: 44px; font-size: 13px; }
 }
 .app .research .research-hero .who-copy h1 { letter-spacing: -.025em; font-weight: 680; }
@@ -240,4 +240,9 @@ html { scrollbar-width: thin; scrollbar-color: #454b55 var(--base); }
   .app .research .chart-overview .window { padding: 10px 12px; }
   .app .research .chart:not(.is-dense) .chart-axis b { font-size: 13px; }
   .app .research .research-side .panel { padding: 22px; }
+}
+
+.stat-source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--dim); font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+@container (min-width: 571px) and (max-width: 760px) {
+  .app .research .chips .chip { font-size: 12px; }
 }

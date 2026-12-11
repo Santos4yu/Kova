@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 10: Trends table visual refresh
+
+Comparison rows group recent percentages into a single form strip with sample counts, use compact score and defense badges, and put the player and prop line first.
+
 ### Dec 10: Compact Trends comparison table
 
 Wide screens open a sortable, paged table with prop history and matchup ranks. Phones open the cards. A view switch exposes both layouts without another data request. Historical percentages show their sample counts.

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { useRef } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { SaveProp } from "@/components/ui/SaveProp";
@@ -39,8 +39,14 @@ const savedRate = hits => ({ hits: hits.filter(Boolean).length, total: hits.leng
 
 function HitCell({ sample }) {
   return (
-    <td className={`compare-value ${heat(sample?.rate)}`}>
-      {sample?.total ? <><strong>{Math.round(sample.rate * 100)}%</strong><small>{sample.hits}/{sample.total}</small></> : "—"}
+    <td className="compare-value compare-form">
+      {sample?.total ? (
+        <div className={`compare-hit ${heat(sample.rate)}`}>
+          <strong>{Math.round(sample.rate * 100)}%</strong>
+          <small>{sample.hits}/{sample.total}</small>
+          <span className="compare-hit-meter" aria-hidden="true"><i style={{ width: `${sample.rate * 100}%` }} /></span>
+        </div>
+      ) : <span className="compare-hit compare-no-sample">—</span>}
     </td>
   );
 }
@@ -61,8 +67,8 @@ export function TrendTable({ rows, page, onPage, sort, ascending, onSort, onOpen
           <thead>
             <tr>
               <th scope="col">Player &amp; line</th>
-              {COLUMNS.map(([key, label]) => (
-                <th key={key} scope="col" aria-sort={sort === key ? (ascending ? "ascending" : "descending") : undefined}>
+              {COLUMNS.map(([key, label], index) => (
+                <th key={key} scope="col" className={index >= 4 && index <= 8 ? "compare-form-heading" : undefined} aria-sort={sort === key ? (ascending ? "ascending" : "descending") : undefined}>
                   <button type="button" onClick={() => onSort(key)}>
                     {label}{sort === key && (ascending ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />)}
                   </button>
@@ -80,13 +86,21 @@ export function TrendTable({ rows, page, onPage, sort, ascending, onSort, onOpen
                 <tr key={`${row.id}-${row.stat}`}>
                   <th scope="row">
                     <button type="button" className="compare-prop" onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })}>
-                      <PlayerPhoto player={p} height={32} />
-                      <span><strong>{p.name}</strong><span><b>Over {row.line}</b> {statByKey(row.stat).label}</span><small>{p.next}</small></span>
+                      <PlayerPhoto player={p} height={36} />
+                      <span>
+                        <span className="compare-identity"><strong>{p.name}</strong><small>{p.next}</small></span>
+                        <span className="compare-line"><b>Over {row.line}</b> {statByKey(row.stat).label}</span>
+                      </span>
                     </button>
                   </th>
-                  <td className={`compare-value ${heat(row.grade ? row.grade.score / 100 : null)}`}>{row.grade?.score ?? "—"}</td>
-                  <td className={`compare-value ${rank == null ? "" : rank <= 10 ? "is-strong" : rank > 20 ? "is-low" : "is-even"}`}>
-                    {rank == null ? "—" : <><strong>#{rank}</strong><small>{p.opp} vs {row.defensePos}</small></>}
+                  <td className="compare-value">{row.grade ? <span className={`compare-score ${heat(row.grade.score / 100)}`}>{row.grade.score}</span> : "—"}</td>
+                  <td className="compare-value">
+                    {rank == null ? "—" : (
+                      <div className="compare-matchup">
+                        <span className={`compare-rank ${rank <= 10 ? "is-strong" : rank > 20 ? "is-low" : "is-even"}`}><Shield size={12} aria-hidden="true" /> #{rank}</span>
+                        <small>{p.opp} vs {row.defensePos}</small>
+                      </div>
+                    )}
                   </td>
                   <td className="compare-value">{display(average)}</td>
                   <td className={`compare-value ${difference > 0 ? "is-strong" : difference < 0 ? "is-low" : ""}`}>

@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 10: Trends table moved up
+
+The title, update time, layout switch and sort controls share a compact header. Phone controls wrap below the title. Trends alone uses tighter stack spacing and shorter game buttons.
+
 ### Dec 10: Trends table visual refresh
 
 Comparison rows group recent percentages into a single form strip with sample counts, use compact score and defense badges, and put the player and prop line first.

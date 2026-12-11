@@ -206,8 +206,13 @@ export function Trends({ league, onOpen }) {
   return (
     <>
       <GameStrip value={selectedGame ? gameId : null} onChange={chooseGame} />
-      <div className="page-head">
-        <h1>Trends</h1>
+      <div className="page-head trends-head">
+        <div className="trends-heading">
+          <h1>Trends</h1>
+          {coverage?.complete === false && <span role="status">Checking players · {coverage.checked} of {coverage.total}</span>}
+          {coverage?.complete && coverage.updated && <span>Updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
+        </div>
+        <Segmented className="trend-view" label="Trends view" size="sm" options={[{ value: "table", label: "Table" }, { value: "cards", label: "Cards" }]} value={view} onChange={setView} />
         <div className="trend-tools">
           <Segmented
             label="Sort"
@@ -227,13 +232,6 @@ export function Trends({ league, onOpen }) {
             {active.length ? <b className="fbtn-count">{active.length}</b> : null}
           </button>
         </div>
-      </div>
-      <div className="trend-view-bar">
-        <div>
-          {coverage?.complete === false && <span role="status">Checking players · {coverage.checked} of {coverage.total}</span>}
-          {coverage?.complete && coverage.updated && <span>Updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
-        </div>
-        <Segmented label="Trends view" size="sm" options={[{ value: "table", label: "Table" }, { value: "cards", label: "Cards" }]} value={view} onChange={setView} />
       </div>
       <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label="Filter trends" width={360}>
         <div className="more">

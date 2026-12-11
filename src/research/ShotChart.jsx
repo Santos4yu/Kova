@@ -46,8 +46,11 @@ function weighted(keys, shots, zd) {
   let made = 0;
   let sum = 0;
   for (const k of keys) {
-    made += shots[k][0];
-    sum += shots[k][0] * zd[k][1];
+    const count = shots[k]?.[0];
+    const rank = zd[k]?.[1];
+    if (!count || rank == null) continue;
+    made += count;
+    sum += count * rank;
   }
   return made ? sum / made : 15;
 }

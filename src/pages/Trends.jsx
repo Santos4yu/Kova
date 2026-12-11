@@ -1,5 +1,5 @@
 import { ChevronRight, Shield, SlidersHorizontal, X } from "lucide-react";
-import { memo, useRef, useState } from "react";
+import { memo, useRef, useState, useSyncExternalStore } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { GradeChip } from "@/research/Grade";
 import { shotRank } from "@/research/ShotChart";
@@ -16,14 +16,18 @@ import { SaveProp } from "@/components/ui/SaveProp";
 import { MiniChart } from "@/components/ui/MiniChart";
 import { PlayerStatus } from "@/components/ui/PlayerStatus";
 import { GameStrip } from "@/components/ui/GameStrip";
+import { TrendTable, trendComparison } from "@/pages/TrendTable";
 
 const STAT_NAMES = { recYds: "Rec yards" };
 const rate = (list) => Math.round((list.filter(Boolean).length / list.length) * 100);
+const wideLayout = window.matchMedia("(min-width: 1080px)");
+function subscribeLayout(listener) {
+  wideLayout.addEventListener("change", listener);
+  return () => wideLayout.removeEventListener("change", listener);
+}
 const sorters = {
-  grade: (a, b) => (b.grade?.score ?? 0) - (a.grade?.score ?? 0),
   rate: (a, b) => rate(b.hits) - rate(a.hits) || rate(b.hits.slice(0, 5)) - rate(a.hits.slice(0, 5)),
   streak: (a, b) => b.streak - a.streak,
-  matchup: (a, b) => (b.mrank ?? 0) - (a.mrank ?? 0),
 };
 const tone = (pct) => (pct >= 70 ? "good" : pct <= 40 ? "bad" : "");
 
@@ -122,6 +126,11 @@ const TrendCard = memo(function TrendCard({row,onOpen}) {
 // position, shot chart and hit rate.
 export function Trends({ league, onOpen }) {
   const [sort, setSort] = useState("grade");
+  const [ascending, setAscending] = useState(false);
+  const [selectedView, setView] = useState(null);
+  const [page, setPage] = useState(0);
+  const wide = useSyncExternalStore(subscribeLayout, () => wideLayout.matches);
+  const view = selectedView || (wide ? "table" : "cards");
   const [filter, setFilter] = useState(NO_FILTER);
   const [open, setOpen] = useState(false);
   const [gameId, setGameId] = useState(null);
@@ -148,6 +157,7 @@ export function Trends({ league, onOpen }) {
       const defense = api.defenseSummary(p,[row.stat])[0];
       const badgePosition = { G:"Guards", F:"Forwards", C:"Centers" }[position] || api.positionLabel(position);
       details = { grade:gradeProp(p,row.stat,row.line,profile), mrank:defense.rank != null && defense.teams === 30 ? easyRank(defense.rank) : null, defensePos:badgePosition, srank:p.opp?shotRank(row.id,p.opp,row.stat,profile):null,
+        comparison:trendComparison(games,p.opp,row.stat,row.line),
         reason:trendNotes({player:{...p,pos:api.positionLabel(position)},stat:row.stat,games,defense}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
       if (derived.current.size > 1000) derived.current.clear();
     }
@@ -161,8 +171,28 @@ export function Trends({ league, onOpen }) {
     const p = api.player(row.id);
     return (p.team === selectedGame.home.team || p.team === selectedGame.away.team) && p.startsAt === selectedGame.startsAt;
   }) : all;
-  const rows = gameRows.filter((row) => fits(row, filter)).sort(sorters[sort]);
-  const set = (key, value) => setFilter((f) => ({ ...f, [key]: value }));
+  const metric = (row) => {
+    if (sort === "grade") return row.grade?.score;
+    if (sort === "matchup") return row.mrank;
+    if (sort === "l5") return rate(row.hits.slice(0, 5));
+    const value = row.comparison[sort];
+    return typeof value === "object" ? value?.rate : value;
+  };
+  const rows = gameRows.filter((row) => fits(row, filter)).sort((a, b) => {
+    if (sort === "rate" || sort === "streak") return sorters[sort](a, b) * (ascending ? -1 : 1);
+    const left = metric(a);
+    const right = metric(b);
+    if (left == null || right == null) return Number(right != null) - Number(left != null);
+    return (ascending ? left - right : right - left);
+  });
+  const chooseSort = (key, toggle = false) => {
+    setAscending(toggle && key === sort && !ascending);
+    setSort(key);
+    setPage(0);
+  };
+  const clearFilters = () => { setFilter(NO_FILTER); setPage(0); };
+  const chooseGame = (id) => { setGameId(id); setPage(0); };
+  const set = (key, value) => { setFilter((f) => ({ ...f, [key]: value })); setPage(0); };
   // Each choice shows how many props it would leave, with the other filters kept.
   const counted = (key, options) => options.map((o) => ({ ...o, count: gameRows.filter((r) => fits(r, { ...filter, [key]: o.value })).length }));
   const statsHere = NBA_STATS.filter((s) => gameRows.some((r) => r.stat === s.key));
@@ -175,7 +205,7 @@ export function Trends({ league, onOpen }) {
 
   return (
     <>
-      <GameStrip value={selectedGame ? gameId : null} onChange={setGameId} />
+      <GameStrip value={selectedGame ? gameId : null} onChange={chooseGame} />
       <div className="page-head">
         <h1>Trends</h1>
         <div className="trend-tools">
@@ -189,7 +219,7 @@ export function Trends({ league, onOpen }) {
               { value: "matchup", label: "Matchup" },
             ]}
             value={sort}
-            onChange={setSort}
+            onChange={key => chooseSort(key)}
           />
           <button ref={btnRef} type="button" className={cn("fbtn", active.length && "is-active", open && "is-open")} aria-expanded={open} onClick={() => setOpen(!open)}>
             <SlidersHorizontal size={15} strokeWidth={2} />
@@ -198,8 +228,13 @@ export function Trends({ league, onOpen }) {
           </button>
         </div>
       </div>
-      {coverage?.complete === false && <p className="trend-scan-status" role="status">Checking more players · {coverage.checked} of {coverage.total}. This list updates automatically.</p>}
-      {coverage?.complete && coverage.updated && <p className="trend-scan-status">Board updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>}
+      <div className="trend-view-bar">
+        <div>
+          {coverage?.complete === false && <span role="status">Checking players · {coverage.checked} of {coverage.total}</span>}
+          {coverage?.complete && coverage.updated && <span>Updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
+        </div>
+        <Segmented label="Trends view" size="sm" options={[{ value: "table", label: "Table" }, { value: "cards", label: "Cards" }]} value={view} onChange={setView} />
+      </div>
       <Popover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} label="Filter trends" width={360}>
         <div className="more">
           <div className="more-row">
@@ -230,7 +265,7 @@ export function Trends({ league, onOpen }) {
             <span>
               <b>{rows.length}</b> of {gameRows.length} props
             </span>
-            <button type="button" className="btn" onClick={() => setFilter(NO_FILTER)}>
+            <button type="button" className="btn" onClick={clearFilters}>
               Reset
             </button>
             <button type="button" className="btn btn-accent" onClick={() => setOpen(false)}>
@@ -249,7 +284,9 @@ export function Trends({ league, onOpen }) {
           ))}
         </div>
       ) : null}
-      <Glass className="panel panel-list">
+      {view === "table" && rows.length ? (
+        <TrendTable rows={rows} page={page} onPage={setPage} sort={sort} ascending={ascending} onSort={key => chooseSort(key, true)} onOpen={onOpen} />
+      ) : <Glass className="panel panel-list">
         {rows.length ? (
           <>
             <div className="trend-cols" aria-hidden="true">
@@ -266,14 +303,14 @@ export function Trends({ league, onOpen }) {
         ) : all.length ? (
           <div className="state">
             <p className="empty">No props fit these filters.</p>
-            <button type="button" className="btn" onClick={() => { setFilter(NO_FILTER); setGameId(null); }}>
+            <button type="button" className="btn" onClick={() => { clearFilters(); chooseGame(null); }}>
               Clear filters
             </button>
           </div>
         ) : (
           <p className="empty">No trends right now. They show up once tonight's PrizePicks lines are posted.</p>
         )}
-      </Glass>
+      </Glass>}
     </>
   );
 }

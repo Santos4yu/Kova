@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 10: Compact Trends comparison table
+
+Wide screens open a sortable, paged table with prop history and matchup ranks. Phones open the cards. A view switch exposes both layouts without another data request. Historical percentages show their sample counts.
+
 ### Dec 10: Trends defense badges
 
 Trend cards label the opponent's season allowance by position and prop stat. Badge, write-up, matchup sort and defense filters use the same rank. Badges require all 30 teams in the comparison.

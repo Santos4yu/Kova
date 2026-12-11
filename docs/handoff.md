@@ -7,10 +7,8 @@ Read this before starting. Newest notes go at the top of "Log".
 - Plain words, one step at a time, exact taps; they mostly use a phone and
   get lost easily. Use they/them. Their local time is UTC-7.
 - When they ask a question, answer it; don't change code unasked.
-- Look (Dec 9, latest approved): near-black frosted glass with a deep,
-  subdued burgundy tint (like the reference's dark purple). Minimal red
-  for selected controls/small accents, not bright red everywhere. Keep
-  vivid teal/red chart result colors. Compact reference-style workspace:
+- Look (Dec 10): matte slate with muted mint for active controls. Keep
+  teal/red chart result colors. Compact reference-style workspace:
   desktop left nav, chart then paired research panels, tools on right;
   phones retain compact player/photo and inline shortcuts. No glows,
   gradient text, neon badges, literal textures or side stripes.
@@ -57,6 +55,8 @@ Read this before starting. Newest notes go at the top of "Log".
   address (keeps it awake and the line history filling).
 
 ## Log
+
+Dec 10: Updated Graphite to matte slate and muted mint. Made the desktop matchup column independently scrollable. Research filters now expand beside the chart controls, with anchored keyboard-friendly menus and a verified DraftKings logo.
 
 Dec 10: Redesigned the Kova workspace rail, Trends controls and Research layout. Research now pairs the filtered trend with per-game minutes and shows the ESPN win projection alongside sourced DraftKings spreads.
 

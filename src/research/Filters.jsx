@@ -1,29 +1,11 @@
-// The filter row over the chart: opponent, season and home/away lists, and
-// a panel with more filters (minutes, days of rest, how the game ended).
+// Filters shared by both Research charts.
 import { SlidersHorizontal } from "lucide-react";
-import { useRef, useState } from "react";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { Popover } from "@/components/ui/Popover";
-import { RangeSlider } from "@/components/ui/RangeSlider";
-import { Segmented } from "@/components/ui/Segmented";
 import { cn } from "@/lib/utils";
 
 export const MINUTES = [0, 48];
 export const MARGIN = [0, 40];
 export const NO_FILTERS = { opp: "all", season: "all", where: "all", minutes: MINUTES, rest: "any", result: "any", margin: MARGIN, similarPace: false, similarDefense: false, defenseRange: [1, 30], paceRange: [1, 30], attempts: [0, 50], usage: [0, 60] };
-
-export const REST_OPTIONS = [
-  { value: "any", label: "Any" },
-  { value: 0, label: "Back-to-back" },
-  { value: 1, label: "1 day" },
-  { value: 2, label: "2 days" },
-  { value: 3, label: "3+ days" },
-];
-export const RESULT_OPTIONS = [
-  { value: "any", label: "Win or loss" },
-  { value: "win", label: "Wins" },
-  { value: "loss", label: "Losses" },
-];
 
 // One game against the filters (everything but teammates, which the
 // "Games like tonight" card handles).
@@ -50,33 +32,14 @@ export function passes(g, f, target) {
   return true;
 }
 
-const restLabel = (n) => (n === 0 ? "back-to-back" : n === 1 ? "1 day" : `${n} days`);
-
-function Chips({ options, value, onChange, tonight }) {
-  return (
-    <div className="fchips">
-      {options.map((o) => (
-        <button key={String(o.value)} type="button" className={cn("fchip", value === o.value && "is-on", tonight === o.value && "is-tonight")} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function FilterBar({ log, filters, set, tonight, fits, onReset, onMore, moreOpen }) {
-  const [more, setMore] = useState(false);
-  const moreRef = useRef(null);
+export function FilterBar({ log, filters, set, tonight, changed, onMore, moreOpen, toggleRef }) {
   const count = (test) => log.filter(test).length;
   const opps = [...new Set(log.map((g) => g.opp))].sort((a, b) => (a === tonight.opp ? -1 : b === tonight.opp ? 1 : a.localeCompare(b)));
-  const off = (range, full) => range[0] !== full[0] || range[1] !== full[1];
-  const extra = Object.keys(NO_FILTERS).filter(key => !["opp", "season", "where"].includes(key) && JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length;
-  const marginText = `${filters.margin[0]}–${filters.margin[1]}${filters.margin[1] === MARGIN[1] ? "+" : ""} pts`;
   const seasonNames = { all: "All games", reg: "Regular season", pre: "Preseason", post: "Postseason" };
-  const tonightRest = Math.min(tonight.rest, 3);
   return (
     <div className="filters">
       <Dropdown
+        anchored
         label="Opponent"
         value={filters.opp}
         onChange={(v) => set("opp", v)}
@@ -85,6 +48,7 @@ export function FilterBar({ log, filters, set, tonight, fits, onReset, onMore, m
         options={[{ value: "all", label: "All opponents", count: log.length }, ...opps.map((o) => ({ value: o, label: `vs ${o}`, tag: o === tonight.opp ? "Tonight" : null, count: count((g) => g.opp === o) }))]}
       />
       <Dropdown
+        anchored
         label="Season"
         value={filters.season}
         onChange={(v) => set("season", v)}
@@ -96,6 +60,7 @@ export function FilterBar({ log, filters, set, tonight, fits, onReset, onMore, m
         })}
       />
       <Dropdown
+        anchored
         label="Home / away"
         value={filters.where}
         onChange={(v) => set("where", v)}
@@ -107,44 +72,17 @@ export function FilterBar({ log, filters, set, tonight, fits, onReset, onMore, m
           { value: "away", label: "Away", tag: tonight.home ? null : "Tonight", count: count((g) => !g.home) },
         ]}
       />
-      <button ref={moreRef} type="button" className={cn("fbtn fbtn-icon", extra && "is-active", more && "is-open")} aria-label="More filters" aria-expanded={onMore ? moreOpen : more} onClick={() => onMore ? onMore() : setMore(!more)}>
-        <SlidersHorizontal size={15} strokeWidth={2} />
-        {extra ? <b className="fbtn-count">{extra}</b> : null}
+      <button
+        ref={toggleRef}
+        type="button"
+        className={cn("fbtn filter-toggle", changed && "is-active")}
+        aria-expanded={moreOpen}
+        aria-controls="research-filter-panel"
+        onClick={onMore}
+      >
+        <SlidersHorizontal size={16} aria-hidden="true" />
+        Filters{changed ? <b className="filter-count">{changed}</b> : null}
       </button>
-      <Popover anchorRef={moreRef} open={more} onClose={() => setMore(false)} label="More filters" width={340}>
-        <div className="more">
-          <div className="more-row">
-            <div className="more-l">
-              Minutes played <span>{filters.minutes[0]}–{filters.minutes[1]} min</span>
-            </div>
-            <RangeSlider label="Minutes" min={MINUTES[0]} max={MINUTES[1]} value={filters.minutes} onChange={(v) => set("minutes", v)} />
-          </div>
-          <div className="more-row">
-            <div className="more-l">
-              Days of rest <span>Tonight: {restLabel(tonight.rest)}</span>
-            </div>
-            <Chips options={REST_OPTIONS} value={filters.rest} onChange={(v) => set("rest", v)} tonight={tonightRest} />
-          </div>
-          <div className="more-row">
-            <div className="more-l">
-              Final margin <span>{filters.result === "win" ? "Won" : filters.result === "loss" ? "Lost" : "Won or lost"} by {marginText}</span>
-            </div>
-            <Segmented label="Result" size="sm" stretch options={RESULT_OPTIONS} value={filters.result} onChange={(v) => set("result", v)} className="more-seg" />
-            <RangeSlider label="Margin" min={MARGIN[0]} max={MARGIN[1]} value={filters.margin} onChange={(v) => set("margin", v)} />
-          </div>
-          <div className="more-foot">
-            <span>
-              <b>{fits}</b> games fit
-            </span>
-            <button type="button" className="btn" onClick={onReset}>
-              Reset
-            </button>
-            <button type="button" className="btn btn-accent" onClick={() => setMore(false)}>
-              Done
-            </button>
-          </div>
-        </div>
-      </Popover>
     </div>
   );
 }

@@ -24,7 +24,7 @@ import { SaveProp } from "@/components/ui/SaveProp";
 import { ShareResearch } from "@/components/ui/ShareResearch";
 import { PlayerStatus } from "@/components/ui/PlayerStatus";
 import { MinutesContext } from "@/research/MinutesContext";
-import { MobileResearchTools } from "@/research/MobileResearchTools";
+import { ResearchFilterPanel, ResearchShortcuts } from "@/research/MobileResearchTools";
 
 const median = (list) => {
   if (!list.length) return 0;
@@ -36,6 +36,7 @@ const median = (list) => {
 function PlayerResearch({ player, start, onPick }) {
   const desktop = useDesktopResearch();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterToggle = useRef(null);
   const shotRef = useRef(null);
   const log = api.gameLog(player.id);
   const [stat, setStat] = useState(start?.stat || "pts");
@@ -80,7 +81,8 @@ function PlayerResearch({ player, start, onPick }) {
   const hits = values.filter((v) => v > line).length;
   const info = statByKey(stat);
   const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp || "tonight's opponent"}` }[win];
-  const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS) || active.size > 0;
+  const filterCount = Object.keys(NO_FILTERS).filter(key => JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length + active.size;
+  const filtered = filterCount > 0;
   const caption = `Average, ${label}${filtered ? " · filtered" : ""}`;
   const groups = names.length
     ? [
@@ -147,10 +149,10 @@ function PlayerResearch({ player, start, onPick }) {
             <PlayerHead player={player} line={line} statLabel={info.label} />
             <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
           </div>
-          <MobileResearchTools open={filtersOpen} onOpenChange={setFiltersOpen} stat={stat} line={line} target={target} pool={pool} player={player} statLabel={info.label} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} overviewRef={overviewRef} detailsRef={detailsRef} onTabChange={setSideTab} log={log} filters={filters} set={set} groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} onReset={reset} />
+          <ResearchShortcuts player={player} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} detailsRef={detailsRef} onTabChange={setSideTab} />
           <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
           <div className="controls">
-            <FilterBar onMore={() => setFiltersOpen(true)} moreOpen={filtersOpen} log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home, rest: player.rest ?? 1 }} fits={pool.length} onReset={reset} />
+            <FilterBar toggleRef={filterToggle} onMore={() => setFiltersOpen(open => !open)} moreOpen={filtersOpen} changed={filterCount} log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home }} />
             <div className="line-row">
               <LineDropdown board={board} line={line} onPick={setLine} values={values} />
               <div className="stepper c-line" aria-label="Line">
@@ -165,6 +167,11 @@ function PlayerResearch({ player, start, onPick }) {
               </div>
             </div>
           </div>
+          {filtersOpen && <ResearchFilterPanel
+            stat={stat} line={line} target={target} pool={pool} log={log} filters={filters} set={set}
+            groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} canMatch={Boolean(player.opp)}
+            onReset={reset} changed={filtered} onClose={() => { setFiltersOpen(false); filterToggle.current?.focus(); }}
+          />}
           <div className="chart-overview">
             <div className="chart-hit-summary"><span>{label === "season" ? "Season" : label}</span><strong className={shown.length && hits/shown.length>=.6 ? "good" : shown.length && hits/shown.length<=.4 ? "bad" : ""}>{shown.length ? `${Math.round(hits/shown.length*100)}%` : "—"}<small>{hits} of {shown.length}</small></strong></div>
             <WindowCards windows={windows} value={win} onChange={setWin} />
@@ -184,7 +191,7 @@ function PlayerResearch({ player, start, onPick }) {
         </Later>
         <DepthChart key={`${player.team}:${player.opp}`} player={player} onPick={onPick} />
       </div>
-      <aside className="research-side" ref={detailsRef}>
+      <aside className="research-side" ref={detailsRef} aria-label="Matchup research" tabIndex={desktop ? 0 : undefined}>
         <Later fallback={<Loading label="Loading the matchup" rows={4} />}>
           <div className="desktop-line-movement"><LineMoves board={board} statLabel={info.label} /></div>
           <SideTabs desktop={desktop} onShooting={() => shotRef.current?.scrollIntoView({block:"start",behavior:"instant"})} beforeBody={<div className="sidebar-grade"><GradeCard compact grade={gradeProp(player, stat, line)} unit={info.short} /></div>} player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} onBack={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" })} />

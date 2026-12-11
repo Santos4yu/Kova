@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../src/research/Filters.jsx'), 'utf8')
-  .split('const restLabel')[0].replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
+  .split('export function FilterBar')[0].replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
 const context = vm.createContext({});
 vm.runInContext(source + '\nglobalThis.filterApi = { passes, NO_FILTERS };', context);
 const { passes, NO_FILTERS } = context.filterApi;

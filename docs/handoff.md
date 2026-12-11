@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-11 - 22 NBA research stats
+Five shooting fields use the player log. Fantasy uses PrizePicks weights. First-half and Q1 use /api/periods on demand with six-hour event caching and per-stat box-score checks. Missing coverage stays out of hit rates. Research lines are labeled and unsupported grades omitted.
+
 ### 2026-12-11 — Research readability
 Inter is served locally. Stat tabs use NBA abbreviations and wrap on narrow panels. Chart height follows viewport height and side scrolling remains independent.
 

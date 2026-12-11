@@ -49,7 +49,7 @@ export function PlayerHead({ player, line, statLabel }) {
           {player.name} <small>{player.pos}</small>
         </h1>
         <p className="who-line">
-          {statLabel} · <b>Over {line}</b>
+          {statLabel}{line != null && <> · <b>Over {line}</b></>}
         </p>
       </div>
       <PlayerPhoto player={player} height={96} className="who-photo" />

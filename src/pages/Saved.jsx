@@ -25,7 +25,7 @@ export function Saved({ onOpen }) {
           <span><strong>{p?.name || entry.name}</strong><small>{statByKey(entry.stat).label} · Saved {entry.line}</small><small>{!p ? "Player unavailable in current roster" : sameGame ? p.next : entry.startsAt ? `Saved matchup ${new Date(entry.startsAt).toLocaleDateString()}` : "Research line"}</small></span>
         </button>
         <div className="saved-line"><span>Current standard <b>{current ?? "—"}</b></span><span>{current == null ? "No current standard for saved matchup" : change == null ? "Saved research line · standard shown" : change === 0 ? "Unchanged" : `${change > 0 ? "+" : ""}${change.toFixed(1)} since saved`}</span></div>
-        <MiniChart games={api.gameLog(entry.id)} stat={entry.stat} line={entry.line} status={api.playerLoadState(entry.id)} />
+        {statByKey(entry.stat).research ? <span /> : <MiniChart games={api.gameLog(entry.id)} stat={entry.stat} line={entry.line} status={api.playerLoadState(entry.id)} />}
         <button type="button" className="saved-remove research-action" aria-label={`Remove saved ${entry.name} ${entry.stat}`} onClick={() => setError(removeSaved(entry.key) ? "" : "Device storage is unavailable.")}><Trash2 size={15} />Remove</button>
       </article>;
     })}</div>

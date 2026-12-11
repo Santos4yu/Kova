@@ -5,7 +5,8 @@ import { useMemo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import * as api from "@/data/api";
-import { statByKey, valueOf } from "@/data/stats";
+import { usePeriods } from "@/data/usePeriods";
+import { fantasyScore, statByKey, valueOf } from "@/data/stats";
 import { TrendChart, WindowCards } from "@/research/Chart";
 import { FilterBar, NO_FILTERS, passes } from "@/research/Filters";
 import { PlayerHead, StatChips } from "@/research/Hero";
@@ -38,20 +39,38 @@ function PlayerResearch({ player, start, onPick }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterToggle = useRef(null);
   const shotRef = useRef(null);
-  const log = api.gameLog(player.id);
+  const raw = api.gameLog(player.id);
   const [stat, setStat] = useState(start?.stat || "pts");
   const lineFor = (key) => api.prizepicks(player.id, key)?.standard ?? api.defaultLine(key, player.id);
-  const [line, setLine] = useState(start?.line ?? lineFor(start?.stat || "pts"));
+  const info = statByKey(stat);
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [win, setWin] = useState("l10");
   const [active, setActive] = useState(() => new Set());
+  const target = useMemo(() => api.similarityTarget(player, stat), [player, stat]);
+  const requested = useMemo(() => {
+    if (!info.period) return [];
+    const matching = raw.filter(g => passes(g, filters, target) && [...active].every(name => g.without.includes(name)));
+    return [...new Set([...raw.slice(0, 10), ...matching.filter((g, index) =>
+      index < 15 || g.current !== false || g.opp === player.opp)])];
+  }, [raw, filters, target, active, info.period]);
+  const periods = usePeriods(player.id, requested, info.period);
+  const log = useMemo(() => {
+    if (info.period) return raw.map(g => ({ ...g, ...periods[g.id] }));
+    if (stat === "fantasy") return raw.map(g => ({ ...g, fantasy: fantasyScore(g) }));
+    return raw;
+  }, [raw, periods, info.period, stat]);
+  const available = g => !info.research || Number.isFinite(g[stat]);
+  const verified = log.filter(available);
+  const recent = verified.slice(0, 10);
+  const [manual, setLine] = useState(start?.line);
+  const reference = info.research && recent.length ? Math.max(.5, Math.floor(avg(recent.map(g => g[stat]))) + .5) : null;
+  const line = manual ?? (info.research ? api.prizepicks(player.id, stat)?.standard ?? reference : lineFor(stat));
+  const pending = info.period && requested.some(g => !periods[g.id]);
+  const [win, setWin] = useState("l10");
   const [sideTab, setSideTab] = useState("matchup");
   const overviewRef = useRef(null);
   const detailsRef = useRef(null);
   const names = useMemo(() => [...new Set(log.flatMap((g) => g.without))], [log]);
   const set = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
-  const target = useMemo(() => api.similarityTarget(player, stat), [player, stat]);
-
   const pool = useMemo(() => {
     let games = log.filter((g) => passes(g, filters, target));
     for (const name of active) games = games.filter((g) => g.without.includes(name));
@@ -73,13 +92,13 @@ function PlayerResearch({ player, start, onPick }) {
     ["szn", "Season"],
     ["h2h", "H2H"],
   ].map(([key, label]) => {
-    const values = windowGames[key].map((g) => valueOf(g, stat));
+    const values = windowGames[key].filter(available).map((g) => valueOf(g, stat));
     return { key, label, games: values.length, hits: values.filter((v) => v > line).length, avg: avg(values) };
   });
-  const shown = windowGames[win];
+  const shown = windowGames[win].filter(available);
   const values = shown.map((g) => valueOf(g, stat));
   const hits = values.filter((v) => v > line).length;
-  const info = statByKey(stat);
+
   const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp || "tonight's opponent"}` }[win];
   const filterCount = Object.keys(NO_FILTERS).filter(key => JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length + active.size;
   const filtered = filterCount > 0;
@@ -101,7 +120,8 @@ function PlayerResearch({ player, start, onPick }) {
   const board = api.prizepicks(player.id, stat);
   const pickStat = (key) => {
     setStat(key);
-    setLine(lineFor(key));
+    setLine(undefined);
+    if (statByKey(key).research) setFilters(f => ({ ...f, similarDefense: false, defenseRange: [1,30] }));
   };
   const toggle = (key) =>
     setActive((now) => {
@@ -145,9 +165,15 @@ function PlayerResearch({ player, start, onPick }) {
         <Glass className="panel panel-main" ref={overviewRef}>
           <div className="research-hero">
             <PlayerHead player={player} line={line} statLabel={info.label} />
-            <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
+            <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions">{line != null && <><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></>}</div></div>
           </div>
           <StatChips value={stat} onChange={pickStat} />
+          {info.research && <div className="stat-source" role="status">
+            {info.period && <span>ESPN play-by-play · {shown.length} of {windowGames[win].length} games verified{pending ? " · Checking games…" : ""} · Minutes are full game</span>}
+            {stat === "fantasy" && <span>PrizePicks scoring · PTS + 1.2 REB + 1.5 AST + 3 STL + 3 BLK - TO</span>}
+            {!board && line != null && <span>{manual == null ? "Research line based on recent average" : "Custom research line"} · No posted line</span>}
+          </div>}
+          {line == null ? <p>{pending ? "Checking box scores…" : "No verified results for this stat."}</p> : <>
           <ResearchShortcuts player={player} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} detailsRef={detailsRef} onTabChange={setSideTab} />
           <div className="controls">
             <FilterBar toggleRef={filterToggle} onMore={() => setFiltersOpen(open => !open)} moreOpen={filtersOpen} changed={filterCount} log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home }} />
@@ -155,18 +181,18 @@ function PlayerResearch({ player, start, onPick }) {
               <LineDropdown board={board} line={line} onPick={setLine} values={values} />
               <div className="stepper c-line" aria-label="Line">
                 <span className="stepper-l">Line</span>
-                <button type="button" aria-label="Lower the line" onClick={() => setLine((l) => Math.max(0.5, l - 1))}>
+                <button type="button" aria-label="Lower the line" onClick={() => setLine(Math.max(0.5, line - 1))}>
                   <Minus size={15} />
                 </button>
                 <output>{line}</output>
-                <button type="button" aria-label="Raise the line" onClick={() => setLine((l) => l + 1)}>
+                <button type="button" aria-label="Raise the line" onClick={() => setLine(line + 1)}>
                   <Plus size={15} />
                 </button>
               </div>
             </div>
           </div>
           {filtersOpen && <ResearchFilterPanel
-            stat={stat} line={line} target={target} pool={pool} log={log} filters={filters} set={set}
+            stat={stat} line={line} target={target} pool={pool.filter(available)} log={verified} filters={filters} set={set}
             groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} canMatch={Boolean(player.opp)}
             onReset={reset} changed={filtered} onClose={() => { setFiltersOpen(false); filterToggle.current?.focus(); }}
           />}
@@ -175,24 +201,25 @@ function PlayerResearch({ player, start, onPick }) {
             <WindowCards windows={windows} value={win} onChange={setWin} />
           </div>
           <div className="chart-average-row">Average: <b>{shown.length ? avg(values).toFixed(1) : "—"}</b><span>Median: <b>{shown.length ? median(values) : "—"}</b></span></div>
-          <TrendChart games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
+          <TrendChart key={stat} games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} />
+          </>}
         </Glass>
         <MinutesContext shown={shown} label={label} league={player.league} />
         {desktop && player.opp && <div className="research-analysis" ref={shotRef}>
           <ShotChart playerId={player.id} opp={player.opp} />
-          <StartersVs player={player} stat={stat} />
+          {!info.research && <StartersVs player={player} stat={stat} />}
         </div>}
         <Later wait={60}>
-          {!desktop && player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
+          {!info.research && !desktop && player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}
           {player.opp ? <LikeTonight groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
-          {player.opp ? <MatchupSummary player={player} games={log} stat={stat} /> : <LastTen games={log} stat={stat} delay={0.14} />}
+          {info.research ? null : player.opp ? <MatchupSummary player={player} games={log} stat={stat} /> : <LastTen games={log} stat={stat} delay={0.14} />}
         </Later>
         <DepthChart key={`${player.team}:${player.opp}`} player={player} onPick={onPick} />
       </div>
       <aside className="research-side" ref={detailsRef} aria-label="Matchup research" tabIndex={desktop ? 0 : undefined}>
         <Later fallback={<Loading label="Loading the matchup" rows={4} />}>
           <div className="desktop-line-movement"><LineMoves board={board} statLabel={info.label} /></div>
-          <SideTabs desktop={desktop} onShooting={() => shotRef.current?.scrollIntoView({block:"start",behavior:"instant"})} beforeBody={<div className="sidebar-grade"><GradeCard compact grade={gradeProp(player, stat, line)} unit={info.short} /></div>} player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} onBack={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" })} />
+          <SideTabs desktop={desktop} onShooting={() => shotRef.current?.scrollIntoView({block:"start",behavior:"instant"})} beforeBody={!info.research && <div className="sidebar-grade"><GradeCard compact grade={gradeProp(player, stat, line)} unit={info.short} /></div>} player={player} stat={stat} selectedTab={sideTab} onTabChange={setSideTab} onBack={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" })} />
         </Later>
       </aside>
     </div>

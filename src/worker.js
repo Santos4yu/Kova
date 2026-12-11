@@ -1,3 +1,4 @@
+import { periodTotals } from "./data/periods.js";
 // Kova on Cloudflare: the built pages (dist/, served as static assets) and
 // /api/* forwarded to the data server on Render, so the site has one
 // address. Only reads (GET / HEAD) go through.
@@ -70,6 +71,23 @@ export default {
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (request.method !== "GET" && request.method !== "HEAD") {
       return json({ error: "Read only." }, 405, { Allow: "GET, HEAD" });
+    }
+    if (url.pathname === "/api/periods") {
+      const id = url.searchParams.get("event");
+      if (!/^\d{9}$/.test(id)) return json({ error: "Invalid event" }, 400);
+      const key = new Request(url.origin + "/api/periods?event=" + id);
+      const saved = await caches.default.match(key);
+      if (saved) return saved;
+      try {
+        const source = await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=" + id, { headers: { Accept: "application/json", "User-Agent": "Kova/1.0" } });
+        if (!source.ok) throw new Error();
+        const data = periodTotals(await source.json());
+        const response = Response.json(data, { headers: { "Cache-Control": "public, max-age=21600" } });
+        ctx.waitUntil(caches.default.put(key, response.clone()));
+        return response;
+      } catch {
+        return json({ error: "Period data unavailable" }, 502);
+      }
     }
     const target = new URL(url.pathname + url.search, env.DATA_SERVER || UPSTREAM);
     const resource = url.searchParams.get("resource");

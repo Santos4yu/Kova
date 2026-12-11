@@ -121,9 +121,10 @@ export default function App() {
         </div>
       </header>
 
-      <div className="workspace-nav">
-        <ExpandableTabs tabs={TABS} selected={tab} onChange={go} className="dock glass-float" />
-      </div>
+      <div className="workspace-layout">
+        <nav className="workspace-nav" aria-label="Workspace">
+          <ExpandableTabs tabs={TABS} selected={tab} onChange={go} className="dock glass-float" />
+        </nav>
 
         <main className={`page page-${tab}`}>
           <div className="page-player-search">{search}</div>
@@ -138,7 +139,7 @@ export default function App() {
           {data.status === "ready" && tab === "moneylines" && <Moneylines league={league} />}
           {data.status === "ready" && tab === "saved" && <Saved onOpen={open} />}
         </main>
-
+      </div>
     </div>
   );
 }

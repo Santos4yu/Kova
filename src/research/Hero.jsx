@@ -1,7 +1,6 @@
 import { LayoutGroup, motion } from "motion/react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { TeamLogo } from "@/components/ui/TeamLogo";
-import { CountUp } from "@/components/ui/CountUp";
 import { NBA_STATS } from "@/data/stats";
 import { useSpring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -65,7 +64,7 @@ export function Numbers({ average, median, unit, caption, hits, total, line }) {
     <div className="numbers">
       <div>
         <div className="big">
-          <CountUp value={average} digits={1} ms={520} />
+          {total ? average.toFixed(1) : "—"}
           <small>{unit}</small>
         </div>
         <div className="caption">
@@ -74,10 +73,10 @@ export function Numbers({ average, median, unit, caption, hits, total, line }) {
       </div>
       <div className="record">
         <div className={cn("record-main", tone)}>
-          <CountUp value={hits} ms={420} /> of {total}
+          {hits} of {total}
         </div>
         <div className="caption">
-          Over {line} · <CountUp value={pct} ms={420} />%
+          Over {line} · {total ? `${pct}%` : "—"}
         </div>
       </div>
     </div>

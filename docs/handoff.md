@@ -58,6 +58,8 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+Dec 10: Redesigned the Kova workspace rail, Trends controls and Research layout. Research now pairs the filtered trend with per-game minutes and shows the ESPN win projection alongside sourced DraftKings spreads.
+
 ### Dec 10: Comparable starters
 
 Research defaults to a player's confirmed starting slot when game-level coverage exists. The panel shows up to 15 recent starts, with a toggle for an eight-minute band around the player's last-five minutes average. Archived lines drive the over, under and push breakdown.

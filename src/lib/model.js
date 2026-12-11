@@ -89,11 +89,11 @@ const BANDS = [
   { min: 0, label: "Tough matchup", tone: "f" },
 ];
 
-export function gradeProp(player, stat, line) {
+export function gradeProp(player, stat, line, profile) {
   if (!player?.opp) return null;
   // This season's games, preseason left out (last season's are there for
   // head to head); last season's when this one has none yet.
-  const all = api.gameLog(player.id).filter((g) => g.type !== "pre");
+  const all = (profile ? profile.games : api.gameLog(player.id)).filter((g) => g.type !== "pre");
   const current = all.filter((g) => g.current !== false);
   const log = current.length ? current : all;
   if (!log.length) return null;
@@ -124,7 +124,7 @@ export function gradeProp(player, stat, line) {
   const defRank = defRanks.length ? Math.round(avg(defRanks)) : null;
 
   // Shot chart (scoring only)
-  const shots = api.shots(player.id);
+  const shots = profile ? profile.shots : api.shots(player.id);
   const zd = api.zoneDefense(player.opp);
   let shotDelta = 0;
   let shotF = 1;
@@ -141,7 +141,7 @@ export function gradeProp(player, stat, line) {
   }
 
   // Usage: recent against season, plus a bump for a teammate out tonight
-  const use = api.usage(player.id);
+  const use = profile ? profile.usage : api.usage(player.id);
   let useDelta = 0;
   let useNow = null;
   const outBump = player.out?.length ? OUT_BUMP * player.out.length : 0;

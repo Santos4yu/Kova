@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 10: Faster player research and complete Trends cards
+
+Trends uses stored box scores in bulk and sends compact scoring, games and shot inputs with the board. The frontend no longer fetches each card's Research payload. A two-minute Worker cron refreshes the board through the origin cache. Older lines expire or disappear at tipoff. Research requests full-game logs directly and skips unused history enrichment.
+
 ### Dec 10: Desktop navigation and initial loading
 
 The desktop rail uses a compact frosted panel and an immediate active state. Switching pages no longer waits for an exit animation. Research starts the selected player's request alongside league data. Trends preloads only on its own NBA route, and individual data requests no longer rerender unrelated resource subscribers.

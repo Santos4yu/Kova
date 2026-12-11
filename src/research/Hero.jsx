@@ -13,9 +13,9 @@ export function StatChips({ value, onChange }) {
         {NBA_STATS.map((stat) => {
           const on = stat.key === value;
           return (
-            <button key={stat.key} type="button" role="tab" aria-selected={on} className={cn("chip", on && "is-on")} onClick={() => onChange(stat.key)}>
+            <button key={stat.key} type="button" role="tab" title={stat.label} aria-label={stat.label} aria-selected={on} className={cn("chip", on && "is-on")} onClick={() => onChange(stat.key)}>
               {on && <motion.span layoutId="chip-fill" className="chip-fill" transition={transition} />}
-              <span className="chip-text">{stat.label}</span>
+              <span className="chip-text">{stat.short}</span>
             </button>
           );
         })}

@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-11 — Research readability
+Inter is served locally. Stat tabs use NBA abbreviations and wrap on narrow panels. Chart height follows viewport height and side scrolling remains independent.
+
 ### 2026-12-11 — Research typography and layout
 Self-hosted DM Sans, neutral charcoal surfaces, larger controls and quieter scrollbars. Player identity and actions share the header. Hit rate and averages live with the chart. Checked 390px and 1440px layouts, filters and independent sidebar scrolling.
 

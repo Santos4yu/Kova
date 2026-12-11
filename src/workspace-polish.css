@@ -1,20 +1,20 @@
 :root[data-palette="graphite"], :root:not([data-palette]) {
   color-scheme: dark;
-  --base: #0c0c0e;
-  --panel: #151518;
-  --panel-hi: #1e1e23;
+  --base: #0d0f13;
+  --panel: #16181d;
+  --panel-hi: #20242b;
   --float: #242429;
   --bar: #101012;
   --text: #f6f5f8;
   --dim: #c7c6cf;
   --mute: #a4a3af;
   --stroke: #303036;
-  --tile: #1e1e23;
-  --tile-2: #27272e;
+  --tile: #20242b;
+  --tile-2: #292e37;
   --tile-3: #36363f;
-  --accent: #d1c5ff;
-  --accent-soft: #322d43;
-  --accent-line: #736990;
+  --accent: #9dcaff;
+  --accent-soft: #20354d;
+  --accent-line: #426887;
   --radius-card: 12px;
   --radius-control: 8px;
 }
@@ -32,11 +32,11 @@
   background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent);
 }
 :root[data-palette="graphite"] :is(.seg-btn.is-on, .chip.is-on) { color: var(--accent); }
-:root[data-palette="graphite"] :is(.seg, .stepper, .research .chart-overview, .chart-line span) { background: var(--tile); }
+:root[data-palette="graphite"] :is(.seg, .stepper, .chart-line span) { background: var(--tile); }
 :root[data-palette="graphite"] .research .chart-line span { background: var(--text); color: var(--base); }
-:root[data-palette="graphite"] .minutes-bar { background: #948dae; }
-:root[data-palette="graphite"] .market-split i { background: #b8a9e4; }
-:root[data-palette="graphite"] .market-split i:last-child { background: #63616e; }
+:root[data-palette="graphite"] .minutes-bar { background: #83a4c7; }
+:root[data-palette="graphite"] .market-split i { background: #94c7ff; }
+:root[data-palette="graphite"] .market-split i:last-child { background: #596677; }
 :root[data-palette="graphite"] :is(.research .side-tabs,.research .research-shortcuts button,.research .research-side .panel) {
   border-radius: var(--radius-card); border-color: var(--stroke);
 }
@@ -100,7 +100,7 @@
 }
 
 /* Type and spacing carry the hierarchy across the board and player view. */
-:root, :root[data-palette] { --font: "DM Sans Variable", system-ui, sans-serif; }
+:root, :root[data-palette] { --font: "Inter Variable", system-ui, sans-serif; }
 body { font-family: var(--font); font-weight: 480; font-variant-numeric: tabular-nums; }
 .app .topbar, .app .workspace-nav, .app .glass, .app .panel-head,
 .app .market-predictor, .app .market-spreads, .app .chart-average-row,
@@ -127,10 +127,7 @@ body { font-family: var(--font); font-weight: 480; font-variant-numeric: tabular
 .app .research .lm-checked, .app .research .minutes-date, .app .minutes-date small,
 .app .research .market-spreads small, .app .research .grade-nums small,
 .app .research .chart-hit-summary > span, .app .research .minutes-bar span { font-size: 12px; }
-.app .research .chips { flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding: 0 0 6px; margin: 0; scrollbar-width: thin; }
-.app .research .chips .chip { flex: none; font-size: 13px; height: 40px; padding: 0 12px; font-weight: 610; }
-.app .research .chips .chip.is-on { color: var(--base); }
-.app .research .chip.is-on .chip-fill { background: var(--text); border-radius: 8px; }
+
 .app :is(.fbtn,.btn,.seg-btn,.stepper,.research-action,.research .window,.seg,.pp-chip,.search-field) { border: none; box-shadow: none; }
 .app :is(.fbtn,.btn,.research-action,.seg-btn,.stepper,.research .chart-average-row,.dvp-coverage,.market-spreads dt,.market-predictor h3,.market-spreads h3,.lm-list,.game-strip small) { font-size: 13px; }
 .app :is(.fbtn,.btn,.research-action,.stepper) { padding-inline: 12px; background: var(--tile-2); min-height: 39px; border-radius: 8px; }
@@ -190,8 +187,57 @@ body { font-family: var(--font); font-weight: 480; font-variant-numeric: tabular
   transition: none; background: #34343f; color: #f4f4fa; opacity: 1; border: none;
 }
 .app .research .controls .filters .filter-toggle:is(:hover,[aria-expanded=true]) {
-  background: #ded7ff; color: #17151e;
+  background: #b9daff; color: #17151e;
 }
 .app .research .controls .filter-toggle svg { color: inherit; }
 .app .research .research-hero .who { min-width: 0; }
 .app .research .research-hero .who-copy { min-width: 0; overflow-wrap: anywhere; }
+
+/* Research navigation fits the panel, including narrow split-screen views. */
+html { scrollbar-width: thin; scrollbar-color: #454b55 var(--base); }
+.app .research .research-side { scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+.app .research .research-side:is(:hover,:focus-within) { scrollbar-color: #49505c transparent; }
+.app .research .panel-main { container-type: inline-size; }
+.app .research .chips {
+  display: grid; grid-template-columns: repeat(11,minmax(0,1fr)); gap: 2px;
+  background: #101217; padding: 4px; margin: 0 0 16px; border-radius: 10px;
+  overflow: visible; height: auto; max-height: none;
+}
+.app .research .chips .chip {
+  padding: 0; min-width: 0; width: 100%; height: 40px; font: 650 14px/1 var(--font);
+  color: #bdc5d1; letter-spacing: .015em; border: 0; background: transparent;
+}
+.app .research .chips .chip:hover { color: white; background: #242a33; }
+.app .research .chips .chip.is-on { color: #10151d; }
+.app .research .chips .chip.is-on .chip-fill { background: #b9daff; border: 0; border-radius: 7px; }
+@container (max-width: 570px) {
+  .app .research .chips { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .app .research .chips .chip { height: 44px; font-size: 13px; }
+}
+.app .research .research-hero .who-copy h1 { letter-spacing: -.025em; font-weight: 680; }
+.app .research :is(.panel-head h2,.grade-head h2,.sv-heading h2) { font-size: 18px; font-weight: 640; letter-spacing: -.015em; }
+.app .research .chart-overview { background: transparent; padding: 4px 0 12px; gap: 12px; }
+.app .research .chart-average-row { font-size: 14px; padding: 0 0 20px; color: var(--dim); }
+.app .research .chart-overview .window.is-on { background: var(--accent-soft); }
+.app .research .chart-overview .window-k { color: var(--dim); font-weight: 600; }
+.app .research .research-side :is(.lm-now,.grade-nums,.market-spreads,.dvp-stat,.lm-list,.lm-checked,.grade-details,.panel-aside) :is(small,span,dt),
+.app .research .research-side :is(.lm-checked,.dvp-coverage,.grade-details summary,.lm-empty) { font-size: 13px; line-height: 1.45; }
+.app .research .research-side .dvp-stat strong { font-size: 15px; }
+.app .research .research-side .dvp-row { padding-block: 12px; border-radius: 6px; }
+.app .research .research-side .dvp-rank { font-size: 13px; }
+.app .research .chart:not(.is-dense) .bar-val { font-size: 14px; font-weight: 670; background: transparent; color: var(--text); }
+.app .research .chart:not(.is-dense) .chart-axis :is(b,span) { font-size: 12px; line-height: 1.45; }
+.app .research .chart .chart-wash { opacity: .35; }
+.app .research .chart .chart-axis { margin-top: 10px; }
+.app .research .minutes-bar span { font-size: 13px; }
+@media(min-width: 1200px) {
+  .app .workspace-layout,.app .topbar-in { max-width: 1840px; }
+  .app .research .research-hero .who-game,.app .research .who-line,
+  .app .research .controls .fbtn,.app .research .research-action,
+  .app .research .side-tabs button,.app .research .chart-overview .window-k { font-size: 14px; }
+  .app .research .chart-overview .window-avg { font-size: 13px; }
+  .app .research .chart-overview .window-pct { font-size: 19px; }
+  .app .research .chart-overview .window { padding: 10px 12px; }
+  .app .research .chart:not(.is-dense) .chart-axis b { font-size: 13px; }
+  .app .research .research-side .panel { padding: 22px; }
+}

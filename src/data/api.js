@@ -57,7 +57,7 @@ async function tryJson(query, ms) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), ms);
   try {
-    const schema = query === "resource=league" ? "starter-windows-v1" : query.startsWith("resource=player&") ? "full-games-v2" : "slots-v1";
+    const schema = query === "resource=league" ? "starter-windows-v1" : query.startsWith("resource=player&") ? "full-games-v2" : query.startsWith("resource=starters&") ? "starters-confirmed-v1" : "slots-v1";
     const res = await fetch(`${BASE}?${query}&schema=${schema}`, { headers: { Accept: "application/json" }, signal: stop.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();

@@ -435,10 +435,26 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 
 /* The court sets the paired row height; starters fill it and scroll inside. */
 .sv-list { max-height:480px; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:var(--accent-line) transparent; align-content:start; }
-.sv-list .sv-top { position:sticky; top:0; z-index:2; background:var(--float); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.sv-header { padding:2px 0 12px; }
+.sv-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.sv-heading h2 { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0; color:var(--text); font-size:15px; font-weight:650; letter-spacing:-.02em; }
+.sv-heading h2 span { color:var(--dim); }
+.sv-position { flex:none; position:relative; }
+.sv-position select { appearance:none; min-height:44px; padding-inline:11px 27px; color:var(--text); }
+.sv-position select option,.sv-position select optgroup { background:var(--base); color:var(--text); }
+.sv-position svg { position:absolute; right:9px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--dim); }
+.sv-summary { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
+.sv-summary span { padding:4px 6px; border-radius:6px; background:var(--tile-2); }
+.sv-minutes-toggle { color:var(--dim); min-height:44px; font-size:11px; text-decoration:underline; text-underline-offset:3px; }
+.sv-minutes-toggle[aria-pressed=true] { color:var(--accent); }
+.sv-list .sv-row { grid-template-columns:minmax(0,1fr) 49px minmax(74px,22%); gap:6px; border-radius:8px; }
+.sv-list .sv-top { position:sticky; top:0; z-index:2; background:var(--float); padding-block:8px; backdrop-filter:blur(12px); }
+.sv-res > b small { font-size:10px; color:var(--dim); }
+.sv-bar i.is-push { background:var(--warm); }
+.sv-legend { display:flex; flex-wrap:wrap; gap:6px 12px; padding-top:10px; color:var(--dim); font-size:10px; }
 @media (min-width:1081px) {
  .research-analysis>.sv { contain:size; height:100%; min-height:0; display:flex; flex-direction:column; align-self:stretch; }
- .research-analysis>.sv>.panel-head,.research-analysis>.sv>.sv-tools,.research-analysis>.sv>.sv-sum { flex:none; }
+ .research-analysis>.sv>.sv-header,.research-analysis>.sv>.sv-legend { flex:none; }
  .research-analysis>.sv>.sv-list { flex:1; min-height:0; max-height:none; }
 }
 /* Keep player identity, metrics and portrait in one compact desktop row. */

@@ -175,7 +175,7 @@ function PlayerResearch({ player, start, onPick }) {
         </Glass>
         {desktop && player.opp && <div className="research-analysis" ref={shotRef}>
           <ShotChart playerId={player.id} opp={player.opp} />
-          <StartersVs opp={player.opp} pos={player.pos} stat={stat} exclude={player.name} />
+          <StartersVs player={player} stat={stat} />
         </div>}
         <Later wait={60}>
           {!desktop && player.opp ? <GradeCard grade={gradeProp(player, stat, line)} unit={info.short} delay={0.04} /> : null}

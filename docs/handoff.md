@@ -58,6 +58,10 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### Dec 10: Comparable starters
+
+Research defaults to a player's confirmed starting slot when game-level coverage exists. The panel shows up to 15 recent starts, with a toggle for an eight-minute band around the player's last-five minutes average. Archived lines drive the over, under and push breakdown.
+
 ### Dec 10: Trends table moved up
 
 The title, update time, layout switch and sort controls share a compact header. Phone controls wrap below the title. Trends alone uses tighter stack spacing and shorter game buttons.

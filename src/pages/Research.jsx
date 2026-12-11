@@ -8,7 +8,7 @@ import * as api from "@/data/api";
 import { statByKey, valueOf } from "@/data/stats";
 import { TrendChart, WindowCards } from "@/research/Chart";
 import { FilterBar, NO_FILTERS, passes } from "@/research/Filters";
-import { Numbers, PlayerHead, StatChips } from "@/research/Hero";
+import { PlayerHead, StatChips } from "@/research/Hero";
 import { MatchupSummary, LastTen, LikeTonight } from "@/research/Panels";
 import { GradeCard } from "@/research/Grade";
 import { LineDropdown } from "@/research/PrizePicks";
@@ -83,7 +83,6 @@ function PlayerResearch({ player, start, onPick }) {
   const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp || "tonight's opponent"}` }[win];
   const filterCount = Object.keys(NO_FILTERS).filter(key => JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length + active.size;
   const filtered = filterCount > 0;
-  const caption = `Average, ${label}${filtered ? " · filtered" : ""}`;
   const groups = names.length
     ? [
         {
@@ -144,13 +143,12 @@ function PlayerResearch({ player, start, onPick }) {
     <div className="research">
       <div className="research-main">
         <Glass className="panel panel-main" ref={overviewRef}>
-          <StatChips value={stat} onChange={pickStat} />
           <div className="research-hero">
             <PlayerHead player={player} line={line} statLabel={info.label} />
-            <Numbers average={avg(values)} median={median(values)} unit={info.short} caption={caption} hits={hits} total={shown.length} line={line} />
+            <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
           </div>
+          <StatChips value={stat} onChange={pickStat} />
           <ResearchShortcuts player={player} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} detailsRef={detailsRef} onTabChange={setSideTab} />
-          <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions"><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></div></div>
           <div className="controls">
             <FilterBar toggleRef={filterToggle} onMore={() => setFiltersOpen(open => !open)} moreOpen={filtersOpen} changed={filterCount} log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home }} />
             <div className="line-row">

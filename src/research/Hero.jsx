@@ -56,29 +56,3 @@ export function PlayerHead({ player, line, statLabel }) {
     </div>
   );
 }
-
-export function Numbers({ average, median, unit, caption, hits, total, line }) {
-  const pct = total ? Math.round((hits / total) * 100) : 0;
-  const tone = pct >= 60 ? "good" : pct <= 40 ? "bad" : "";
-  return (
-    <div className="numbers">
-      <div>
-        <div className="big">
-          {total ? average.toFixed(1) : "—"}
-          <small>{unit}</small>
-        </div>
-        <div className="caption">
-          {caption} · Median <b>{median}</b>
-        </div>
-      </div>
-      <div className="record">
-        <div className={cn("record-main", tone)}>
-          {hits} of {total}
-        </div>
-        <div className="caption">
-          Over {line} · {total ? `${pct}%` : "—"}
-        </div>
-      </div>
-    </div>
-  );
-}

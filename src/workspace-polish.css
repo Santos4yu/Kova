@@ -1,20 +1,20 @@
 :root[data-palette="graphite"], :root:not([data-palette]) {
   color-scheme: dark;
-  --base: #101315;
-  --panel: #171b1e;
-  --panel-hi: #1e2427;
-  --float: #22282c;
-  --bar: #131719;
-  --text: #eef2f1;
-  --dim: #bac5c7;
-  --mute: #99a7ad;
-  --stroke: #313a3e;
-  --tile: #1e2427;
-  --tile-2: #252d31;
-  --tile-3: #333d42;
-  --accent: #b5d0c7;
-  --accent-soft: #263a36;
-  --accent-line: #57766b;
+  --base: #0c0c0e;
+  --panel: #151518;
+  --panel-hi: #1e1e23;
+  --float: #242429;
+  --bar: #101012;
+  --text: #f6f5f8;
+  --dim: #c7c6cf;
+  --mute: #a4a3af;
+  --stroke: #303036;
+  --tile: #1e1e23;
+  --tile-2: #27272e;
+  --tile-3: #36363f;
+  --accent: #d1c5ff;
+  --accent-soft: #322d43;
+  --accent-line: #736990;
   --radius-card: 12px;
   --radius-control: 8px;
 }
@@ -34,9 +34,9 @@
 :root[data-palette="graphite"] :is(.seg-btn.is-on, .chip.is-on) { color: var(--accent); }
 :root[data-palette="graphite"] :is(.seg, .stepper, .research .chart-overview, .chart-line span) { background: var(--tile); }
 :root[data-palette="graphite"] .research .chart-line span { background: var(--text); color: var(--base); }
-:root[data-palette="graphite"] .minutes-bar { background: #76938a; }
-:root[data-palette="graphite"] .market-split i { background: #a8c4ba; }
-:root[data-palette="graphite"] .market-split i:last-child { background: #77868d; }
+:root[data-palette="graphite"] .minutes-bar { background: #948dae; }
+:root[data-palette="graphite"] .market-split i { background: #b8a9e4; }
+:root[data-palette="graphite"] .market-split i:last-child { background: #63616e; }
 :root[data-palette="graphite"] :is(.research .side-tabs,.research .research-shortcuts button,.research .research-side .panel) {
   border-radius: var(--radius-card); border-color: var(--stroke);
 }
@@ -98,3 +98,100 @@
 @media (min-width: 721px) {
   .research .panel-main .research-shortcuts { display: none; }
 }
+
+/* Type and spacing carry the hierarchy across the board and player view. */
+:root, :root[data-palette] { --font: "DM Sans Variable", system-ui, sans-serif; }
+body { font-family: var(--font); font-weight: 480; font-variant-numeric: tabular-nums; }
+.app .topbar, .app .workspace-nav, .app .glass, .app .panel-head,
+.app .market-predictor, .app .market-spreads, .app .chart-average-row,
+.app .research .chart-overview, .app .research .research-utilities,
+.app .trend-compare, .app .trends-dashboard, .app .trend { border: 0; box-shadow: none; }
+.app .workspace-nav .xtab-label, .app .research .who-line,
+.app .research .dvp-stat strong, .app .compare-identity strong { font-size: 14px; }
+.app .panel .panel-head h2, .app .grade-head h2, .app .sv-heading h2 { font-size: 17px; font-weight: 680; }
+.app .research .panel-main { padding: 22px 24px; }
+.app .research .research-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 0; padding: 0 0 20px; }
+.app .research .research-hero .who { display: flex; align-items: center; justify-content: flex-start; gap: 16px; }
+.app .research .research-hero .who-copy { max-width: none; }
+.app .research .research-hero .who-photo.photo {
+  position: relative; inset: auto; overflow: hidden; order: -1; width: 92px !important; height: 92px !important;
+  flex: none; border-radius: 50%; background: var(--tile-2); mask-image: none; -webkit-mask-image: none;
+}
+.app .research .who-photo img { width: 100%; height: 100%; object-fit: cover; }
+.app .research .research-hero .who-copy h1 { font-size: clamp(26px,2.2vw,36px); line-height: 1.14; font-weight: 710; letter-spacing: -.04em; }
+.app .research .research-hero .who-game { font-size: 13px; flex-wrap: wrap; color: var(--dim); }
+.app .research .research-utilities { display: flex; flex-direction: column-reverse; align-items: flex-end; margin: 0; padding: 0; gap: 10px; text-align: right; }
+.app .research .player-status, .app .research .player-status small, .app .research .panel-aside,
+.app .research .dvp-stat small, .app .research .dvp-rank, .app .research .window-k,
+.app .research .window-avg, .app .research .caption, .app .research .grade-details summary,
+.app .research .lm-checked, .app .research .minutes-date, .app .minutes-date small,
+.app .research .market-spreads small, .app .research .grade-nums small,
+.app .research .chart-hit-summary > span, .app .research .minutes-bar span { font-size: 12px; }
+.app .research .chips { flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding: 0 0 6px; margin: 0; scrollbar-width: thin; }
+.app .research .chips .chip { flex: none; font-size: 13px; height: 40px; padding: 0 12px; font-weight: 610; }
+.app .research .chips .chip.is-on { color: var(--base); }
+.app .research .chip.is-on .chip-fill { background: var(--text); border-radius: 8px; }
+.app :is(.fbtn,.btn,.seg-btn,.stepper,.research-action,.research .window,.seg,.pp-chip,.search-field) { border: none; box-shadow: none; }
+.app :is(.fbtn,.btn,.research-action,.seg-btn,.stepper,.research .chart-average-row,.dvp-coverage,.market-spreads dt,.market-predictor h3,.market-spreads h3,.lm-list,.game-strip small) { font-size: 13px; }
+.app :is(.fbtn,.btn,.research-action,.stepper) { padding-inline: 12px; background: var(--tile-2); min-height: 39px; border-radius: 8px; }
+.app :is(.fbtn,.btn,.research-action):hover { background: var(--tile-3); color: var(--text); }
+.app .research .controls { margin: 10px 0 16px; }
+.app .research .chart-overview { margin: 0; padding: 12px 0; background: transparent; }
+.app .research .chart-average-row { padding: 2px 0 15px; }
+.app .research .window-pct { font-size: 17px; }
+.app .research .window.is-on { box-shadow: none; border: none; }
+.app .research .chart-bars, .app .minutes-plot { background-image: none; border: 0; }
+.app .research .research-side .panel { padding: 20px; }
+.app .research-side .panel-head { margin-bottom: 16px; padding: 0; }
+.app .research-side :is(.lm-now,.grade-nums,.market-spreads dl) > div {
+  background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 5px 0;
+}
+.app .research-side :is(.lm-now,.grade-nums,.market-spreads dl) { gap: 12px; }
+.app .research-side .grade-nums b, .app .research-side .market-spreads dd strong { font-size: 18px; }
+.app .research-side .grade-ring { margin-right: 6px; }
+.app .research .dvp-row { padding-block: 10px; }
+.app .research .dvp-row .tag { font-size: 10px; }
+.app .research .market-spreads { margin-top: 16px; padding-top: 0; }
+.app .research .market-predictor { margin: 0; padding: 0; }
+.app .research .filter-toggle[aria-expanded=true], .app .research-filter-footer .btn-accent { background: var(--text); color: var(--base); }
+.app .research-filter-panel, .app .research-filter-panel :is(header,footer,.filter-detail) { border: 0; }
+.app .range-track { background: var(--tile-3); height: 4px; }
+.app .range input::-webkit-slider-thumb { background: var(--text); border: none; box-shadow: 0 1px 5px #0006; width: 17px; height: 17px; }
+.app .range input::-moz-range-thumb { background: var(--text); border: none; width: 17px; height: 17px; }
+.app :is(.research-side,.sv-list,.lm-list,.chips,.minutes-scroll,.depth-scroll,.trend-compare-scroll) {
+  scrollbar-color: #505059 transparent; scrollbar-width: thin;
+}
+.app .research-side:hover { scrollbar-color: #777781 transparent; }
+.app .trend-compare :is(th,td,.compare-line,.compare-identity small,.compare-prop) { font-size: 13px; }
+.app .trend-compare tbody tr:nth-child(even) { background: var(--tile); }
+.app .trend-compare tbody td { border-bottom: 0; }
+@media (max-width: 1100px) {
+  .app .research .research-hero { flex-wrap: wrap; }
+  .app .research .research-utilities { flex-direction: row; justify-content: space-between; align-items: center; width: 100%; text-align: left; }
+}
+@media (max-width: 720px) {
+  .app .research .panel-main, .app .research .research-side .panel { padding: 16px; }
+  .app .research .research-hero .who-photo.photo { width: 66px !important; height: 66px !important; }
+  .app .research .research-hero .who { gap: 10px; }
+  .app .research .research-hero .who-game { font-size: 11px; }
+  .app .research .research-hero .who-copy h1 { font-size: 24px; }
+  .app .research .research-actions { gap: 5px; }
+  .app .research .research-action, .app .research .fbtn { padding-inline: 8px; min-height: 44px; font-size: 12px; }
+  .app .research .window-avg { font-size: 10px; }
+  .app .research .window-pct { font-size: 14px; }
+  .app .research .window-k, .app .workspace-nav .xtab-label { font-size: 11px; }
+  .app .research .chart-overview .windows { gap: 2px; }
+  .app .research .chart-overview .window { padding-inline: 4px; }
+  .app .research .filters { gap: 5px; }
+  .app .research-side .grade-nums b { font-size: 15px; }
+}
+
+.app .research .controls .filters .filter-toggle {
+  transition: none; background: #34343f; color: #f4f4fa; opacity: 1; border: none;
+}
+.app .research .controls .filters .filter-toggle:is(:hover,[aria-expanded=true]) {
+  background: #ded7ff; color: #17151e;
+}
+.app .research .controls .filter-toggle svg { color: inherit; }
+.app .research .research-hero .who { min-width: 0; }
+.app .research .research-hero .who-copy { min-width: 0; overflow-wrap: anywhere; }

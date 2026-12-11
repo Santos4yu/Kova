@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-11 — Research typography and layout
+Self-hosted DM Sans, neutral charcoal surfaces, larger controls and quieter scrollbars. Player identity and actions share the header. Hit rate and averages live with the chart. Checked 390px and 1440px layouts, filters and independent sidebar scrolling.
+
 Dec 10: Updated Graphite to matte slate and muted mint. Made the desktop matchup column independently scrollable. Research filters now expand beside the chart controls, with anchored keyboard-friendly menus and a verified DraftKings logo.
 
 Dec 10: Redesigned the Kova workspace rail, Trends controls and Research layout. Research now pairs the filtered trend with per-game minutes and shows the ESPN win projection alongside sourced DraftKings spreads.

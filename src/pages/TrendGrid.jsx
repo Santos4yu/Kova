@@ -56,10 +56,12 @@ export function TrendGrid({ rows, page, onPage, perPage, onPerPage, sort, ascend
   const first = shownPage * perPage;
   const goToPage = (next) => {
     onPage(next);
-    document.querySelector(".tg")?.scrollIntoView({ block: "start", behavior: "instant" });
+    const box = document.querySelector(".tg-scroll");
+    if (box) box.scrollTop = 0;
   };
   return (
     <section className="tg" aria-label="Trends table">
+      <div className="tg-scroll" tabIndex={0} role="region" aria-label="Trends rows, scroll for more">
       <table>
         <colgroup>
           <col className="tg-col-player" />
@@ -138,6 +140,7 @@ export function TrendGrid({ rows, page, onPage, perPage, onPerPage, sort, ascend
           })}
         </tbody>
       </table>
+      </div>
       <footer className="tg-foot">
         <span>{rows.length ? `${first + 1}–${Math.min(first + perPage, rows.length)} of ${rows.length} props` : "No props"} · Defense rank #1 allows the most</span>
         <div className="tg-pages">

@@ -56,6 +56,12 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Computer depth chart redo, Trends fits the screen, chart dates
+- Depth chart on computers (owner: "i hate our depth chart", with PickFinder / PropsEdge references): 56px rows, 36px round photos, one-line "J. Brunson" names (`.depth-short`, computer only), the injury tag pinned on the photo's corner, "N with · N without" games this season under each teammate (`.depth-sub`; real counts from teamPlayed / teamSat; the references show minutes, which we don't have for teammates), and the with / without buttons side by side, tinted red / green. Both new spans are hidden on phones; the phone depth chart is unchanged.
+- Trends table on computers fits the window (owner: "its all on the screen no cutoff just scrollable to see the rest of the rows"): `.page-trends:has(> .tg)` is exactly the window height below the top bar (63px less under 1180, where the sections are a tab row), and the rows scroll inside `.tg-scroll` with the header pinned and the Rows / pages footer always visible. The Cards view still scrolls the page.
+- Research chart: the dates under the bars were clipped on computers (axis was a fixed 52px with `overflow:hidden`); it now grows to fit.
+- Checked 1024 / 1280 / 1440 / 1920 (page height equals the window, footer in view, no sideways scroll, no console errors); phone screenshots with and without the change are pixel-identical.
+
 ### 2026-12-12 - Glass on computers, premium chart bars
 Owner: "can we go with that glass design for desktop as well" and the trend bars "look super bland". The last block of `src/desktop.css` (1024px and up only) brings over the phone's glass: the same tokens (sky accent, steel-blue/teal/violet light behind a fixed wallpaper), translucent cards with a light top edge and real blur (computers have few panels, so it's cheap), frosted top bar, search, sticky table header and menus, glass pills and lighter tiles inside cards. Dark shadows only, no glows.
 - Chart bars: lit glass columns: color brightening toward the top with a thin bright cap, a sheen down the left side (`.bar::after`), a darker seat at the base and a soft drop shadow; combo bands get a fine light divider; hover brightens a bar. Supporting stats bars are steel-blue glass; heat tiles get a faint light from above. Trends table Save stays a plain icon+text.

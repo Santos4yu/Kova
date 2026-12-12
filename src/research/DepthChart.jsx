@@ -6,6 +6,8 @@ import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { UserCheck, UserX } from "lucide-react";
 import * as api from "@/data/api";
 const SLOTS=["PG","SG","SF","PF","C"];
+// "Jalen Brunson" -> "J. Brunson" (computer layout; suffixes like Jr. stay).
+const shortName=name=>{const parts=String(name||'').split(' ');return parts.length>1?`${parts[0][0]}. ${parts.slice(1).join(' ')}`:name;};
 const injuryTag=status=>/^(out|suspended|suspension)$/i.test(status)?'OUT':/^questionable$/i.test(status)?'Q':/^doubtful$/i.test(status)?'DOUBT':/^day[- ]to[- ]day$/i.test(status)?'DTD':null;
 export function DepthChart({player,onPick,lineup=new Map(),onLineup,counts,summary,onShowChart}) {
  const teams=[...new Set([player.team,player.opp].filter(Boolean))];
@@ -30,7 +32,7 @@ export function DepthChart({player,onPick,lineup=new Map(),onLineup,counts,summa
     const own=team===player.team&&entry.id!==player.id&&onLineup;
     const mode=lineup.get(entry.id);
     const n=own&&counts?counts(entry.id):null;
-    return <td key={i} className={mode?`has-filter is-${mode}`:undefined}><div className="depth-cell"><button type="button" className={`depth-player ${entry.id===player.id?'is-selected':''}`} disabled={!roster} onClick={()=>onPick(entry.id)} aria-label={`Research ${person.name}${tag?`, ${report.status}`:''}`}><PlayerPhoto player={person} height={32}/><span><strong>{person.name}</strong>{tag&&<small className={`depth-injury injury-${tag.toLowerCase()}`} title={report.note||report.status}>{tag}</small>}</span></button>
+    return <td key={i} className={mode?`has-filter is-${mode}`:undefined}><div className="depth-cell"><button type="button" className={`depth-player ${entry.id===player.id?'is-selected':''}`} disabled={!roster} onClick={()=>onPick(entry.id)} aria-label={`Research ${person.name}${tag?`, ${report.status}`:''}`}><PlayerPhoto player={person} height={32}/><span><strong>{person.name}</strong><strong className="depth-short" aria-hidden="true">{shortName(person.name)}</strong>{tag&&<small className={`depth-injury injury-${tag.toLowerCase()}`} title={report.note||report.status}>{tag}</small>}{n&&<small className="depth-sub">{n.with} with · {n.without} without</small>}</span></button>
      {own&&<span className="depth-filters" role="group" aria-label={`Filter games by ${person.name}`}>
       <button type="button" className={`depth-filter is-without ${mode==='without'?'is-on':''}`} aria-pressed={mode==='without'} disabled={!n?.without&&mode!=='without'} title={n?.without?`Games ${person.name} sat this season: ${n.without}`:`${person.name} hasn't sat a game this season`} aria-label={`Without ${person.name} (${n?.without||0} games)`} onClick={()=>onLineup(entry.id,'without')}><UserX size={14} aria-hidden="true"/></button>
       <button type="button" className={`depth-filter is-with ${mode==='with'?'is-on':''}`} aria-pressed={mode==='with'} disabled={!n?.with&&mode!=='with'} title={`Games with ${person.name} this season: ${n?.with||0}`} aria-label={`With ${person.name} (${n?.with||0} games)`} onClick={()=>onLineup(entry.id,'with')}><UserCheck size={14} aria-hidden="true"/></button>

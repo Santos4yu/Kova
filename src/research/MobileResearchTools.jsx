@@ -17,8 +17,8 @@ export function ResearchShortcuts({ player, defenseRank, detailsRef, onTabChange
   };
   return (
     <nav className="mobile-research-tools research-shortcuts" aria-label="Research shortcuts">
-      <button type="button" disabled={!player.opp} onClick={() => jump("matchup")}><Shield size={16} aria-hidden="true" />Defense{defenseRank ? ` #${defenseRank}` : ""}</button>
-      <button type="button" disabled={!player.opp} onClick={() => jump("shooting")}><Crosshair size={16} aria-hidden="true" />Shot chart</button>
+      <button type="button" disabled={!player.opp} onClick={() => jump("matchup")} aria-label={`Defense${defenseRank ? ` rank ${defenseRank}` : ""}`}><Shield size={16} aria-hidden="true" /><span className="shortcut-word">Defense</span>{defenseRank ? <span className="shortcut-rank">#{defenseRank}</span> : null}</button>
+      <button type="button" disabled={!player.opp} onClick={() => jump("shooting")} aria-label="Shot chart"><Crosshair size={16} aria-hidden="true" /><span className="shortcut-word">Shot chart</span></button>
     </nav>
   );
 }

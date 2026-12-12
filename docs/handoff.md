@@ -56,6 +56,17 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Phone compact pass and depth chart
+Owner: "compact everything, I hate open gaps and the bad placement, also the player depth chart" (PickFinder screenshots as a density reference only; nothing copied). Phones only, in `src/mobile.css`:
+- Save and Share are icon buttons beside the injury line.
+- The line row holds the PrizePicks picker, the stepper, and Defense #rank plus Shot chart. ResearchShortcuts moved into `.line-row` in Research.jsx; it stays hidden on computers.
+- Opponent / Season / Home-away and an icon-only filter button share one row.
+- The hit-rate strip and chart sit tight under the controls, and Minutes is shorter.
+- "Back to games" is now "< Games" beside the section tabs (SideTabs.jsx).
+- Game outlook is tighter.
+- Depth chart: rows with a 30px photo and a left-aligned name. Starter and 2nd fit on screen and deeper backups are a swipe away. Sticky position letters, and a one-line swipeable injury key. Gotcha: `overflow-wrap:anywhere` inside table cells shrinks columns to one letter.
+- Research page on iPhone 13: 5107px -> 4657px. Checked at iPhone 13 and SE: no sideways scroll, no console errors.
+
 ### 2026-12-12 - Phone redesign
 Owner: "everything looks so big on the screen and cramped ... a nice redesign that looks way better, high quality colors and components". `src/mobile.css`, loaded last and only at 720px and narrower (computer layout unchanged). It uses one type scale (11 / 12.5 / 14 / 16 / 20), 4px spacing steps, 10/14px radii, flat slate surfaces and one sky accent; teal and red stay the result colors.
 - The header is a single 52px bar. The four sections moved to an app-style tab bar at the bottom (safe-area aware).

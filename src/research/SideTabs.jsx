@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { Glass, PanelHead } from "@/components/ui/Glass";
 import { Segmented } from "@/components/ui/Segmented";
@@ -32,7 +33,7 @@ export function SideTabs({ player, stat, selectedTab, onTabChange, onBack, befor
   }
   return (
     <div className="side">
-      {onBack && <button type="button" className="mobile-back-games research-action" onClick={onBack}>Back to games</button>}
+      {onBack && <button type="button" className="mobile-back-games research-action" onClick={onBack} aria-label="Back to games"><ChevronLeft size={16} aria-hidden="true" />Games</button>}
       <div className="side-tabs glass">
         <Segmented
           label="Matchup details"

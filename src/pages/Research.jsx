@@ -174,7 +174,6 @@ function PlayerResearch({ player, start, onPick }) {
             {!board && line != null && <span>{manual == null ? "Research line based on recent average" : "Custom research line"} · No posted line</span>}
           </div>}
           {line == null ? <p>{pending ? "Checking box scores…" : "No verified results for this stat."}</p> : <>
-          <ResearchShortcuts player={player} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} detailsRef={detailsRef} onTabChange={setSideTab} />
           <div className="controls">
             <FilterBar toggleRef={filterToggle} onMore={() => setFiltersOpen(open => !open)} moreOpen={filtersOpen} changed={filterCount} log={log} filters={filters} set={set} tonight={{ opp: player.opp, home: player.home }} />
             <div className="line-row">
@@ -189,6 +188,7 @@ function PlayerResearch({ player, start, onPick }) {
                   <Plus size={15} />
                 </button>
               </div>
+              <ResearchShortcuts player={player} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} detailsRef={detailsRef} onTabChange={setSideTab} />
             </div>
           </div>
           {filtersOpen && <ResearchFilterPanel

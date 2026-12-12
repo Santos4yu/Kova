@@ -205,11 +205,11 @@
   html .app .research .dvp-stat small { display: inline; white-space: nowrap; }
   html .app .research .research-side .dvp-rank, html .app .research .dvp-row b { font-size: 12.5px; }
   html .app .research-side .grade-nums b, html .app .research-side .market-spreads dd strong { font-size: 16px; }
-  html .app .research .market-predictor strong, html .app .research .market-predictor b { font-size: 20px; }
+  html .app .research .market-predictor strong, html .app .research .market-predictor b { font-size: 17px; }
   html .app .minutes-context b, html .app .minutes-summary strong { font-size: 22px; }
   html .app .minutes-summary { margin: 4px 0 18px; font-size: 12.5px; }
   html .app .minutes-series { grid-template-columns: repeat(var(--game-count), minmax(26px, 1fr)); column-gap: 4px; }
-  html .app .minutes-plot { height: 84px; }
+  html .app .minutes-plot { height: 64px; }
   html .app .minutes-bar { width: min(80%, 30px); border-radius: 5px 5px 0 0; background: #7f9fc4; }
   html .app .research .minutes-bar span, html .app .minutes-bar span { font-size: 10.5px; }
   html .app .research .minutes-date, html .app .minutes-date { font-size: 9px; padding: 5px 0 0; letter-spacing: -0.03em; }
@@ -358,4 +358,118 @@
     background: rgba(26, 29, 36, 0.82); border: 1px solid rgba(255, 255, 255, 0.12);
     -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   }
+}
+
+/* Compact pass (owner, Dec 12: "compact everything, I hate open gaps and
+   the bad placement, also the player depth chart"). Phones only. */
+@media (max-width: 720px) {
+  html .app .page { gap: 10px; }
+  html .app .research .research-main, html .app .research .research-side { gap: 10px; }
+
+  /* Player header: Save / Share as icon buttons beside the injury line. */
+  html .app .research .research-hero { padding-bottom: 8px; }
+  html .app .research .research-utilities { padding-top: 8px; gap: 6px; }
+  html .app .research .research-actions .research-action {
+    width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; justify-content: center; font-size: 0; border-radius: 10px;
+  }
+  html .app .research .research-actions .research-action svg { width: 16px; height: 16px; margin: 0; }
+  html .app .research .player-status { font-size: 12px; }
+  html .app .research .chips { margin-bottom: 10px; }
+
+  /* Controls: the line row, then one row of dropdowns ending in a filter icon. */
+  html .app .research .panel-main .research-shortcuts { margin-bottom: 8px; }
+  html .app .research .research-shortcuts button { height: 32px; min-height: 32px; font-size: 12px; }
+  html .app .research .controls { gap: 6px; margin-bottom: 6px; }
+  html .app .research .controls .filters { flex-wrap: nowrap; }
+  html .app .research .controls .filters > .fbtn { flex: 1 1 0; min-width: 0; padding-inline: 8px; font-size: 12px; gap: 4px; justify-content: space-between; }
+  html .app .research .controls .filters > .fbtn svg { width: 14px; height: 14px; flex: none; }
+  html .app .research .controls .filters > .filter-toggle {
+    flex: 0 0 38px; width: 38px; padding: 0; justify-content: center; font-size: 0; gap: 0;
+  }
+  html .app .research .controls .filters > .filter-toggle .filter-count { font-size: 11px; margin-left: 3px; }
+  html .app .research .controls .filters > .filter-toggle svg { width: 16px; height: 16px; }
+
+  /* Hit rate strip and chart sit tight under the controls. */
+  html .app .research .chart-overview { padding: 0 0 4px; gap: 6px; }
+  html .app .research .chart-overview .windows { margin-top: 4px; }
+  html .app .research .chart-average-row { padding: 2px 0 2px; font-size: 12px; }
+  html .app .research .chart { margin-top: 0; padding-top: 4px; }
+
+  /* Minutes: average beside the title, bars right under it. */
+  html .app .minutes-panel .panel-head { margin-bottom: 2px; }
+  html .app .minutes-summary { margin: 0 0 16px; }
+  html .app .minutes-summary strong { font-size: 20px; }
+  /* Game outlook: headings and numbers closer together. */
+  html .app .matchup-market .panel-head { margin-bottom: 6px; }
+  html .app .matchup-market h3 { font-size: 11.5px; margin: 0 0 6px; }
+  html .app .market-projections strong { font-size: 17px; }
+  html .app .market-projections span { font-size: 11px; }
+  html .app .market-split { margin-top: 6px; height: 5px; }
+  html .app .research .market-spreads { margin-top: 10px; padding-top: 10px; }
+  html .app .market-spreads dd strong, html .app .research-side .market-spreads dd strong { font-size: 16px; }
+
+  /* "Games" sits beside the section tabs instead of on its own row. */
+  html .app .research .side { display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  html .app .research .side > .mobile-back-games {
+    flex: none; align-self: stretch; height: auto; min-height: 38px; padding: 0 10px 0 6px; gap: 2px; font-size: 12px; border-radius: 12px;
+  }
+  html .app .research .side > .side-tabs { flex: 1 1 0; min-width: 0; }
+  html .app .research .side > .side-body { flex: 1 1 100%; min-width: 0; }
+  html .app .research .side-tabs .seg-btn { padding: 0 4px; font-size: 12px; }
+
+  /* Panel insides: less air between rows and sections. */
+  html .app .research .research-side .dvp-row { padding-block: 7px; }
+  html .app .summary-section { margin-top: 12px; }
+  html .app .research .market-predictor, html .app .research .market-spreads { padding-top: 8px; margin-top: 8px; }
+
+  /* Depth chart: one tight row per position, photo beside a left-aligned
+     name, starter and 2nd on screen and deeper backups a swipe away. */
+  html .app .depth-chart .panel-head { margin-bottom: 6px; }
+  html .app .depth-meta { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; font-size: 10.5px; line-height: 1.4; color: var(--mute); }
+  html .app .depth-meta > span { min-width: 0; max-width: 100%; }
+  html .app .depth-key { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; align-items: center; white-space: nowrap; }
+  html .app .depth-key b { font-size: 9px; padding: 1px 4px; margin-left: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+  html .app .depth-key b:first-child { margin-left: 0; }
+  html .app .depth-scroll { margin: 0 -14px; padding: 0 14px; border: 0; border-radius: 0; overflow-x: auto; scrollbar-width: none; }
+  html .app .depth-table { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 12px; }
+  html .app .depth-table th { background: transparent; }
+  html .app .depth-table thead th { font-size: 9.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); text-align: left; padding: 0 8px 6px; white-space: nowrap; }
+  html .app .depth-table thead th:first-child { padding-left: 0; }
+  html .app .depth-table :is(tbody th, td) { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  html .app .depth-table tbody tr:nth-child(odd) td { background: transparent; }
+  html .app .depth-table tbody th { width: 30px; min-width: 30px; padding: 0 2px 0 0; font-size: 11px; font-weight: 700; color: var(--dim); text-align: left; position: sticky; left: 0; z-index: 2; background: #1a1d23; }
+  html .app .depth-table td { min-width: 146px; width: 146px; padding: 3px 2px; vertical-align: middle; }
+  html .app .depth-player {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 4px 6px; border-radius: 10px; border: 0;
+    text-align: left; background: transparent;
+  }
+  html .app .depth-player.is-selected { background: rgba(143, 188, 255, 0.14); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  html .app .depth-player .photo { flex: none; width: 30px !important; height: 30px !important; border-radius: 50%; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+  html .app .depth-player .photo img { width: 100%; height: 100%; object-fit: cover; }
+  html .app .depth-player > span:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  html .app .depth-player strong { display: block; max-width: 100px; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text); white-space: normal; overflow-wrap: normal; word-break: normal; }
+  html .app .depth-player.is-selected strong { color: var(--accent); }
+  html .app .depth-injury { margin-top: 0; font-size: 8.5px; padding: 1px 4px; border-radius: 4px; }
+  html .app .depth-missing { text-align: left; padding-left: 8px; }
+
+  /* Players to watch: a tight list. */
+  html .app .watch { gap: 4px; }
+  html .app .watch-item { padding: 6px 8px; gap: 10px; min-height: 0; }
+}
+
+/* The line row on phones: line picker, stepper, then Defense and Shot chart
+   as compact buttons, one row instead of two. */
+@media (max-width: 720px) {
+  html .app .research .controls .line-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; }
+  html .app .research .controls .line-row > :first-child { flex: 1 1 auto; min-width: 0; }
+  html .app .research .controls .line-row > .stepper { flex: none; }
+  html .app .research .line-row .research-shortcuts { display: flex; flex: none; gap: 6px; margin: 0; grid-template-columns: none; }
+  html .app .research .line-row .research-shortcuts button {
+    height: 34px; min-height: 34px; padding: 0 9px; gap: 4px; font-size: 12.5px; font-weight: 650; border-radius: var(--radius-control);
+  }
+  html .app .research .line-row .research-shortcuts .shortcut-word { display: none; }
+  html .app .research .line-row .research-shortcuts button:last-child { width: 34px; padding: 0; justify-content: center; }
+}
+@media (min-width: 721px) {
+  .app .research .line-row .research-shortcuts { display: none; }
 }

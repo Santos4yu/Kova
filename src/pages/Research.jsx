@@ -26,6 +26,11 @@ import { ShareResearch } from "@/components/ui/ShareResearch";
 import { PlayerStatus } from "@/components/ui/PlayerStatus";
 import { MinutesContext } from "@/research/MinutesContext";
 import { ResearchFilterPanel, ResearchShortcuts } from "@/research/MobileResearchTools";
+import { DeskStatTabs, FiltersButton, GameLog, GameOdds, GameOutlook, SideTiles, SupportingStats, WithoutPlayers } from "@/research/Desk";
+import { DefenseVsPosition, Injuries, OffenseVsDefense } from "@/research/Matchup";
+import { Dropdown } from "@/components/ui/Dropdown";
+import { TeamLogo } from "@/components/ui/TeamLogo";
+import { cn } from "@/lib/utils";
 
 const median = (list) => {
   if (!list.length) return 0;
@@ -71,6 +76,7 @@ function PlayerResearch({ player, start, onPick }) {
   const pending = info.period && requested.some(g => !periods[g.id]);
   const [win, setWin] = useState("l10");
   const [sideTab, setSideTab] = useState("matchup");
+  const [deskTab, setDeskTab] = useState("matchup");
   const overviewRef = useRef(null);
   const detailsRef = useRef(null);
   const names = useMemo(() => [...new Set(log.flatMap((g) => g.without))], [log]);
@@ -193,6 +199,103 @@ function PlayerResearch({ player, start, onPick }) {
     count: item.available ? log.filter((game) => passes(game, { ...filters, [item.key]: true }, target) && [...active].every((name) => game.without.includes(name)) && lineupPass(game)).length : null,
     onClick: () => set(item.key, !filters[item.key]),
   })) });
+
+  if (desktop) {
+    const pct = shown.length ? Math.round((hits / shown.length) * 100) : null;
+    const opps = [...new Set(log.map((g) => g.opp))].sort((a, b) => (a === player.opp ? -1 : b === player.opp ? 1 : a.localeCompare(b)));
+    const count = (test) => log.filter(test).length;
+    const seasonNames = { all: "All games", reg: "Regular season", pre: "Preseason", post: "Postseason" };
+    const minutes25 = filters.minutes[0] === 25 && filters.minutes[1] === 48;
+    const venue = player.opp ? (player.home ? "home" : "away") : null;
+    const hasMinutes = log.some((g) => Number.isFinite(g.min) && g.min > 0);
+    const [where, ...when] = player.next.split(" · ");
+    const panel = !player.opp ? <Glass className="panel"><PanelHead title="Matchup" /><p className="empty">No upcoming matchup is available yet.</p></Glass>
+      : deskTab === "matchup" ? <>{!info.research && <GradeCard compact grade={gradeProp(player, stat, line)} unit={info.short} />}<GameOutlook player={player} /></>
+      : deskTab === "shooting" ? <ShotChart playerId={player.id} opp={player.opp} />
+      : deskTab === "defense" ? <><DefenseVsPosition key={api.defensePosition(player, stat)} opp={player.opp} pos={api.defensePosition(player, stat)} stat={stat} /><OffenseVsDefense team={player.team} opp={player.opp} /></>
+      : deskTab === "similar" && !info.research ? <StartersVs player={player} stat={stat} />
+      : deskTab === "injuries" ? <Injuries team={player.team} opp={player.opp} />
+      : deskTab === "odds" ? <GameOdds player={player} />
+      : <GameOutlook player={player} />;
+    return (
+      <div className="dk-research">
+        <div className="dk-main">
+          <section className="dk-card dk-top" ref={overviewRef}>
+            <header className="dk-head">
+              <PlayerPhoto player={player} height={64} className="dk-photo" />
+              <div className="dk-id">
+                <h1>{player.name} <small>{player.pos}{player.jersey ? ` · #${player.jersey}` : ""}</small></h1>
+                <p className="dk-game">
+                  <TeamLogo abbr={player.team} league={player.league} size={16} />{player.team}
+                  {player.opp ? <><span>{where.startsWith("@") ? "@" : "vs"}</span><TeamLogo abbr={player.opp} league={player.league} size={16} />{player.opp}<span className="dk-dot">·</span>{when.join(" · ")}</> : <span>{player.next}</span>}
+                  <PlayerStatus player={player} compact />
+                </p>
+              </div>
+              <div className="dk-head-end">
+                {line != null && <div className="dk-line">
+                  <LineDropdown board={board} line={line} onPick={setLine} values={values} />
+                  <div className="stepper c-line" aria-label="Line">
+                    <button type="button" aria-label="Lower the line" onClick={() => setLine(Math.max(0.5, line - 1))}><Minus size={14} /></button>
+                    <output>{line}</output>
+                    <button type="button" aria-label="Raise the line" onClick={() => setLine(line + 1)}><Plus size={14} /></button>
+                  </div>
+                </div>}
+                {line != null && <><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></>}
+              </div>
+            </header>
+            <DeskStatTabs player={player} value={stat} onChange={pickStat} />
+            {info.research && <div className="stat-source" role="status">
+              {info.period && <span>ESPN play-by-play · {shown.length} of {windowGames[win].length} games verified{pending ? " · Checking games…" : ""} · Minutes are full game</span>}
+              {stat === "fantasy" && <span>PrizePicks scoring · PTS + 1.2 REB + 1.5 AST + 3 STL + 3 BLK - TO</span>}
+              {!board && line != null && <span>{manual == null ? "Research line based on recent average" : "Custom research line"} · No posted line</span>}
+            </div>}
+            {line == null ? <p className="empty">{pending ? "Checking box scores…" : "No verified results for this stat."}</p> : <>
+              <div className="dk-filters">
+                <FiltersButton toggleRef={filterToggle} open={filtersOpen} changed={filterCount} onClick={() => setFiltersOpen((o) => !o)} />
+                <Dropdown label="Opponent" value={filters.opp} onChange={(v) => set("opp", v)} active={filters.opp !== "all"} display={filters.opp === "all" ? "Opponent" : `vs ${filters.opp}`}
+                  options={[{ value: "all", label: "All opponents", count: log.length }, ...opps.map((o) => ({ value: o, label: `vs ${o}`, tag: o === player.opp ? "Tonight" : null, count: count((g) => g.opp === o) }))]} />
+                <Dropdown label="Splits" value={filters.where} onChange={(v) => set("where", v)} active={filters.where !== "all"} display={filters.where === "all" ? "Splits" : filters.where === "home" ? "Home" : "Away"}
+                  options={[{ value: "all", label: "Home and away", count: log.length }, { value: "home", label: "Home", tag: venue === "home" ? "Tonight" : null, count: count((g) => g.home) }, { value: "away", label: "Away", tag: venue === "away" ? "Tonight" : null, count: count((g) => !g.home) }]} />
+                <Dropdown label="Season" value={filters.season} onChange={(v) => set("season", v)} active={filters.season !== "all"} display={filters.season === "all" ? "Season" : seasonNames[filters.season]}
+                  options={["all", "reg", "pre", "post"].map((v) => { const n = v === "all" ? log.length : count((g) => g.type === v); return { value: v, label: seasonNames[v], count: n, disabled: v !== "all" && !n }; })} />
+                <WithoutPlayers groups={groups} active={active} onToggle={toggle} />
+                <span className="dk-quick" role="group" aria-label="Quick filters">
+                  {venue && <button type="button" aria-pressed={filters.where === venue} className={cn(filters.where === venue && "is-on")} onClick={() => set("where", filters.where === venue ? "all" : venue)}>{venue === "home" ? "Home" : "Away"}</button>}
+                  {hasMinutes && <button type="button" aria-pressed={minutes25} className={cn(minutes25 && "is-on")} onClick={() => set("minutes", minutes25 ? [0, 48] : [25, 48])}>Minutes 25+</button>}
+                </span>
+              </div>
+              {lineupChips}
+              {filtersOpen && <ResearchFilterPanel
+                stat={stat} line={line} target={target} pool={pool.filter(available)} log={verified} filters={filters} set={set}
+                groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} canMatch={Boolean(player.opp)}
+                onReset={reset} changed={filtered} onClose={() => { setFiltersOpen(false); filterToggle.current?.focus(); }}
+              />}
+              <div className="dk-summary">
+                <div className="dk-summary-main">
+                  <span>{label === "season" ? "Season" : label}</span>
+                  <strong className={pct == null ? "" : pct >= 60 ? "good" : pct <= 40 ? "bad" : ""}>{pct == null ? "—" : `${pct}%`}</strong>
+                  <small>{hits} of {shown.length} · Avg <b>{shown.length ? avg(values).toFixed(1) : "—"}</b> · Median <b>{shown.length ? median(values) : "—"}</b></small>
+                </div>
+                <WindowCards windows={windows} value={win} onChange={setWin} />
+              </div>
+              <TrendChart key={stat} games={shown} stat={stat} line={line} league={player.league} player={player} tonight={win === "h2h" ? null : tonight} height={300} />
+            </>}
+          </section>
+          {line != null && <SupportingStats shown={shown} label={label} league={player.league} />}
+          <DepthChart key={`${player.team}:${player.opp}`} player={player} onPick={onPick}
+            lineup={lineup} onLineup={pickLineup} counts={lineupCounts}
+            summary={lineup.size ? { games: shown.length, hits, label, line, stat: info.short } : null}
+            onShowChart={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })} />
+          {line != null && <GameLog games={pool.filter(available)} stat={stat} line={line} league={player.league} />}
+        </div>
+        <aside className="dk-side" aria-label="Matchup research">
+          <div className="dk-lm"><LineMoves board={board} statLabel={info.label} /></div>
+          {player.opp && <SideTiles value={deskTab} onChange={setDeskTab} hidden={info.research ? ["similar"] : []} />}
+          <div className="dk-panel">{panel}</div>
+        </aside>
+      </div>
+    );
+  }
 
   return (
     <div className="research">

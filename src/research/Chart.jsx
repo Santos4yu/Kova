@@ -22,7 +22,7 @@ const sizeFor = (n) => (n <= 6 ? { gap: 12, bar: 230, wide: true } : n <= 10 ? {
 // assists). The area over the line is washed green and under it red;
 // tonight's game waits at the end as a dashed slot. Bars grow in when the
 // page opens and glide when the stat, window or line changes.
-export function TrendChart({ games, stat, line, tonight, league = "NBA", player }) {
+export function TrendChart({ games, stat, line, tonight, league = "NBA", player, height }) {
   const [tall, setTall] = useState(() => matchMedia("(min-height: 950px)").matches);
   useEffect(() => {
     const media = matchMedia("(min-height: 950px)");
@@ -37,7 +37,7 @@ export function TrendChart({ games, stat, line, tonight, league = "NBA", player 
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const HEIGHT = phone ? 194 : tall ? 276 : 204;
+  const HEIGHT = height || (phone ? 194 : tall ? 276 : 204);
   const PLOT = HEIGHT - 22;
   const reduce = useReducedMotion();
   const [picked, setPicked] = useState(null);

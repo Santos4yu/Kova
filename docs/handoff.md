@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Dock, take 2: small and lightly frosted
+Owner: the dock looked "solid"; they want it "a lot smaller so it's not in the way", with "a nice frost but minimal frost". The phone dock is now a centered capsule that fits its content (~265px x 48px): background rgba(255,255,255,.07), blur(9px) saturate(160%), a thin light edge and a soft shadow. The open tab is a 16% white pill with icon and name; the others are 46px icon buttons. Page bottom padding is 72px plus the safe area. Don't make it opaque again.
+
 ### 2026-12-12 - Shortcut buttons beside Save / Share
 Owner asked for small buttons in the empty spot beside Save / Share for the depth chart and comparable starters. Research.jsx's research-actions now starts with two 34px icon buttons: ListOrdered goes to .depth-chart, and Users goes to .sv (Comparable starters). The Users button switches to the Matchup tab first and retries for up to 30 frames until the panel renders; it shows only with an opponent and a non-research stat, like the panel itself. scroll-margin-top 72px keeps targets below the pinned header. Checked at iPhone 13 and SE: both land at 72px, no errors.
 

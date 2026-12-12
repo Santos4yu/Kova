@@ -252,3 +252,119 @@
   .dk-head-end { width: 100%; justify-content: flex-start; }
   .dk-tile { font-size: 11px; padding: 8px 2px 7px; }
 }
+
+/* Glass on computers too (owner, Dec 12: "can we go with that glass design
+   for desktop as well"). Same tokens and light as the phone (mobile.css):
+   translucent panels with a light top edge over a fixed, lit background.
+   Computers have few panels, so the cards get real blur. Dark shadows only;
+   no glows. */
+@media (min-width: 1024px) {
+  :root, :root[data-palette], :root[data-palette="graphite"] {
+    --base: #07080b;
+    --panel: rgba(255, 255, 255, 0.045);
+    --panel-hi: rgba(255, 255, 255, 0.10);
+    --float: rgba(28, 31, 38, 0.92);
+    --bar: rgba(13, 15, 20, 0.72);
+    --stroke: rgba(255, 255, 255, 0.11);
+    --tile: rgba(255, 255, 255, 0.06);
+    --tile-2: rgba(255, 255, 255, 0.09);
+    --tile-3: rgba(255, 255, 255, 0.15);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.055) 40%, rgba(255, 255, 255, 0.03) 100%);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+    --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    --frost: blur(22px) saturate(160%);
+    --text: #f1f3f6;
+    --dim: #a9b0bb;
+    --mute: #7a828e;
+    --accent: #8fbcff;
+    --accent-soft: rgba(143, 188, 255, 0.14);
+    --accent-line: rgba(143, 188, 255, 0.34);
+    --hit: #3ccf91; --hit-hi: #3ccf91; --hit-lo: #23a873;
+    --miss: #f26d6d; --miss-hi: #f26d6d; --miss-lo: #cf4f55;
+    --warm: #f0b847;
+  }
+  html body { background: var(--base); }
+  html .app .wallpaper {
+    background:
+      radial-gradient(60% 50% at 12% -8%, rgba(118, 156, 220, 0.40), transparent 72%),
+      radial-gradient(45% 45% at 102% 38%, rgba(52, 160, 148, 0.22), transparent 72%),
+      radial-gradient(55% 50% at 30% 108%, rgba(120, 96, 190, 0.24), transparent 72%),
+      linear-gradient(180deg, #0d1016 0%, #08090c 65%) !important;
+  }
+  html .app .wallpaper::before, html .app .wallpaper::after { display: none !important; }
+
+  /* Frame: frosted top bar and search. */
+  html .app .topbar { background: var(--bar); border-bottom: 1px solid var(--stroke); -webkit-backdrop-filter: var(--frost) !important; backdrop-filter: var(--frost) !important; }
+  html .app .page-player-search .search-field { background: var(--glass); border: 1px solid var(--stroke); box-shadow: var(--glass-edge); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+  html .app .workspace-nav .xtab.is-on .xtab-fill, html .app .workspace-nav .xtab-fill {
+    background: linear-gradient(180deg, rgba(143, 188, 255, 0.22), rgba(143, 188, 255, 0.10)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px var(--accent-line);
+  }
+
+  /* Cards and panels. */
+  html .app :is(.dk-card, .tg, .glass, .panel, .dk-research .panel) {
+    background: var(--glass) !important; border: 1px solid var(--stroke) !important; box-shadow: var(--glass-edge), var(--glass-shadow) !important;
+    -webkit-backdrop-filter: var(--frost) !important; backdrop-filter: var(--frost) !important;
+  }
+  html .app :is(.panel .panel, .glass .glass, .dk-card .panel, .panel .glass) {
+    background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  html .app .tg thead th { background: rgba(22, 25, 32, 0.82); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+  html .app .tg { overflow: clip; }
+  html .app .tg thead th:first-child, html .app .tg thead th:last-child { border-radius: 0; }
+
+  /* Small parts: glass pills, lighter tiles inside the glass. */
+  html .app :is(.fbtn, .btn, .research-action, .stepper, .pp-chip, .dk-quick button, .tg-per select, .game-strip button) {
+    background: rgba(255, 255, 255, 0.065); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  html .app :is(.fbtn.is-active, .dk-quick button.is-on, .game-strip button[aria-pressed="true"], .dk-stat.is-on, .dk-tile.is-on, .dk-support-tabs button.is-on, .dk-summary .window.is-on) {
+    background: linear-gradient(180deg, rgba(143, 188, 255, 0.24), rgba(143, 188, 255, 0.11)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px var(--accent-line) !important; border-color: transparent !important; color: var(--text);
+  }
+  html .app :is(.dk-tile, .dk-support-tabs button, .dk-summary .window, .dk-periods, .grade-nums > div, .lm-now > div, .lm-row, .dk-spread-cell) {
+    background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+  html .app .dk-periods button.is-on, html .app :is(.seg-pill) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.11)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+  html .app :is(.seg, .side-tabs) { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+  html .app .photo { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+
+  /* Menus: frosted, nearly solid so the page never reads through. */
+  html body :is(.pop, .dropdown-pop, .search-pop, .account-pop) {
+    background: linear-gradient(160deg, rgba(52, 57, 70, 0.94) 0%, rgba(31, 34, 43, 0.96) 50%, rgba(22, 25, 31, 0.97) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.13) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important; backdrop-filter: blur(26px) saturate(180%) !important;
+  }
+  html body .pop-item.is-on { background: rgba(143, 188, 255, 0.12); box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+  /* ---- Chart bars, finished: lit glass columns. A deep color that brightens
+     toward the top, a thin bright cap, a soft sheen down the left side and a
+     dark seat at the base, so each bar reads as a solid object instead of a
+     flat block. Combo parts stay as darker bands inside. */
+  html .app .chart .bar {
+    border-radius: 9px 9px 4px 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -10px 14px -8px rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+  html .app .chart .bar.is-hit { background: linear-gradient(180deg, #7ff5bf 0%, #3fd896 18%, #24b574 70%, #1a9561 100%); }
+  html .app .chart .bar.is-miss { background: linear-gradient(180deg, #ff9d9d 0%, #f26d6d 18%, #d4505a 70%, #b23e49 100%); }
+  html .app .chart .bar::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 22%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, 0.10) 100%);
+  }
+  html .app .chart .seg-part { border-top: 1px solid rgba(255, 255, 255, 0.18); }
+  html .app .chart .bar-val { font-weight: 750; letter-spacing: -0.01em; }
+  html .app .chart .bar-col:hover .bar { filter: brightness(1.08); }
+  html .app .chart .chart-wash-over { background: linear-gradient(to top, rgba(60, 207, 145, 0.10), rgba(60, 207, 145, 0)); }
+  html .app .chart .chart-wash-under { background: linear-gradient(to bottom, rgba(242, 109, 109, 0.09), rgba(242, 109, 109, 0.02)); }
+  /* Supporting stats: steel-blue glass. */
+  html .app .dk-bar {
+    background: linear-gradient(180deg, #b3d0f5 0%, #84a9db 25%, #5f83b8 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+  html .app .dk-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%); }
+  /* Heat tiles get the same light from above. */
+  html .app .tg td.tg-heat:not(.tg-heat-none) { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%); }
+}
+@media (min-width: 1024px) {
+  html .app .tg-save .research-action { background: transparent; box-shadow: none; }
+}

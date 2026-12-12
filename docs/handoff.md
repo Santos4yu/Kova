@@ -56,6 +56,15 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Trends cards redesigned
+Owner: "complete trends redesign, compact, with the information we need ... player well visible, clear picture and badges". TrendCard (Trends.jsx) is now `.tcard`, styled in mobile.css for all widths:
+- Top row: a 66x58 rounded photo (full-size ESPN headshot, team-color glow) with a team logo badge on its corner; then name with any injury tag as a small amber or red pill, "O line Stat", and the game; then on the right the big L10 record (green 70%+, red 40%-), the mini chart and "N straight" when 3+.
+- One badge row: Score (tone color), L5 %, the defense matchup (soft green / average amber / tough red), and an icon-only Save at the end.
+- The write-up is clamped to two lines.
+- The minutes average left the card (it truncated); it's in the game line's tooltip and on Research.
+- The Trends controls block is tighter on phones. Computers get an auto-fill grid of 340px+ cards.
+- Measured: 104 cards average 169px on iPhone 13 (old 223px). No sideways scroll at iPhone 13 / SE, no console errors, desktop grid checked.
+
 ### 2026-12-12 - Header buttons stay on one line
 Owner (upset): on their phone the four buttons wrapped onto their own row under the injury line and made the header taller. On phones the utilities row is now nowrap: four 30px icon buttons (depth chart, starters, save, share) sit right of the injury text, which shortens with an ellipsis. Checked at iPhone SE, 13 and 15 Pro Max: row 39px, same line, no sideways scroll. Never let header rows wrap or grow.
 

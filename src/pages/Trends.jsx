@@ -1,7 +1,7 @@
-import { ChevronRight, Shield, SlidersHorizontal, X } from "lucide-react";
+import { Shield, SlidersHorizontal, X } from "lucide-react";
 import { memo, useRef, useState, useSyncExternalStore } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
-import { GradeChip } from "@/research/Grade";
+import { TeamLogo } from "@/components/ui/TeamLogo";
 import { shotRank } from "@/research/ShotChart";
 import { gradeProp } from "@/lib/model";
 import { Glass } from "@/components/ui/Glass";
@@ -71,52 +71,52 @@ function Chips({ options, value, onChange }) {
   );
 }
 
+// A trend: the player large and clear (photo with his team's logo), the prop,
+// his record against the line with the last ten as bars, then one row of
+// badges (Kova score, last 5, streak, the matchup, his status) and two lines
+// of why. Compact on purpose (owner, Dec 12: "complete trends redesign,
+// compact, with the information we need ... player well visible, clear
+// picture and badges").
 const TrendCard = memo(function TrendCard({row,onOpen}) {
   const p = api.player(row.id);
   const l5 = rate(row.hits.slice(0, 5));
   const l10 = rate(row.hits);
+  const made = row.hits.filter(Boolean).length;
   const label = STAT_NAMES[row.stat] || statByKey(row.stat).label;
   const defenseTone = row.mrank >= 21 ? "soft" : row.mrank <= 10 ? "tough" : "average";
   const defenseText = { soft: "Soft", tough: "Tough", average: "Average" }[defenseTone];
   const { reason, recentGames, minutes } = row;
+  const avgMin = minutes.length ? (minutes.reduce((sum, game) => sum + game.min, 0) / minutes.length).toFixed(1) : null;
   return (
-    <article className="trend" style={{backdropFilter:"none",WebkitBackdropFilter:"none"}} key={`${row.id}-${row.stat}`}>
-      <button type="button" className="trend-open" aria-label={`Open ${p.name} ${label}`} onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })} />
-      <PlayerPhoto player={p} height={44} />
-      <span className="trend-who">
-        <strong>{p.name}</strong>
-        <small>
-          <b>O {row.line}</b>
-          {label}
-          <span className="trend-game">{p.next}</span>
-          <span className="trend-minutes">{minutes.length ? `${(minutes.reduce((sum, game) => sum + game.min, 0) / minutes.length).toFixed(1)} MIN · last ${minutes.length}` : ""}<PlayerStatus player={p} compact /></span>
-        </small>
-        {row.mrank != null && <span className="trend-badges">
-          <span className={`trend-defense-badge is-${defenseTone}`} title={`Season defense vs ${row.defensePos} · #1 allows the most`}>
-            <Shield aria-hidden="true" size={12} />
-            <span>{p.opp} · {defenseText} #{easyRank(row.mrank)} vs {row.defensePos}</span>
-          </span>
-        </span>}
-      </span>
-      <span className="trend-grade">
-        <small>Kova score</small>
-        {row.grade ? <GradeChip grade={row.grade} /> : <span aria-label="Score unavailable">—</span>}
-      </span>
-      <span className="trend-rate">
-        <b className={tone(l5)}>{l5}%</b>
-        <small>Last 5 · {row.hits.slice(0, 5).filter(Boolean).length}/5</small>
-      </span>
-      <span className="trend-rate">
-        <b>{row.hits.filter(Boolean).length}<em>/{row.hits.length}</em></b>
-        <small>Last {row.hits.length}{row.streak >= 3 ? ` · ${row.streak} straight` : ""}</small>
-      </span>
-      <span className="trend-dots"><MiniChart games={recentGames} stat={row.stat} line={row.line} /></span>
-      <ChevronRight size={16} className="trend-go" />
-      {reason && <span className="trend-reason">{reason}</span>}
-      <div className="trend-actions"><SaveProp player={p} stat={row.stat} line={row.line} /></div>
+    <article className="tcard" key={`${row.id}-${row.stat}`}>
+      <button type="button" className="tcard-open" aria-label={`Open ${p.name} ${label}`} onClick={() => onOpen(row.id, { stat: row.stat, line: row.line })} />
+      <div className="tcard-top">
+        <span className="tcard-photo">
+          <PlayerPhoto player={p} height={58} />
+          <span className="tcard-team" aria-hidden="true"><TeamLogo abbr={p.team} league={p.league} size={16} /></span>
+        </span>
+        <span className="tcard-who">
+          <span className="tcard-name"><strong>{p.name}</strong><PlayerStatus player={p} compact /></span>
+          <span className="tcard-prop"><b>O {row.line}</b> {label}</span>
+          <small title={avgMin ? `${avgMin} minutes a game, last ${minutes.length}` : undefined}>{p.next}</small>
+        </span>
+        <span className="tcard-record">
+          <b className={tone(l10)}>{made}<em>/{row.hits.length}</em></b>
+          <span className="tcard-bars"><MiniChart games={recentGames} stat={row.stat} line={row.line} /></span>
+          {row.streak >= 3 ? <small className="tcard-streak"><b>{row.streak}</b> straight</small> : null}
+        </span>
+      </div>
+      <div className="tcard-badges">
+        {row.grade ? <span className={cn("tbadge tbadge-score", `tone-${row.grade.tone}`)} title={row.grade.label}>Score <b>{row.grade.score}</b></span> : null}
+        <span className={cn("tbadge", tone(l5))}>L5 <b>{l5}%</b></span>
+        {row.mrank != null ? <span className={`tbadge tbadge-def is-${defenseTone}`} title={`Season defense vs ${row.defensePos} · #1 allows the most`}>
+          <Shield aria-hidden="true" size={11} />{p.opp} {defenseText} #{easyRank(row.mrank)} vs {row.defensePos}
+        </span> : null}
+        <span className="tcard-save"><SaveProp player={p} stat={row.stat} line={row.line} /></span>
+      </div>
+      {reason ? <p className="tcard-note">{reason}</p> : null}
     </article>
   );
-
 });
 
 

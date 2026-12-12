@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Frosted menus
+Owner: dropdowns were "fully clear"; make them "like a frost". On phones every popup (dropdowns, search results, account menu, bottom sheets; they render in a portal on <body>) is a near-solid frosted panel: a 95-98% opaque slate gradient, a light top edge, blur and a deep shadow. The selected row has a soft blue frame. The older `:root[data-palette] .pop` rules (background from --panel-hi, now translucent) made them see-through.
+
 ### 2026-12-12 - Phone compact pass and depth chart
 Owner: "compact everything, I hate open gaps and the bad placement, also the player depth chart" (PickFinder screenshots as a density reference only; nothing copied). Phones only, in `src/mobile.css`:
 - Save and Share are icon buttons beside the injury line.

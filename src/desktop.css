@@ -440,3 +440,39 @@ html .app .depth-player .depth-short, html .app .depth-player .depth-sub { displ
 @media (min-width: 1024px) {
   html .app .tg thead th { background: #161920; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Trends hit rates as glass chips (owner, Dec 12: the full-cell blocks
+   "looks like just a column from google sheets ... why do the colors just
+   look like green blocks"). Each window is its own rounded chip with room
+   around it: a soft tint of the result color, the % in that color, x/n
+   under it and a thin bar filled to the rate. The Kova score is a small
+   ring. Lighter row lines. */
+@media (min-width: 1024px) {
+  html .app .tg td.tg-heat { border-left: 0; background: none !important; background-image: none !important; padding: 0 3px; }
+  html .app .tg tbody tr:hover > td.tg-heat { background: var(--tile) !important; }
+  html .app .tg tbody :is(th, td) { border-bottom-color: rgba(255, 255, 255, 0.045); }
+  .tg-chip {
+    --c: #8a93a3; --a: 10%;
+    display: grid; justify-items: center; align-content: center; row-gap: 1px; height: 50px; border-radius: 12px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) calc(var(--a) + 6%), transparent), color-mix(in srgb, var(--c) calc(var(--a) - 4%), transparent));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 0 1px color-mix(in srgb, var(--c) calc(var(--a) + 12%), transparent);
+  }
+  html .app .tg .tg-chip strong { font-size: 15px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; color: color-mix(in srgb, var(--c) 72%, #fff); }
+  html .app .tg .tg-chip small { margin: 0; font-size: 10px; line-height: 1.2; color: var(--mute); font-weight: 600; }
+  .tg-meter { display: block; width: 58%; height: 3px; margin-top: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .tg-meter b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, transparent), var(--c)); }
+  html .app .tg .tg-chip.tg-heat-5 { --c: #3ccf91; --a: 18%; background-color: transparent; }
+  html .app .tg .tg-chip.tg-heat-4 { --c: #3ccf91; --a: 12%; background-color: transparent; }
+  html .app .tg .tg-chip.tg-heat-3 { --c: #8fd9a8; --a: 8%; background-color: transparent; }
+  html .app .tg .tg-chip.tg-heat-2 { --c: #f0b847; --a: 8%; background-color: transparent; }
+  html .app .tg .tg-chip.tg-heat-1 { --c: #f28b6d; --a: 9%; background-color: transparent; }
+  html .app .tg .tg-chip.tg-heat-0 { --c: #f26d6d; --a: 13%; background-color: transparent; }
+  .tg-chip-none { display: grid; place-items: center; height: 50px; border-radius: 12px; color: var(--mute); background: rgba(255, 255, 255, 0.025); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+
+  .tg-ring { position: relative; display: inline-grid; place-items: center; width: 38px; height: 38px; }
+  .tg-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tg-ring circle { fill: none; stroke-width: 3.2; }
+  .tg-ring-track { stroke: rgba(255, 255, 255, 0.09); }
+  .tg-ring-fill { stroke: var(--tone); stroke-linecap: round; }
+  .tg-ring b { position: relative; font-size: 12.5px; font-weight: 750; color: var(--text); letter-spacing: -0.02em; }
+}

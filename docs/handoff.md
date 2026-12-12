@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Trends hit rates as glass chips
+Owner hated the full-cell heat tiles ("looks like just a column from google sheets ... why do the colors just look like green blocks"). On computers each L5 / L10 / L15 / H2H / Season cell is now a rounded chip with room around it (`.tg-chip`, TrendGrid.jsx HeatCell): a soft vertical tint of the result color with a matching thin inner edge, the % in that color, x/n underneath and a thin bar filled to the rate. Steps: 80%+ and 70%+ green (stronger / softer), 60%+ pale green, 50%+ amber, 30%+ orange-red, under 30% red; no sample is an empty dark chip with a dash. The Kova score is a small ring filled to the score in its tone color (`ScoreRing`). Row lines are lighter. Phone unchanged (A/B screenshots identical).
+
 ### 2026-12-12 - Computer depth chart redo, Trends fits the screen, chart dates
 - Depth chart on computers (owner: "i hate our depth chart", with PickFinder / PropsEdge references): 56px rows, 36px round photos, one-line "J. Brunson" names (`.depth-short`, computer only), the injury tag pinned on the photo's corner, "N with · N without" games this season under each teammate (`.depth-sub`; real counts from teamPlayed / teamSat; the references show minutes, which we don't have for teammates), and the with / without buttons side by side, tinted red / green. Both new spans are hidden on phones; the phone depth chart is unchanged.
 - Trends table on computers fits the window (owner: "its all on the screen no cutoff just scrollable to see the rest of the rows"): `.page-trends:has(> .tg)` is exactly the window height below the top bar (63px less under 1180, where the sections are a tab row), and the rows scroll inside `.tg-scroll` with the header pinned and the Rows / pages footer always visible. The Cards view still scrolls the page.

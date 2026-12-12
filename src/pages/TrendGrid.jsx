@@ -33,12 +33,31 @@ const COLUMNS = [
 ];
 
 function HeatCell({ sample }) {
-  if (!sample?.total) return <td className="tg-heat tg-heat-none"><span>—</span></td>;
+  if (!sample?.total) return <td className="tg-heat"><span className="tg-chip tg-chip-none">—</span></td>;
+  const pct = Math.round(sample.rate * 100);
   return (
-    <td className={`tg-heat tg-heat-${heatStep(sample.rate)}`}>
-      <strong>{Math.round(sample.rate * 100)}%</strong>
-      <small>{sample.hits}/{sample.total}</small>
+    <td className="tg-heat">
+      <span className={`tg-chip tg-heat-${heatStep(sample.rate)}`}>
+        <strong>{pct}%</strong>
+        <small>{sample.hits}/{sample.total}</small>
+        <i className="tg-meter" aria-hidden="true"><b style={{ width: `${pct}%` }} /></i>
+      </span>
     </td>
+  );
+}
+
+// The Kova score as a small ring filled to the score, in its tone color.
+function ScoreRing({ grade }) {
+  const r = 15;
+  const c = 2 * Math.PI * r;
+  return (
+    <span className={`tg-ring tone-${grade.tone}`} title={grade.label}>
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r={r} className="tg-ring-track" />
+        <circle cx="18" cy="18" r={r} className="tg-ring-fill" strokeDasharray={`${(grade.score / 100) * c} ${c}`} transform="rotate(-90 18 18)" />
+      </svg>
+      <b>{grade.score}</b>
+    </span>
   );
 }
 
@@ -106,7 +125,7 @@ export function TrendGrid({ rows, page, onPage, perPage, onPerPage, sort, ascend
                   </button>
                 </th>
                 <td className="tg-num">
-                  {row.grade ? <span className={`tg-score tone-${row.grade.tone}`} title={row.grade.label}>{row.grade.score}</span> : "—"}
+                  {row.grade ? <ScoreRing grade={row.grade} /> : "—"}
                 </td>
                 <td className="tg-def">
                   {rank == null ? "—" : (

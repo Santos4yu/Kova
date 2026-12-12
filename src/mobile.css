@@ -1,0 +1,361 @@
+/* Phone redesign (Dec 12, the owner: "everything looks so big on the screen
+   and cramped ... a nice redesign that looks way better, high quality
+   colors and components"). Loaded last and only at phone width, so the
+   computer layout is untouched. One type scale (11 / 12.5 / 14 / 16 / 20),
+   one spacing step (4 px), one radius family (10 / 14), quiet slate
+   surfaces with a single sky accent; teal and red stay the result colors.
+   Glass (owner, Dec 12: "I really wanted like a glass look so it looks
+   premium and high quality"): frosted, translucent panels with a light top
+   edge over a dark, softly lit background. Cards fake the frost with
+   gradients (85 live-blurred Trend cards scroll badly on phones); the header
+   and tab bar, which content scrolls under, get real blur. No glows,
+   gradient text or neon. */
+
+@media (max-width: 720px) {
+  :root, :root[data-palette], :root[data-palette="graphite"] {
+    --base: #07080b;
+    --panel: rgba(255, 255, 255, 0.045);
+    --panel-hi: rgba(255, 255, 255, 0.10);
+    --float: rgba(28, 31, 38, 0.92);
+    --bar: rgba(17, 19, 25, 0.90);
+    --stroke: rgba(255, 255, 255, 0.11);
+    --tile: rgba(255, 255, 255, 0.06);
+    --tile-2: rgba(255, 255, 255, 0.09);
+    --tile-3: rgba(255, 255, 255, 0.15);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.065) 40%, rgba(255, 255, 255, 0.035) 100%);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+    --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    --frost: blur(22px) saturate(170%);
+    --text: #f1f3f6;
+    --dim: #a9b0bb;
+    --mute: #737b87;
+    --accent: #8fbcff;
+    --accent-soft: rgba(143, 188, 255, 0.14);
+    --accent-line: rgba(143, 188, 255, 0.34);
+    --hit: #3ccf91; --hit-hi: #3ccf91; --hit-lo: #23a873;
+    --miss: #f26d6d; --miss-hi: #f26d6d; --miss-lo: #cf4f55;
+    --warm: #f0b847;
+    --radius-card: 18px;
+    --radius-control: 10px;
+    --gutter: 12px;
+  }
+  html body { background: var(--base); font-size: 14px; letter-spacing: -0.005em; }
+  /* The light behind the glass: still, soft pools of steel blue, teal and
+     violet on near-black, fixed so it doesn't scroll. */
+  html .app .wallpaper {
+    background:
+      radial-gradient(85% 50% at 10% -6%, rgba(118, 156, 220, 0.46), transparent 72%),
+      radial-gradient(60% 42% at 104% 40%, rgba(52, 160, 148, 0.28), transparent 72%),
+      radial-gradient(75% 50% at -4% 92%, rgba(120, 96, 190, 0.28), transparent 72%),
+      linear-gradient(180deg, #0d1016 0%, #08090c 65%) !important;
+  }
+  html .app .wallpaper::before, html .app .wallpaper::after { display: none !important; }
+  html .app .glass, html .app .panel, html .app .trend, html .app .trends-dashboard,
+  html .app .research .research-hero, html .app .panel-main {
+    background: var(--glass) !important; border: 1px solid var(--stroke) !important;
+    border-radius: var(--radius-card) !important; box-shadow: var(--glass-edge), var(--glass-shadow) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  /* Panels inside panels stay flat. */
+  html .app .glass .glass, html .app .panel .panel, html .app .research .panel-main .research-hero {
+    background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* ---------------------------------------------------------------- frame */
+  html .app .topbar { position: sticky; top: 0; z-index: 30; background: var(--bar); border-bottom: 1px solid var(--stroke);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: var(--frost) !important; backdrop-filter: var(--frost) !important; }
+  html .app .topbar-in { min-height: 52px; height: 52px; padding: 0 var(--gutter); flex-wrap: nowrap; gap: 10px; }
+  html .app .logo { font-size: 20px; gap: 7px; letter-spacing: -0.05em; }
+  html .app .logo svg { width: 19px; height: 19px; }
+  html .app .topbar .header-league { padding: 2px; border: 0; border-radius: 9px; background: var(--tile); }
+  html .app .topbar .header-league .seg-btn { min-height: 28px; height: 28px; min-width: 44px; font-size: 12px; font-weight: 650; }
+  html .app .topbar .header-league .seg-pill { border-radius: 7px; background: var(--tile-3); border: 0; }
+  html .app .topbar .header-league .seg-btn.is-on { color: var(--text); }
+  html .app .topbar .icon-btn { width: 36px; height: 36px; min-height: 36px; border-radius: 10px; }
+  html .app .topbar .icon-btn svg { width: 19px; height: 19px; }
+
+  /* The four sections as an app tab bar at the bottom of the screen. */
+  html .app .workspace-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; padding: 0 6px env(safe-area-inset-bottom);
+    background: linear-gradient(180deg, rgba(30, 33, 41, 0.92), rgba(14, 16, 21, 0.95)); border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 -10px 30px rgba(0, 0, 0, 0.35);
+    -webkit-backdrop-filter: var(--frost) !important; backdrop-filter: var(--frost) !important;
+  }
+  html .app .workspace-nav .xtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  html .app .workspace-nav .xtab { height: 56px; min-width: 0; padding: 6px 0 4px; border-radius: 0; flex-direction: column; justify-content: center; gap: 3px; color: var(--mute); }
+  html .app .workspace-nav .xtab.is-on { color: var(--accent); }
+  html .app .workspace-nav .xtab-fill { display: none; }
+  html .app .workspace-nav .xtab-icon svg { width: 21px; height: 21px; }
+  html .app .workspace-nav .xtab-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.01em; }
+
+  html .app .page { padding: 12px var(--gutter) calc(76px + env(safe-area-inset-bottom)); gap: 12px; }
+  html .app .page-player-search .search-field {
+    min-height: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--stroke); background: var(--glass);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 12px; gap: 8px;
+  }
+  html .app .page-player-search .search-field svg { width: 16px; height: 16px; color: var(--mute); }
+  html .app .page-player-search input { font-size: 14px; font-weight: 450; }
+  html .app .page-player-search input::placeholder { color: var(--mute); }
+
+  /* ---------------------------------------------------------------- shared parts */
+  html .app .panel { padding: 14px; }
+  html .app :is(.panel-head h2, .grade-head h2, .sv-heading h2),
+  html .app .research :is(.panel-head h2, .grade-head h2, .sv-heading h2),
+  html .app .panel .panel-head h2 { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; }
+  html .app .panel-head { margin-bottom: 10px; gap: 8px; }
+  html .app .panel-head svg { width: 16px; height: 16px; }
+  html .app .panel-aside, html .app .research .panel-aside { font-size: 11.5px; color: var(--mute); }
+  html .app .seg { padding: 2px; border-radius: 10px; background: var(--tile); border: 0; }
+  html .app .seg-btn { min-height: 30px; height: 30px; font-size: 12.5px; font-weight: 600; color: var(--mute); padding: 0 10px; }
+  html .app .seg-btn.is-on { color: var(--text); }
+  html .app .seg-pill { background: var(--tile-3); border: 0; border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+  html .app :is(.fbtn, .btn, .research-action, .stepper),
+  html .app .research :is(.research-action, .fbtn) {
+    min-height: 34px; height: 34px; padding-inline: 11px; font-size: 12.5px; font-weight: 600; border-radius: var(--radius-control);
+    background: var(--tile); color: var(--dim); border: 0;
+  }
+  html .app :is(.fbtn, .btn, .research-action) svg { width: 15px; height: 15px; }
+  html .app .tag, html .app .ttag, html .app .research .dvp-row .tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 3px 7px; border-radius: 6px;
+  }
+  html .app .state-late, html .app .lm-none { font-size: 12px; }
+
+  /* ---------------------------------------------------------------- research: player */
+  html .app .research .panel-main { padding: 14px; }
+  html .app .research .research-hero { padding: 0 0 12px; gap: 10px; flex-wrap: wrap; }
+  html .app .research .research-hero .who { gap: 12px; align-items: center; }
+  html .app .research .research-hero .who-photo.photo { width: 52px !important; height: 52px !important; }
+  html .app .research .research-hero .who-copy h1 { font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
+  html .app .research .research-hero .who-copy h1 small { font-size: 12px; color: var(--mute); }
+  html .app .research .research-hero .who-game { font-size: 11.5px; gap: 4px; margin-bottom: 2px; color: var(--mute); }
+  html .app .research .research-hero .who-game img, html .app .research .research-hero .who-game svg { width: 14px !important; height: 14px !important; }
+  html .app .research .who-line { font-size: 13px; margin-top: 2px; color: var(--dim); }
+  html .app .research .who-line b, html .app .research .who-line strong { color: var(--text); }
+  html .app .research .research-utilities { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--stroke); }
+  html .app .research .player-status { font-size: 12px; line-height: 1.35; }
+  html .app .research .player-status small { font-size: 10.5px; color: var(--mute); }
+  html .app .research .research-actions { gap: 6px; }
+  html .app .research .research-actions .research-action { height: 32px; min-height: 32px; padding-inline: 10px; font-size: 12px; }
+
+  /* Stats: one swipeable row of pills instead of a six-row grid. */
+  html .app .research .chips {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 2px calc(-1 * 14px) 12px; padding: 2px 14px;
+    background: transparent; border-radius: 0; scrollbar-width: none; scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  html .app .research .chips::-webkit-scrollbar { display: none; }
+  html .app .research .chips .chip {
+    flex: none; width: auto; height: 30px; min-height: 30px; padding: 0 13px; font: 600 12.5px/1 var(--font); letter-spacing: 0.01em;
+    color: var(--dim); background: var(--tile); border-radius: 999px; scroll-snap-align: start;
+  }
+  html .app .research .chips .chip.is-on { color: #0d1522; background: transparent; }
+  html .app .research .chips .chip.is-on .chip-fill { background: var(--accent); border-radius: 999px; box-shadow: none; }
+
+  html .app .research .panel-main .research-shortcuts { gap: 6px; margin-bottom: 10px; }
+  html .app .research .research-shortcuts button { min-height: 34px; height: 34px; font-size: 12.5px; border-radius: var(--radius-control); background: var(--tile); border: 0; }
+  html .app .research .research-shortcuts button svg { width: 15px; height: 15px; }
+  html .app .research .controls { margin: 0 0 10px; gap: 8px; }
+  html .app .research .controls .line-row { gap: 6px; }
+  html .app .research .controls .filters { gap: 6px; margin: 0; padding: 0; width: 100%; flex-wrap: wrap; overflow: visible; }
+  html .app .research .controls .filters > .fbtn { flex: 1 1 auto; min-height: 34px; height: 34px; }
+  html .app .research .controls .filters .filter-toggle { background: var(--tile-2); color: var(--text); }
+  html .app .research .controls .filters .filter-toggle:is([aria-expanded=true]) { background: var(--accent); color: #0d1522; }
+  html .app .stepper { padding: 2px; gap: 2px; }
+  html .app .stepper button { width: 30px; height: 30px; border-radius: 8px; }
+  html .app .stepper output { font-size: 13.5px; font-weight: 650; min-width: 38px; }
+  html .app .pp-chip, html .app .research .pp-chip { height: 34px; min-height: 34px; border-radius: var(--radius-control); font-size: 13px; }
+
+  /* Hit rate windows and the chart. */
+  html .app .research .chart-overview { padding: 2px 0 8px; gap: 8px; }
+  html .app .research .chart-hit-summary > span, html .app .research .chart-overview .caption { font-size: 11px; letter-spacing: 0.06em; }
+  html .app .research .record-main, html .app .research .chart-overview .big { font-size: 26px; letter-spacing: -0.035em; }
+  html .app .research .chart-overview .windows { gap: 4px; background: transparent; border: 0; margin-top: 6px; }
+  html .app .research .chart-overview .window { padding: 6px 4px; border-radius: 10px; gap: 2px; background: var(--tile); }
+  html .app .research .chart-overview .window.is-on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  html .app .research .chart-overview .window-k { font-size: 10.5px; color: var(--mute); }
+  html .app .research .chart-overview .window-pct { font-size: 14px; }
+  html .app .research .chart-average-row { font-size: 12.5px; padding: 0 0 8px; gap: 14px; }
+  html .app .research .chart { margin-top: 4px; padding-top: 8px; }
+  html .app .research .chart.chart .bar-val, html .app .research .chart.chart:not(.is-dense) .bar-val { font-size: 11px; font-weight: 650; margin-bottom: 3px; }
+  html .app .research .chart .chart-axis { margin-top: 6px; height: auto; }
+  html .app .research .chart .chart-axis > div { min-width: 0; overflow: visible; gap: 1px; }
+  html .app .research .chart .chart-axis :is(img, svg, .team-logo) { width: 15px !important; height: 15px !important; }
+  html .app .research .chart.chart .chart-axis b,
+  html .app .research .chart.chart:not(.is-dense) .chart-axis b { font-size: 8.5px; line-height: 1.3; letter-spacing: -0.04em; white-space: nowrap; font-weight: 650; }
+  html .app .research .chart.chart .chart-axis span,
+  html .app .research .chart.chart:not(.is-dense) .chart-axis span { font-size: 8.5px; line-height: 1.3; letter-spacing: -0.03em; white-space: nowrap; color: var(--mute); }
+  html .app .research .chart-line span { font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+  html .app .chart-key { font-size: 11px; }
+
+  /* Side panels (matchup, shooting, lines, injuries). */
+  html .app .research .research-side .panel, html .app .research .side-body > .panel { padding: 14px; border-radius: var(--radius-card); }
+  html .app .research .mobile-back-games { height: 32px; min-height: 32px; font-size: 12px; align-self: flex-start; }
+  html .app .research .side-tabs { padding: 2px; border-radius: 12px; background: var(--tile); border: 0; }
+  html .app .research .side-tabs .seg-btn { height: 34px; min-height: 34px; font-size: 12.5px; }
+  html .app .research .research-side :is(.lm-now, .grade-nums, .market-spreads, .dvp-stat, .lm-list, .lm-checked, .grade-details, .panel-aside) :is(small, span, dt),
+  html .app .research .research-side :is(.lm-checked, .dvp-coverage, .grade-details summary, .lm-empty),
+  html .app .research .stat-source { font-size: 11.5px; line-height: 1.4; }
+  html .app .research .research-side .dvp-row { padding-block: 9px; grid-template-columns: minmax(0, 1fr) 30px 30px 30px 62px; gap: 4px; }
+  html .app .research .research-side .dvp-stat strong { font-size: 13.5px; flex-basis: 100%; }
+  html .app .research .dvp-stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; min-width: 0; }
+  html .app .research .dvp-stat small { display: inline; white-space: nowrap; }
+  html .app .research .research-side .dvp-rank, html .app .research .dvp-row b { font-size: 12.5px; }
+  html .app .research-side .grade-nums b, html .app .research-side .market-spreads dd strong { font-size: 16px; }
+  html .app .research .market-predictor strong, html .app .research .market-predictor b { font-size: 20px; }
+  html .app .minutes-context b, html .app .minutes-summary strong { font-size: 22px; }
+  html .app .minutes-summary { margin: 4px 0 18px; font-size: 12.5px; }
+  html .app .minutes-series { grid-template-columns: repeat(var(--game-count), minmax(26px, 1fr)); column-gap: 4px; }
+  html .app .minutes-plot { height: 84px; }
+  html .app .minutes-bar { width: min(80%, 30px); border-radius: 5px 5px 0 0; background: #7f9fc4; }
+  html .app .research .minutes-bar span, html .app .minutes-bar span { font-size: 10.5px; }
+  html .app .research .minutes-date, html .app .minutes-date { font-size: 9px; padding: 5px 0 0; letter-spacing: -0.03em; }
+  html .app .minutes-date small { font-size: 8.5px; }
+  html .app .minutes-date :is(img, svg) { width: 15px !important; height: 15px !important; }
+
+  /* Lower panels. */
+  html .app .grade-ring { width: 56px; height: 56px; }
+  html .app .grade-ring b { font-size: 19px; }
+  html .app .grade-nums b { font-size: 15px; }
+  html .app .summary-section { margin-top: 14px; }
+  html .app .matchup-summary :is(.summary-cell, .h2h-row > span, .l10 > div) { border-radius: 10px; background: var(--tile); box-shadow: none; }
+  html .app .matchup-summary .h2h-row [data-label] { font-size: 14px; }
+  html .app .matchup-summary .h2h-row > span { min-height: 46px; padding: 6px 2px; }
+  html .app .matchup-summary .h2h-row:not(.h2h-top) { min-height: 46px; }
+  html .app .matchup-summary :is(.panel-head h2, .o-h2h h2) { font-size: 14px; letter-spacing: 0.02em; }
+  html .app .matchup-summary .panel-aside { font-size: 10.5px; letter-spacing: 0.05em; }
+  html .app .matchup-summary .summary-section h3 { font-size: 10.5px; letter-spacing: 0.06em; margin-bottom: 8px; }
+  html .app .matchup-summary .summary-starters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  html .app .matchup-summary .summary-cell { min-height: 0; padding: 8px 4px; gap: 2px; }
+  html .app .matchup-summary .summary-cell b { font-size: 17px; }
+  html .app .matchup-summary .summary-cell :is(span, small) { font-size: 9.5px; line-height: 1.25; text-align: center; }
+  html .app .l10 b { font-size: 13.5px; }
+  html .app .watch-item { padding: 8px 10px; border-radius: 12px; }
+  html .app .watch-item .photo { width: 36px !important; height: 36px !important; }
+  html .app .depth-table td { min-width: 132px; }
+
+  /* ---------------------------------------------------------------- trends */
+  html .app .page-trends { gap: 10px; }
+  html .app .trends-dashboard { padding: 12px !important; }
+  html .app .trends-head { gap: 10px; }
+  html .app .trends-heading h1, html .app .page-head h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+  html .app .trends-heading > span { font-size: 11px; color: var(--mute); }
+  html .app .trends-head .trend-tools { gap: 6px; }
+  html .app .trends-head .trend-tools .seg-btn { padding: 0 6px; }
+  html .app .trends-head .trend-tools .fbtn { height: 34px; min-height: 34px; }
+  html .app .game-strip { gap: 6px; margin: 2px -12px 0; padding: 2px 12px; }
+  html .app .game-strip button, html .app .page-trends .game-strip button {
+    min-height: 44px; padding: 5px 10px; border-radius: 10px; background: var(--tile); border: 1px solid transparent;
+    -webkit-backdrop-filter: none; backdrop-filter: none; gap: 2px;
+  }
+  html .app .game-strip button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--text); }
+  html .app .game-strip-teams { font-size: 12px; gap: 4px; }
+  html .app .game-strip-teams :is(img, svg) { width: 16px !important; height: 16px !important; }
+  html .app .game-strip small { font-size: 10.5px; }
+  html .app .game-strip button > span:only-child, html .app .game-strip button { font-size: 12.5px; font-weight: 600; }
+
+  html .app .page-trends .panel-list.glass { background: transparent !important; border: 0 !important; padding: 0; gap: 8px; display: grid; }
+  /* A trend: who and the prop, his record vs the line, then the matchup. */
+  html .app .page-trends .trend { contain-intrinsic-block-size: auto 225px; }
+  html .app .trend {
+    position: relative; display: grid; padding: 12px !important; gap: 8px 10px; align-items: center;
+    grid-template-columns: 40px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "photo who who total"
+      "photo who who save"
+      "score score l5 dots"
+      "reason reason reason reason";
+  }
+  html .app .trend > .photo { grid-area: photo; width: 40px !important; height: 40px !important; border-radius: 50%; align-self: start; margin-top: 2px; }
+  html .app .trend-who { grid-area: who; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  html .app .trend-who strong { font-size: 14.5px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html .app .trend-who small { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: 12px; color: var(--dim); line-height: 1.35; }
+  html .app .trend-who small > b { font-size: 12.5px; color: var(--hit); }
+  html .app .trend-who .trend-game { display: inline; color: var(--mute); font-size: 11.5px; }
+  html .app .trend-who .trend-minutes { display: none; }
+  html .app .trend-badges { margin-top: 3px; }
+  html .app .trend-defense-badge { font-size: 10.5px; padding: 2px 6px; }
+  html .app .trend-rate + .trend-rate { grid-area: total; justify-self: end; align-self: start; text-align: right; }
+  html .app .trend-rate + .trend-rate b { font-size: 22px; font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+  html .app .trend-rate + .trend-rate b em { font-size: 13px; font-style: normal; color: var(--mute); font-weight: 600; }
+  html .app .trend-grade + .trend-rate { grid-area: l5; display: flex; flex-direction: column; gap: 1px; }
+  html .app .trend-grade + .trend-rate b { font-size: 15px; font-weight: 700; }
+  html .app .trend-rate > small, html .app .trend-grade > small { font-size: 10px; color: var(--mute); white-space: nowrap; }
+  html .app .trend-grade { grid-area: score; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+  html .app .trend-grade .grade-chip { font-size: 15px; min-width: 0; }
+  html .app .trend-dots { grid-area: dots; display: flex; justify-content: flex-end; align-self: center; }
+  html .app .trend-dots svg { max-width: 100%; height: 30px; }
+  html .app .trend :is(.trend-grade, .trend-grade + .trend-rate, .trend-dots) { align-self: center; justify-content: center; }
+  html .app .trend-go { display: none; }
+  html .app .trend-reason {
+    grid-area: reason; margin: 0; padding: 8px 10px; font-size: 12px; line-height: 1.45; border-radius: 10px;
+    background: var(--tile); border: 0; color: var(--dim);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  html .app .trend-actions { grid-area: save; margin: 0 -6px 0 0; padding: 0; border: 0; justify-content: flex-end; align-self: end; }
+  html .app .trend-actions .research-action { height: 28px; min-height: 28px; font-size: 11.5px; padding-inline: 6px; background: transparent; color: var(--mute); }
+  html .app .trend-dots { min-width: 112px; }
+  html .app .trend-grade + .trend-rate { padding-left: 4px; }
+
+  /* ---------------------------------------------------------------- moneylines and saved */
+  html .app .ml-side { gap: 10px; padding: 7px 0; min-height: 0; grid-template-columns: 30px minmax(0, 1fr) 48px 58px; }
+  html .app .ml-side .ml-logo, html .app .ml-side > :is(img, svg) { width: 28px !important; height: 28px !important; }
+  html .app .ml-team strong { font-size: 14px; }
+  html .app .ml-team small, html .app .ml-team span { font-size: 11.5px; }
+  html .app .ml-chance { font-size: 12.5px; text-align: right; }
+  html .app .ml-price { font-size: 16px; font-weight: 700; text-align: right; }
+  html .app :is(.ml-chance, .ml-price)::before { font-size: 8.5px; margin-bottom: 2px; }
+  html .app .ml-time { font-size: 11.5px; padding-bottom: 6px; margin-bottom: 4px; }
+  html .app .ml { padding: 12px 14px; }
+  html .app .gc { padding: 12px; }
+  html .app .gc-hero b { font-size: 20px; }
+}
+
+/* Very narrow phones (SE, folded): a touch tighter. */
+@media (max-width: 380px) {
+  :root { --gutter: 10px; }
+  html .app .research .research-hero .who-copy h1 { font-size: 18px; }
+  html .app .workspace-nav .xtab-label { font-size: 10px; }
+}
+
+/* Glass finish for the small parts (phones). */
+@media (max-width: 720px) {
+  html .app :is(.seg, .side-tabs, .research .side-tabs, .topbar .header-league) {
+    background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+  html .app :is(.seg-pill, .topbar .header-league .seg-pill) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.11));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+  html .app :is(.fbtn, .btn, .research-action, .stepper, .pp-chip),
+  html .app .research :is(.research-action, .fbtn, .research-shortcuts button, .chips .chip),
+  html .app :is(.game-strip button, .page-trends .game-strip button) {
+    background: rgba(255, 255, 255, 0.065); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+  html .app .research .chips .chip.is-on, html .app .research .chips .chip.is-on .chip-fill { box-shadow: none; }
+  html .app .research .chips .chip.is-on .chip-fill { background: linear-gradient(180deg, #a9cdff, #7fb0f5); }
+  html .app .game-strip button[aria-pressed="true"] {
+    background: linear-gradient(180deg, rgba(143, 188, 255, 0.24), rgba(143, 188, 255, 0.12));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px var(--accent-line);
+  }
+  html .app .research .controls .filters .filter-toggle { background: rgba(255, 255, 255, 0.11); }
+  /* Tiles inside the glass: a lighter frost, no shadow. */
+  html .app :is(.trend-reason, .research .chart-overview .window, .matchup-summary .summary-cell,
+    .matchup-summary .h2h-row > span, .matchup-summary .l10 > div, .grade-nums > div, .dvp-row:nth-child(even), .watch-item) {
+    background: rgba(255, 255, 255, 0.05) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  }
+  html .app .research .chart-overview .window.is-on { background: rgba(143, 188, 255, 0.16) !important; box-shadow: inset 0 0 0 1px var(--accent-line) !important; }
+  /* Glossy result bars. */
+  html .app .bar.is-hit { background: linear-gradient(180deg, #62f0ae 0%, #2fc483 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  html .app .bar.is-miss { background: linear-gradient(180deg, #ff8585 0%, #d9535b 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  html .app .minutes-plot .minutes-bar { background: linear-gradient(180deg, #a5c6f0, #6f93c4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  html .app .research .research-hero .who-photo.photo { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  html .app .trend > .photo { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  html .app .dropdown-pop.pop, html .app .pop, html .app .search-pop {
+    background: rgba(26, 29, 36, 0.82); border: 1px solid rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+}

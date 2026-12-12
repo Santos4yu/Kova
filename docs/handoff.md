@@ -56,6 +56,15 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Phone redesign
+Owner: "everything looks so big on the screen and cramped ... a nice redesign that looks way better, high quality colors and components". `src/mobile.css`, loaded last and only at 720px and narrower (computer layout unchanged). It uses one type scale (11 / 12.5 / 14 / 16 / 20), 4px spacing steps, 10/14px radii, flat slate surfaces and one sky accent; teal and red stay the result colors.
+- The header is a single 52px bar. The four sections moved to an app-style tab bar at the bottom (safe-area aware).
+- Research: smaller player header. The 22 stats are one swipeable pill row instead of a six-row grid. Controls are 34px. Chart axis labels no longer overlap. Minutes fits all 10 games without sideways scrolling. Defense vs position rows take two lines. Head-to-head and starter tiles are compact.
+- Trends cards: record and Save at top right, then score / last 5 / mini chart in one row, and the write-up clamped to 3 lines. Measured average 321px -> 223px per card. Moneylines rows are tighter.
+- Gotcha: older rules written with `:-webkit-any()` count as an extra class, so a couple of overrides use `.chart.chart` to win.
+- Glass (owner: "I really wanted like a glass look so it looks premium and high quality"): frosted, translucent panels (white gradient, light top edge, soft shadow) over a fixed dark background lit by steel-blue, teal and violet pools. Glossy result bars, glass pills and segments. Cards fake the frost with gradients, because live blur on ~85 Trend cards scrolls badly. The header and tab bar use real blur (iOS Safari renders it; headless Chromium doesn't) and are 90%+ opaque, so they stay clean either way. This replaces the earlier "no glass" look rule for phones only.
+- Checked at iPhone 13 and iPhone SE with live data on all four tabs: no sideways scroll and no console errors. 17 tests and the build pass.
+
 ### 2026-12-11 - 22 NBA research stats
 Five shooting fields use the player log. Fantasy uses PrizePicks weights. First-half and Q1 use /api/periods on demand with six-hour event caching and per-stat box-score checks. Missing coverage stays out of hit rates. Research lines are labeled and unsupported grades omitted.
 

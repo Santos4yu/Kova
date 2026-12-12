@@ -747,3 +747,16 @@ html .app .tcard .tcard-save .research-action svg { width: 14px; height: 14px; m
 }
 .tcard-name .player-status.status-out { color: var(--miss); background: color-mix(in srgb, var(--miss) 14%, transparent); }
 .tcard-name .player-status small { display: none; }
+
+/* Stat pills: snap to the padded start, not the card's edge (owner: the
+   first pill sat "super close to the edge"). */
+@media (max-width: 720px) {
+  html .app .research .chips { scroll-padding-inline: 14px; }
+  html .app .research .chips .chip { scroll-snap-align: start; scroll-margin-inline: 0; }
+}
+@media (max-width: 720px) {
+  html .app .research .chips {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+  }
+}

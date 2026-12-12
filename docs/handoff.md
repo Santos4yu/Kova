@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Stat pills line up with the content
+The pill row runs edge to edge (margin -14px, padding 14px) with scroll-snap, but it had no scroll-padding, so swipes and taps snapped the first pill against the card border. It now has scroll-padding-inline 14px, so pills snap to the content line (x=27 on iPhone 13, same as the injury line), plus a 14px fade on the left edge for the pill sliding out.
+
 ### 2026-12-12 - Trends cards redesigned
 Owner: "complete trends redesign, compact, with the information we need ... player well visible, clear picture and badges". TrendCard (Trends.jsx) is now `.tcard`, styled in mobile.css for all widths:
 - Top row: a 66x58 rounded photo (full-size ESPN headshot, team-color glow) with a team logo badge on its corner; then name with any injury tag as a small amber or red pill, "O line Stat", and the game; then on the right the big L10 record (green 70%+, red 40%-), the mini chart and "N straight" when 3+.

@@ -18,6 +18,7 @@ import { PlayerStatus } from "@/components/ui/PlayerStatus";
 import { GameStrip } from "@/components/ui/GameStrip";
 import { TrendTable, trendComparison } from "@/pages/TrendTable";
 import { TrendFilterBar, TrendGrid } from "@/pages/TrendGrid";
+import { tonightContext } from "@/lib/trend-context";
 
 const STAT_NAMES = { recYds: "Rec yards" };
 const rate = (list) => Math.round((list.filter(Boolean).length / list.length) * 100);
@@ -34,7 +35,14 @@ const tone = (pct) => (pct >= 70 ? "good" : pct <= 40 ? "bad" : "");
 
 // The filter panel's choices. Defense and shot ranks are the data's (30 =
 // allows the most); on screen they read #1 = allows the most.
-const NO_FILTER = { stat: "all", dvp: "any", shots: "any", l10: 0, team: "all", pos: "all" };
+const NO_FILTER = { stat: "all", dvp: "any", shots: "any", l10: 0, team: "all", pos: "all", tonight: "any" };
+const TONIGHT = [
+  { value: "any", label: "Anything" },
+  { value: "teammate", label: "Teammate out", test: (c) => c?.teammate },
+  { value: "minutes", label: "Minutes up", test: (c) => c?.minutes },
+  { value: "b2b", label: "Back-to-back", test: (c) => c?.rest === 0 },
+  { value: "rested", label: "2+ days rest", test: (c) => c?.rest >= 2 },
+];
 const DVP = [
   { value: "any", label: "Any" },
   { value: "top10", label: "Top 10 soft", min: 21 },
@@ -58,6 +66,7 @@ function fits(row, f) {
   if (f.l10 && rate(row.hits) < f.l10) return false;
   if (f.team && f.team !== "all" && api.player(row.id)?.team !== f.team) return false;
   if (f.pos && f.pos !== "all" && api.player(row.id)?.pos !== f.pos) return false;
+  if (f.tonight && f.tonight !== "any" && !TONIGHT.find((t) => t.value === f.tonight)?.test(row.context)) return false;
   return true;
 }
 
@@ -162,6 +171,7 @@ export function Trends({ league, onOpen }) {
       const badgePosition = { G:"Guards", F:"Forwards", C:"Centers" }[position] || api.positionLabel(position);
       details = { grade:gradeProp(p,row.stat,row.line,profile), mrank:defense.rank != null && defense.teams === 30 ? easyRank(defense.rank) : null, defensePos:badgePosition, srank:p.opp?shotRank(row.id,p.opp,row.stat,profile):null,
         comparison:trendComparison(games,p.opp,row.stat,row.line),
+        context:tonightContext({games:games.filter(g=>g.type!=="pre"),out:p.out,stat:row.stat,line:row.line,rest:api.restDays(p.team)}),
         reason:trendNotes({player:{...p,pos:api.positionLabel(position)},stat:row.stat,games,defense}), recentGames, minutes:recentGames.slice(0,5).filter(g=>Number.isFinite(g.min)) };
       if (derived.current.size > 1000) derived.current.clear();
     }
@@ -207,6 +217,7 @@ export function Trends({ league, onOpen }) {
     filter.l10 && { key: "l10", label: `L10 ${filter.l10}%+` },
     filter.team !== "all" && { key: "team", label: `Team: ${filter.team}` },
     filter.pos !== "all" && { key: "pos", label: `Position: ${filter.pos}` },
+    filter.tonight !== "any" && { key: "tonight", label: TONIGHT.find((t) => t.value === filter.tonight)?.label },
   ].filter(Boolean);
   if (wide && view === "table") {
     const teams = [...new Set(gameRows.map((r) => api.player(r.id)?.team).filter(Boolean))].sort();
@@ -225,6 +236,8 @@ export function Trends({ league, onOpen }) {
         options: counted("l10", L10) },
       { label: "Defense vs position", value: filter.dvp, onChange: (v) => set("dvp", v), active: filter.dvp !== "any", display: filter.dvp === "any" ? "Defense" : DVP.find((d) => d.value === filter.dvp).label,
         options: counted("dvp", DVP) },
+      { label: "Tonight", value: filter.tonight, onChange: (v) => set("tonight", v), active: filter.tonight !== "any", display: filter.tonight === "any" ? "Tonight" : TONIGHT.find((t) => t.value === filter.tonight).label,
+        options: counted("tonight", TONIGHT) },
       { label: "Shot chart", value: filter.shots, onChange: (v) => set("shots", v), active: filter.shots !== "any", display: filter.shots === "any" ? "Shot chart" : SHOTS.find((d) => d.value === filter.shots).label,
         options: counted("shots", SHOTS) },
       { label: "Sort", value: sort, onChange: (v) => chooseSort(v), active: false, display: `Sort: ${(SORTS.find(([k]) => k === sort) || SORTS[0])[1]}`,

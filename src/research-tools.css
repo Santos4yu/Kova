@@ -134,3 +134,21 @@
 .filter-active:empty { display:none; }
 .filter-active button { background:var(--tile-3); border:1px solid #777d8a; border-radius:10px; color:var(--text); padding:8px 10px; min-height:44px; font-size:12px; }
 .research .chart .bar { border-radius:7px 7px 2px 2px; }
+
+/* Saved picks: the record (all, last 7 days, by Kova score when saved) and
+   each finished pick's result. */
+.saved-record { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 14px 16px; }
+.saved-record-main { display: grid; gap: 1px; }
+.saved-record-main span, .saved-bands em { color: var(--mute); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-style: normal; }
+.saved-record-main strong { font-size: 24px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.saved-record-main small { color: var(--dim); font-size: 11.5px; }
+.saved-bands { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-bands span { display: grid; gap: 1px; padding: 7px 10px; border-radius: 10px; background: var(--tile); }
+.saved-bands b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.saved-bands small { color: var(--dim); font-size: 11px; }
+.saved-result { grid-column: 1 / -1; padding: 7px 10px; border-radius: 9px; font-size: 12px; color: var(--dim); background: var(--tile); }
+.saved-result b { color: var(--text); }
+.saved-result.is-hit { background: rgba(60, 207, 145, 0.10); box-shadow: inset 0 0 0 1px rgba(60, 207, 145, 0.24); }
+.saved-result.is-hit b { color: var(--hit); }
+.saved-result.is-miss { background: rgba(242, 109, 109, 0.08); box-shadow: inset 0 0 0 1px rgba(242, 109, 109, 0.22); }
+.saved-result.is-miss b { color: var(--miss); }

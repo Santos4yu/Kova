@@ -11,13 +11,13 @@ function read() {
 let saved = read();
 const emit = () => listeners.forEach((listener) => listener());
 export const savedKey = (p, stat) => `${p.id}:${stat}:${p.startsAt || "research"}`;
-export function toggleSaved(p, stat, line, standardLine = null) {
+export function toggleSaved(p, stat, line, standardLine = null, score = null) {
   if (!p?.id || !Number.isFinite(line)) return false;
   const key = savedKey(p, stat);
   if (!saved.some((row) => row.key === key) && saved.length >= 50) return false;
   const next = saved.some((row) => row.key === key)
     ? saved.filter((row) => row.key !== key)
-    : [{ key, id: String(p.id), name: p.name, team: p.team, stat, line, standardLine: Number.isFinite(standardLine) ? standardLine : null, startsAt: p.startsAt || null, savedAt: new Date().toISOString() }, ...saved];
+    : [{ key, id: String(p.id), name: p.name, team: p.team, stat, line, standardLine: Number.isFinite(standardLine) ? standardLine : null, startsAt: p.startsAt || null, opp: p.opp || null, score: Number.isFinite(score) ? score : null, savedAt: new Date().toISOString() }, ...saved];
   try { localStorage.setItem(KEY, JSON.stringify(next)); }
   catch { return false; }
   saved = next;

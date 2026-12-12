@@ -235,18 +235,20 @@
 @media (min-width: 1024px) and (max-width: 1439px) {
   html .app .dk-head-end .research-action { width: 34px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
 }
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1439px) {
   .tg col.tg-col-grade { width: 52px; }
   .tg col.tg-col-matchup { width: 104px; }
   .tg col.tg-col-average { width: 56px; }
   .tg col.tg-col-difference { width: 76px; }
-  .tg col.tg-col-heat { width: 56px; }
+  .tg col.tg-col-heat { width: clamp(58px, 4.8vw, 66px); }
   .tg col.tg-col-streak { width: 48px; }
   .tg col.tg-col-save { width: 46px; }
   .tg-num small { display: none; }
   html .app .tg-save .research-action { font-size: 0; gap: 0; padding: 4px; }
   .tg-heat strong { font-size: 14px; }
   .tg-prop .photo { width: 44px !important; height: 38px !important; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
   .dk-research { grid-template-columns: minmax(0, 1fr) 300px; }
   .dk-head { flex-wrap: wrap; }
   .dk-head-end { width: 100%; justify-content: flex-start; }
@@ -475,4 +477,41 @@ html .app .depth-player .depth-short, html .app .depth-player .depth-sub { displ
   .tg-ring-track { stroke: rgba(255, 255, 255, 0.09); }
   .tg-ring-fill { stroke: var(--tone); stroke-linecap: round; }
   .tg-ring b { position: relative; font-size: 12.5px; font-weight: 750; color: var(--text); letter-spacing: -0.02em; }
+}
+
+/* Trends "Tonight" column: teammate out, minutes up, rest. */
+@media (min-width: 1024px) {
+  .tg col.tg-col-tonight { width: clamp(118px, 10vw, 200px); }
+  .tg-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 0 4px; }
+  .tg-tag { display: inline-flex; align-items: baseline; gap: 4px; height: 22px; padding: 0 7px; border-radius: 7px; font-size: 11px; font-weight: 600; line-height: 22px; white-space: nowrap; color: var(--dim);
+    background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+  .tg-tag b { color: var(--text); font-weight: 750; }
+  html .app .tg .tg-tag.is-good { color: #8fe9c0; background: rgba(60, 207, 145, 0.10); box-shadow: inset 0 0 0 1px rgba(60, 207, 145, 0.24); }
+  html .app .tg .tg-tag.is-mid { color: #f3cf7a; background: rgba(240, 184, 71, 0.09); box-shadow: inset 0 0 0 1px rgba(240, 184, 71, 0.22); }
+  html .app .tg .tg-tag.is-low { color: #f5a0a0; background: rgba(242, 109, 109, 0.09); box-shadow: inset 0 0 0 1px rgba(242, 109, 109, 0.22); }
+  html .app .tg .tg-tag.is-warm { color: #f3cf7a; background: rgba(240, 184, 71, 0.09); box-shadow: inset 0 0 0 1px rgba(240, 184, 71, 0.22); }
+  html .app .tg .tg-tag.is-calm { color: #b5cff5; background: rgba(143, 188, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(143, 188, 255, 0.22); }
+  .tg-none { color: var(--mute); }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .tg col.tg-col-tonight { width: 108px; }
+  .tg-tag { font-size: 10px; padding: 0 5px; }
+}
+
+@media (min-width: 1024px) {
+  .tg col.tg-col-grade { width: clamp(52px, 4vw, 80px); }
+  .tg-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .tg-ring { width: 36px; height: 36px; }
+}
+@media (min-width: 1024px) and (max-width: 1179px) {
+  /* Narrow laptops: Avg L10 goes (Diff already says it against the line). */
+  .tg col.tg-col-average, .tg :is(thead th, tbody td):nth-child(5) { display: none; }
+}
+@media (min-width: 1440px) {
+  .tg col.tg-col-matchup { width: clamp(116px, 7.6vw, 170px); }
+  .tg col.tg-col-average { width: clamp(64px, 4.4vw, 104px); }
+  .tg col.tg-col-difference { width: clamp(84px, 5.8vw, 130px); }
+  .tg col.tg-col-heat { width: clamp(64px, 5vw, 124px); }
+  .tg col.tg-col-streak { width: clamp(64px, 4.4vw, 104px); }
+  .tg col.tg-col-tonight { width: clamp(118px, 9vw, 200px); }
 }

@@ -56,6 +56,18 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Tonight column, saved-picks record, Kova score track record
+Owner said yes to all seven ideas. Done (real data only, `src/lib/trend-context.js`, tests in tests/trend-context.test.cjs):
+- Trends "Tonight" column on computers (TrendGrid.jsx `TonightCell`) and a "Tonight" filter (Anything / Teammate out / Minutes up / Back-to-back / 2+ days rest):
+  - Teammate out: a teammate on tonight's ESPN out list (`player.out`) and this player's record against tonight's line in the games that teammate missed (the log's `without` names; 3+ games, this season first, else both seasons), e.g. "No Lillard 4/6"; the tooltip gives the average. Long-term absences count too (it's what the log says).
+  - Minutes up: last 5 games' minutes 3+ above his season average ("Min ↑ 34"). Falling minutes are never shown.
+  - Rest: `api.restDays(team)` from the league's `rest` (0 = "B2B", 2 / 3+ days shown; 1 day is normal and left blank). The old `decorate` default of 1 when the schedule is missing isn't used here.
+  - Columns rebalanced: compact widths up to 1439px; Avg L10 hidden under 1180 (Diff carries it).
+- Saved page (all widths): each finished pick shows Hit / Miss / Push with the real value and opponent (matched by the saved game's Eastern date in the player's game log; first-half / first-quarter stats aren't in the log, so they wait), and a record card: overall, last 7 days and by Kova score band (80+, 62-79, under 62).
+- Kova score track record: SaveProp now stores the matchup score (and opponent) when a prop is saved, so the score bands fill in from picks saved from now on. It's per device (saved props live in the browser).
+- Not done, blocked: line movement and goblin / demon lines on Trends need the Trends feed to carry each row's moves and alternate lines (kova_data.merge_trends in private-research; the board rows and line_moves are already there). This session wasn't allowed push access to private-research. Loading each visible player's full payload instead was rejected: ~63 KB and up to 6 s each, 25 per page.
+- Phone Trends cards unchanged (A/B screenshots identical); the new chips are computer-only for now.
+
 ### 2026-12-12 - Trends hit rates as glass chips
 Owner hated the full-cell heat tiles ("looks like just a column from google sheets ... why do the colors just look like green blocks"). On computers each L5 / L10 / L15 / H2H / Season cell is now a rounded chip with room around it (`.tg-chip`, TrendGrid.jsx HeatCell): a soft vertical tint of the result color with a matching thin inner edge, the % in that color, x/n underneath and a thin bar filled to the rate. Steps: 80%+ and 70%+ green (stronger / softer), 60%+ pale green, 50%+ amber, 30%+ orange-red, under 30% red; no sample is an empty dark chip with a dash. The Kova score is a small ring filled to the score in its tone color (`ScoreRing`). Row lines are lighter. Phone unchanged (A/B screenshots identical).
 

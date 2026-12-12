@@ -11,6 +11,27 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import * as api from "@/data/api";
 import { statByKey } from "@/data/stats";
 import { easyRank } from "@/lib/utils";
+import { lastName, restLabel } from "@/lib/trend-context";
+
+// Tonight's context as small chips: a teammate ruled out (and his record
+// against the line without him), minutes rising, and rest.
+function TonightCell({ context, line }) {
+  const { teammate, minutes, rest } = context || {};
+  const restChip = rest === 0 ? { text: "B2B", tone: "warm" } : rest >= 2 ? { text: rest >= 3 ? "3+ days rest" : "2 days rest", tone: "calm" } : null;
+  if (!teammate && !minutes && !restChip) return <td className="tg-tonight"><span className="tg-none">—</span></td>;
+  const rate = teammate ? teammate.hits / teammate.games : null;
+  return (
+    <td className="tg-tonight">
+      <span className="tg-tags">
+        {teammate && <span className={`tg-tag ${rate >= 0.6 ? "is-good" : rate <= 0.4 ? "is-low" : "is-mid"}`}
+          title={`${teammate.name} is out tonight. Without him${teammate.season ? " this season" : ""}: over ${line} in ${teammate.hits} of ${teammate.games} games, ${teammate.avg.toFixed(1)} average.`}>
+          No {lastName(teammate.name)} <b>{teammate.hits}/{teammate.games}</b></span>}
+        {minutes && <span className="tg-tag is-good" title={`${minutes.l5.toFixed(1)} minutes a game over his last 5, ${minutes.season.toFixed(1)} this season`}>Min ↑ <b>{Math.round(minutes.l5)}</b></span>}
+        {restChip && <span className={`tg-tag is-${restChip.tone}`} title={restLabel(rest)}>{restChip.text}</span>}
+      </span>
+    </td>
+  );
+}
 
 const format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 const display = (value) => (value == null ? "—" : format.format(value));
@@ -22,6 +43,7 @@ const time = (iso) => (iso ? new Date(iso).toLocaleTimeString("en-US", { hour: "
 const COLUMNS = [
   { key: "grade", label: "Score" },
   { key: "matchup", label: "Defense" },
+  { key: "tonight", label: "Tonight", plain: true },
   { key: "average", label: "Avg L10" },
   { key: "difference", label: "Diff" },
   { key: "l5", label: "L5", heat: true },
@@ -90,7 +112,7 @@ export function TrendGrid({ rows, page, onPage, perPage, onPerPage, sort, ascend
         <thead>
           <tr>
             <th scope="col" className="tg-player-h">Player</th>
-            {COLUMNS.map((c) => (
+            {COLUMNS.map((c) => c.plain ? <th key={c.key} scope="col">{c.label}</th> : (
               <th key={c.key} scope="col" aria-sort={sort === c.key ? (ascending ? "ascending" : "descending") : undefined}>
                 <button type="button" onClick={() => onSort(c.key)}>
                   {c.label}
@@ -138,6 +160,7 @@ export function TrendGrid({ rows, page, onPage, perPage, onPerPage, sort, ascend
                     </span>
                   )}
                 </td>
+                <TonightCell context={row.context} line={row.line} />
                 <td className="tg-num">{display(average)}</td>
                 <td className={`tg-diff ${difference > 0 ? "is-good" : difference < 0 ? "is-low" : ""}`}>
                   {difference == null ? "—" : (

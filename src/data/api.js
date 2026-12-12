@@ -218,6 +218,9 @@ export const players = (lg) => (lg && lg !== "NBA" ? [] : [...roster().values()]
 export const player = (id) => roster().get(String(id)) || null;
 export const playersTonight = () => players("NBA").filter((p) => p.opp);
 export const games = () => league().games || [];
+// His team's days off before its next game (0 = back-to-back); null when
+// the schedule doesn't say (never a guessed default).
+export const restDays = (team) => { const v = league().rest?.[team]; return Number.isFinite(v) ? v : null; };
 export function playerStatus(p) {
   const reports = league().injuries?.[p.team];
   const found = reports?.find((row) => String(row.id) === String(p.id) || row.name === p.name);

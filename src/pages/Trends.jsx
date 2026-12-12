@@ -17,10 +17,11 @@ import { MiniChart } from "@/components/ui/MiniChart";
 import { PlayerStatus } from "@/components/ui/PlayerStatus";
 import { GameStrip } from "@/components/ui/GameStrip";
 import { TrendTable, trendComparison } from "@/pages/TrendTable";
+import { TrendFilterBar, TrendGrid } from "@/pages/TrendGrid";
 
 const STAT_NAMES = { recYds: "Rec yards" };
 const rate = (list) => Math.round((list.filter(Boolean).length / list.length) * 100);
-const wideLayout = window.matchMedia("(min-width: 1080px)");
+const wideLayout = window.matchMedia("(min-width: 1024px)");
 function subscribeLayout(listener) {
   wideLayout.addEventListener("change", listener);
   return () => wideLayout.removeEventListener("change", listener);
@@ -33,7 +34,7 @@ const tone = (pct) => (pct >= 70 ? "good" : pct <= 40 ? "bad" : "");
 
 // The filter panel's choices. Defense and shot ranks are the data's (30 =
 // allows the most); on screen they read #1 = allows the most.
-const NO_FILTER = { stat: "all", dvp: "any", shots: "any", l10: 0 };
+const NO_FILTER = { stat: "all", dvp: "any", shots: "any", l10: 0, team: "all", pos: "all" };
 const DVP = [
   { value: "any", label: "Any" },
   { value: "top10", label: "Top 10 soft", min: 21 },
@@ -55,6 +56,8 @@ function fits(row, f) {
   if (f.dvp !== "any" && !(row.mrank >= DVP.find((d) => d.value === f.dvp).min)) return false;
   if (f.shots !== "any" && !(row.srank >= SHOTS.find((d) => d.value === f.shots).min)) return false;
   if (f.l10 && rate(row.hits) < f.l10) return false;
+  if (f.team && f.team !== "all" && api.player(row.id)?.team !== f.team) return false;
+  if (f.pos && f.pos !== "all" && api.player(row.id)?.pos !== f.pos) return false;
   return true;
 }
 
@@ -129,6 +132,7 @@ export function Trends({ league, onOpen }) {
   const [ascending, setAscending] = useState(false);
   const [selectedView, setView] = useState(null);
   const [page, setPage] = useState(0);
+  const [perPage, setPerPage] = useState(25);
   const wide = useSyncExternalStore(subscribeLayout, () => wideLayout.matches);
   const view = selectedView || (wide ? "table" : "cards");
   const [filter, setFilter] = useState(NO_FILTER);
@@ -201,7 +205,63 @@ export function Trends({ league, onOpen }) {
     filter.dvp !== "any" && { key: "dvp", label: `Defense: ${DVP.find((d) => d.value === filter.dvp).label}` },
     filter.shots !== "any" && { key: "shots", label: `Shots: ${SHOTS.find((d) => d.value === filter.shots).label}` },
     filter.l10 && { key: "l10", label: `L10 ${filter.l10}%+` },
+    filter.team !== "all" && { key: "team", label: `Team: ${filter.team}` },
+    filter.pos !== "all" && { key: "pos", label: `Position: ${filter.pos}` },
   ].filter(Boolean);
+  if (wide && view === "table") {
+    const teams = [...new Set(gameRows.map((r) => api.player(r.id)?.team).filter(Boolean))].sort();
+    const SORTS = [["grade", "Score"], ["rate", "Hit rate L10"], ["l5", "Hit rate L5"], ["season", "Hit rate season"], ["difference", "Diff vs line"], ["streak", "Streak"], ["matchup", "Matchup"]];
+    const dropdowns = [
+      { label: "Stat", value: filter.stat, onChange: (v) => set("stat", v), active: filter.stat !== "all", display: filter.stat === "all" ? "All stats" : statByKey(filter.stat).label,
+        options: counted("stat", [{ value: "all", label: "All stats" }, ...statsHere.map((s) => ({ value: s.key, label: s.label }))]) },
+      { label: "Games", value: gameId || "all", onChange: (v) => chooseGame(v === "all" ? null : v), active: Boolean(selectedGame),
+        display: selectedGame ? `${selectedGame.away.team} @ ${selectedGame.home.team}` : "All games",
+        options: [{ value: "all", label: "All games", count: all.length }, ...api.games().map((g) => ({ value: g.id, label: `${g.away.team} @ ${g.home.team}` }))] },
+      { label: "Teams", value: filter.team, onChange: (v) => set("team", v), active: filter.team !== "all", display: filter.team === "all" ? "All teams" : filter.team,
+        options: counted("team", [{ value: "all", label: "All teams" }, ...teams.map((t) => ({ value: t, label: t }))]) },
+      { label: "Position", value: filter.pos, onChange: (v) => set("pos", v), active: filter.pos !== "all", display: filter.pos === "all" ? "Position" : { G: "Guards", F: "Forwards", C: "Centers" }[filter.pos],
+        options: counted("pos", [{ value: "all", label: "All positions" }, { value: "G", label: "Guards" }, { value: "F", label: "Forwards" }, { value: "C", label: "Centers" }]) },
+      { label: "Hit rate, last 10", value: filter.l10, onChange: (v) => set("l10", v), active: Boolean(filter.l10), display: filter.l10 ? `L10 ${filter.l10}%+` : "Hit rate min",
+        options: counted("l10", L10) },
+      { label: "Defense vs position", value: filter.dvp, onChange: (v) => set("dvp", v), active: filter.dvp !== "any", display: filter.dvp === "any" ? "Defense" : DVP.find((d) => d.value === filter.dvp).label,
+        options: counted("dvp", DVP) },
+      { label: "Shot chart", value: filter.shots, onChange: (v) => set("shots", v), active: filter.shots !== "any", display: filter.shots === "any" ? "Shot chart" : SHOTS.find((d) => d.value === filter.shots).label,
+        options: counted("shots", SHOTS) },
+      { label: "Sort", value: sort, onChange: (v) => chooseSort(v), active: false, display: `Sort: ${(SORTS.find(([k]) => k === sort) || SORTS[0])[1]}`,
+        options: SORTS.map(([value, label]) => ({ value, label })) },
+    ];
+    return (
+      <>
+        <section className="tg-dash" aria-label="Trends controls">
+          <div className="tg-head">
+            <div className="trends-heading">
+              <h1>Trends</h1>
+              {coverage?.complete === false && <span role="status">Checking players · {coverage.checked} of {coverage.total}</span>}
+              {coverage?.complete && coverage.updated && <span>Updated {new Date(coverage.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
+            </div>
+            <TrendFilterBar dropdowns={dropdowns} />
+            {active.length ? <button type="button" className="tg-clear" onClick={clearFilters}>Clear <X size={13} aria-hidden="true" /></button> : null}
+          </div>
+          <div className="tg-strip-row">
+            <GameStrip value={selectedGame ? gameId : null} onChange={chooseGame} />
+            <Segmented className="trend-view" label="Trends view" size="sm" options={[{ value: "table", label: "Table" }, { value: "cards", label: "Cards" }]} value={view} onChange={setView} />
+          </div>
+        </section>
+        {rows.length ? (
+          <TrendGrid rows={rows} page={page} onPage={setPage} perPage={perPage} onPerPage={setPerPage} sort={sort} ascending={ascending} onSort={(key) => chooseSort(key, true)} onOpen={onOpen} />
+        ) : (
+          <Glass className="panel panel-list">
+            {all.length ? (
+              <div className="state">
+                <p className="empty">No props fit these filters.</p>
+                <button type="button" className="btn" onClick={() => { clearFilters(); chooseGame(null); }}>Clear filters</button>
+              </div>
+            ) : <p className="empty">No trends right now. They show up once tonight's PrizePicks lines are posted.</p>}
+          </Glass>
+        )}
+      </>
+    );
+  }
 
   return (
     <>

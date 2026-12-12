@@ -1,9 +1,9 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Gauge, Shield } from "lucide-react";
 import { Popover } from "@/components/ui/Popover";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import * as api from "@/data/api";
 import { POTENTIALS, statByKey, valueOf } from "@/data/stats";
-import { cn } from "@/lib/utils";
+import { cn, one } from "@/lib/utils";
 
 const STATS = [
   ["min", "MIN"],
@@ -17,6 +17,44 @@ const STATS = [
   ["fg", "FG"],
 ];
 const POS = { G: "Guard", F: "Forward", C: "Center" };
+const GROUP = { G: "guards", F: "forwards", C: "centers" };
+
+// What the opponent allowed to his position in the picked stat going into
+// this game (the data server's pregame season-to-date numbers; #1 allows
+// the most), plus their pace rank then. Only stats the defense numbers
+// cover (PTS, REB, AST, 3PM, combos, STL, BLK, TO) and only this season.
+function pregameDefense(game, player, stat) {
+  const pre = game.pregame;
+  if (!pre) return null;
+  const pos = [api.defensePosition(player, stat), player.pos].find((p) => pre.defenseRanks?.[p]?.[stat] != null);
+  const rank = pos ? pre.defenseRanks[pos][stat] : null;
+  const label = pos ? GROUP[pos] || `${api.positionLabel(pos)}s` : null;
+  return { pos, label, rank, allowed: pos ? pre.defense?.[pos]?.[stat] : null, pace: pre.paceRank ?? null };
+}
+
+function DefenseBadges({ game, player, stat }) {
+  const info = statByKey(stat);
+  const d = pregameDefense(game, player, stat);
+  if (!d || (d.rank == null && d.pace == null)) return null;
+  const tone = d.rank == null ? "" : d.rank <= 10 ? "is-soft" : d.rank <= 20 ? "is-average" : "is-tough";
+  return (
+    <div className="gc-badges">
+      {d.rank != null && (
+        <span className={cn("gc-badge", tone)} title={`Going into this game, ${game.opp} allowed ${d.allowed != null ? `${one(d.allowed)} ${info.short} a game` : info.short} to ${d.label}: #${d.rank} most in the NBA (#1 allows the most)`}>
+          <Shield size={12} aria-hidden="true" />
+          {game.opp} vs {d.label} <b>#{d.rank}</b>
+          {d.allowed != null && <small>{one(d.allowed)} {info.short}</small>}
+        </span>
+      )}
+      {d.pace != null && (
+        <span className="gc-badge" title={`${game.opp}'s pace rank going into this game (#1 = fastest)`}>
+          <Gauge size={12} aria-hidden="true" />
+          Pace <b>#{d.pace}</b>
+        </span>
+      )}
+    </div>
+  );
+}
 
 function Missing({ team, list, league }) {
   return (
@@ -56,7 +94,7 @@ export function GameCard({ game, player, stat, line, anchorRef, onClose }) {
   const [us, them] = game.score || [];
   const box = { ...game, fg: game.fga ? `${game.fgm}-${game.fga}` : "–" };
   return (
-    <Popover anchorRef={anchorRef} open onClose={onClose} label="Game details" placement="side" width={300} height={430} className="gc">
+    <Popover anchorRef={anchorRef} open onClose={onClose} label="Game details" placement="side" width={300} height={470} className="gc">
       <div className="gc-head">
         <span className="gc-date">
           <CalendarDays size={13} />
@@ -74,6 +112,7 @@ export function GameCard({ game, player, stat, line, anchorRef, onClose }) {
           </span>
         ) : null}
       </div>
+      <DefenseBadges game={game} player={player} stat={stat} />
       <div className="gc-hero">
         <div>
           <span className="gc-k">{info.label}</span>

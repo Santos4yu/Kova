@@ -889,3 +889,15 @@ h1, h2 { margin: 0; }
   .xtab { height: 38px; min-width: 44px; padding: 0 12px; font-size: 12.5px; border-radius: 14px; }
   .xtab-fill { border-radius: 14px; }
 }
+
+/* Game card: what the opponent allowed to his position going into the game. */
+.gc-badges { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 2px 0; }
+.gc-badge { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 7px; font-size: 11px; font-weight: 600; color: var(--dim); background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); white-space: nowrap; }
+.gc-badge b { color: var(--text); font-weight: 750; }
+.gc-badge small { color: inherit; opacity: .85; font-size: 10.5px; font-weight: 600; }
+.gc-badge.is-soft { color: #8fe9c0; background: rgba(60, 207, 145, 0.10); box-shadow: inset 0 0 0 1px rgba(60, 207, 145, 0.26); }
+.gc-badge.is-average { color: #f3cf7a; background: rgba(240, 184, 71, 0.09); box-shadow: inset 0 0 0 1px rgba(240, 184, 71, 0.24); }
+.gc-badge.is-tough { color: #f5a0a0; background: rgba(242, 109, 109, 0.09); box-shadow: inset 0 0 0 1px rgba(242, 109, 109, 0.24); }
+.gc-badge.is-soft b { color: #b6f5d8; }
+.gc-badge.is-average b { color: #f8dea0; }
+.gc-badge.is-tough b { color: #f9c2c2; }

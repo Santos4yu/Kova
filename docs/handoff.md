@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Game card: what the opponent allowed to his position
+Owner: when a game opens from the chart, show "what that team allows to his position to the stat selected". GameCard.jsx now has a badge row under the header (all widths): "{OPP} vs {position} #rank · value STAT", e.g. "NOP vs PFs #20 · 14.8 PTS", from the game's `pregame.defenseRanks` / `pregame.defense` (the data server's season-to-date numbers going into that game; rank 1 = allows the most, same as the rest of Kova). Position is his confirmed starting slot when that team has a slot rank, else his G/F/C group. Tinted green (#1-10), amber (#11-20), red (#21-30). A "Pace #N" badge (pace rank going into the game, #1 = fastest) sits beside it. No badge for last season's games (no pregame data) or for stats the defense numbers don't cover (shooting, fantasy, first half / quarter). Popover height 430 -> 470.
+
 ### 2026-12-12 - Tonight column, saved-picks record, Kova score track record
 Owner said yes to all seven ideas. Done (real data only, `src/lib/trend-context.js`, tests in tests/trend-context.test.cjs):
 - Trends "Tonight" column on computers (TrendGrid.jsx `TonightCell`) and a "Tonight" filter (Anything / Teammate out / Minutes up / Back-to-back / 2+ days rest):

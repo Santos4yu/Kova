@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Header buttons stay on one line
+Owner (upset): on their phone the four buttons wrapped onto their own row under the injury line and made the header taller. On phones the utilities row is now nowrap: four 30px icon buttons (depth chart, starters, save, share) sit right of the injury text, which shortens with an ellipsis. Checked at iPhone SE, 13 and 15 Pro Max: row 39px, same line, no sideways scroll. Never let header rows wrap or grow.
+
 ### 2026-12-12 - Dock, take 2: small and lightly frosted
 Owner: the dock looked "solid"; they want it "a lot smaller so it's not in the way", with "a nice frost but minimal frost". The phone dock is now a centered capsule that fits its content (~265px x 48px): background rgba(255,255,255,.07), blur(9px) saturate(160%), a thin light edge and a soft shadow. The open tab is a 16% white pill with icon and name; the others are 46px icon buttons. Page bottom padding is 72px plus the safe area. Don't make it opaque again.
 

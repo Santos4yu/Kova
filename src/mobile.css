@@ -633,3 +633,19 @@
   html .app .workspace-nav .xtab-label { font-size: 12.5px; }
   html .app .page { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
+
+/* Phones: the four small buttons (depth chart, starters, save, share) always
+   sit on the injury line's right, never on a row of their own (owner: "I
+   don't want the header to get bigger"). The injury text shortens instead. */
+@media (max-width: 720px) {
+  html .app .research .research-utilities { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  html .app .research .research-utilities > .player-status { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  html .app .research .research-utilities > .player-status, html .app .research .research-utilities > .player-status small {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;
+  }
+  html .app .research .research-actions { flex: none; flex-wrap: nowrap; gap: 5px; margin-left: auto; }
+  html .app .research .research-actions :is(.research-action, .research-jump) {
+    width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0; font-size: 0; border-radius: 9px; justify-content: center;
+  }
+  html .app .research .research-actions :is(.research-action, .research-jump) svg { width: 15px; height: 15px; margin: 0; }
+}

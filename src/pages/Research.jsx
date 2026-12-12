@@ -1,6 +1,6 @@
 import { useDesktopResearch } from "@/lib/useDesktopResearch";
 import { DepthChart } from "@/research/DepthChart";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Glass, PanelHead } from "@/components/ui/Glass";
@@ -45,13 +45,17 @@ function PlayerResearch({ player, start, onPick }) {
   const info = statByKey(stat);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [active, setActive] = useState(() => new Set());
+  // Depth-chart filters: teammate id -> "with" (games he played) or
+  // "without" (games he sat). Games with no lineup record never match.
+  const [lineup, setLineup] = useState(() => new Map());
+  const lineupPass = (g) => [...lineup].every(([id, mode]) => (mode === "with" ? g.teamPlayed : g.teamSat)?.includes(id));
   const target = useMemo(() => api.similarityTarget(player, stat), [player, stat]);
   const requested = useMemo(() => {
     if (!info.period) return [];
-    const matching = raw.filter(g => passes(g, filters, target) && [...active].every(name => g.without.includes(name)));
+    const matching = raw.filter(g => passes(g, filters, target) && [...active].every(name => g.without.includes(name)) && lineupPass(g));
     return [...new Set([...raw.slice(0, 10), ...matching.filter((g, index) =>
       index < 15 || g.current !== false || g.opp === player.opp)])];
-  }, [raw, filters, target, active, info.period]);
+  }, [raw, filters, target, active, lineup, info.period]);
   const periods = usePeriods(player.id, requested, info.period);
   const log = useMemo(() => {
     if (info.period) return raw.map(g => ({ ...g, ...periods[g.id] }));
@@ -74,8 +78,8 @@ function PlayerResearch({ player, start, onPick }) {
   const pool = useMemo(() => {
     let games = log.filter((g) => passes(g, filters, target));
     for (const name of active) games = games.filter((g) => g.without.includes(name));
-    return games;
-  }, [log, filters, active, target]);
+    return games.filter(lineupPass);
+  }, [log, filters, active, lineup, target]);
 
   const windowGames = {
     l5: pool.slice(0, 5),
@@ -100,7 +104,7 @@ function PlayerResearch({ player, start, onPick }) {
   const hits = values.filter((v) => v > line).length;
 
   const label = { l5: "last 5", l10: "last 10", l15: "last 15", szn: "season", h2h: `vs ${player.opp || "tonight's opponent"}` }[win];
-  const filterCount = Object.keys(NO_FILTERS).filter(key => JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length + active.size;
+  const filterCount = Object.keys(NO_FILTERS).filter(key => JSON.stringify(filters[key]) !== JSON.stringify(NO_FILTERS[key])).length + active.size + lineup.size;
   const filtered = filterCount > 0;
   const groups = names.length
     ? [
@@ -136,7 +140,26 @@ function PlayerResearch({ player, start, onPick }) {
   const reset = () => {
     setFilters(NO_FILTERS);
     setActive(new Set());
+    setLineup(new Map());
   };
+  const pickLineup = (id, mode) => setLineup((now) => {
+    const next = new Map(now);
+    next.get(id) === mode ? next.delete(id) : next.set(id, mode);
+    return next;
+  });
+  // This season's games he and a teammate shared, or the teammate sat.
+  const lineupCounts = (id) => {
+    const season = log.filter((g) => g.current !== false);
+    return { with: season.filter((g) => g.teamPlayed?.includes(id)).length, without: season.filter((g) => g.teamSat?.includes(id)).length };
+  };
+  const lineupChips = lineup.size ? <div className="lineup-chips" aria-label="Lineup filters">
+    {[...lineup].map(([id, mode]) => {
+      const name = api.player(id)?.name || "Teammate";
+      return <button type="button" key={id} className={`lineup-chip is-${mode}`} onClick={() => pickLineup(id, mode)} aria-label={`Remove filter: ${mode} ${name}`}>
+        <span>{mode === "with" ? "With" : "Without"}</span> {name}<X size={13} aria-hidden="true" />
+      </button>;
+    })}
+  </div> : null;
   const tonight = player.opp ? { label: `${player.home ? "" : "@"}${player.opp}`, opp: player.opp } : null;
   const choices = [
     { label: "Rest", key: "rest", reset: "any", options: [[0, "Back-to-back"], [1, "1 day rest"], [2, "2 days rest"], [3, "3+ days rest"]] },
@@ -146,7 +169,7 @@ function PlayerResearch({ player, start, onPick }) {
     items: group.options.map(([value, label]) => ({
       label,
       selected: filters[group.key] === value,
-      count: log.filter((game) => passes(game, { ...filters, [group.key]: value }, target) && [...active].every((name) => game.without.includes(name))).length,
+      count: log.filter((game) => passes(game, { ...filters, [group.key]: value }, target) && [...active].every((name) => game.without.includes(name)) && lineupPass(game)).length,
       onClick: () => set(group.key, filters[group.key] === value ? group.reset : value),
     })),
   }));
@@ -155,7 +178,7 @@ function PlayerResearch({ player, start, onPick }) {
     { key: "similarPace", label: "Similar pace", title: "Opponent pace within 5 ranks; at least 5 prior games", available: target.pace != null },
   ].map((item) => ({
     label: item.label, title: item.title, selected: filters[item.key], disabled: !item.available,
-    count: item.available ? log.filter((game) => passes(game, { ...filters, [item.key]: true }, target) && [...active].every((name) => game.without.includes(name))).length : null,
+    count: item.available ? log.filter((game) => passes(game, { ...filters, [item.key]: true }, target) && [...active].every((name) => game.without.includes(name)) && lineupPass(game)).length : null,
     onClick: () => set(item.key, !filters[item.key]),
   })) });
 
@@ -191,6 +214,7 @@ function PlayerResearch({ player, start, onPick }) {
               <ResearchShortcuts player={player} defenseRank={api.defenseSummary(player, [stat])[0]?.rank} detailsRef={detailsRef} onTabChange={setSideTab} />
             </div>
           </div>
+          {lineupChips}
           {filtersOpen && <ResearchFilterPanel
             stat={stat} line={line} target={target} pool={pool.filter(available)} log={verified} filters={filters} set={set}
             groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} canMatch={Boolean(player.opp)}
@@ -214,7 +238,10 @@ function PlayerResearch({ player, start, onPick }) {
           {player.opp ? <LikeTonight groups={groups} choices={choices} active={active} onToggle={toggle} onMatch={matchTonight} fits={pool.length} delay={0.05} /> : null}
           {info.research ? null : player.opp ? <MatchupSummary player={player} games={log} stat={stat} /> : <LastTen games={log} stat={stat} delay={0.14} />}
         </Later>
-        <DepthChart key={`${player.team}:${player.opp}`} player={player} onPick={onPick} />
+        <DepthChart key={`${player.team}:${player.opp}`} player={player} onPick={onPick}
+          lineup={lineup} onLineup={pickLineup} counts={lineupCounts}
+          summary={lineup.size ? { games: shown.length, hits, label, line, stat: info.short } : null}
+          onShowChart={() => overviewRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })} />
       </div>
       <aside className="research-side" ref={detailsRef} aria-label="Matchup research" tabIndex={desktop ? 0 : undefined}>
         <Later fallback={<Loading label="Loading the matchup" rows={4} />}>

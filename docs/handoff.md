@@ -56,6 +56,11 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Depth chart with / without filters
+Owner: "better depth chart and where we can filter the trend with and without that player in game". Each teammate in the depth chart (the player's own team only, not himself) has two buttons: without (games he sat) and with (games he played). They use the server's per-game `teamPlayed` / `teamSat` ids (private-research context.game_notes; this season only), and a game with no lineup record never matches. The filter state is a Map(id -> mode) in Research.jsx. It narrows every window, the chart, filter counts and period requests, and adds to the filter badge. Active filters show as removable chips under the controls. The depth chart shows "N games match - X% over line" with a See chart button. A button is disabled when this season has no such game.
+- On phones, starter and 2nd exactly fill the width (deeper backups a swipe away), position letters aren't sticky, and long-press text selection is off on the chart.
+- Checked with the local data server and real ESPN data. Without Ryan Conwell took Portis's L10 from 6 of 10 to the 2 games Conwell sat. Checked at iPhone 13, SE and 1440px: no sideways scroll, no console errors.
+
 ### 2026-12-12 - Frosted menus
 Owner: dropdowns were "fully clear"; make them "like a frost". On phones every popup (dropdowns, search results, account menu, bottom sheets; they render in a portal on <body>) is a near-solid frosted panel: a 95-98% opaque slate gradient, a light top edge, blur and a deep shadow. The selected row has a soft blue frame. The older `:root[data-palette] .pop` rules (background from --panel-hi, now translucent) made them see-through.
 

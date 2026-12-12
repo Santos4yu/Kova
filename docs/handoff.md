@@ -56,6 +56,13 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Glass dock, pinned header, new logo
+Owner: "a nice glass dock like the one in the picture" (a floating YouTube-style capsule), "fix the top header, hate the current logo", and the header moved when scrolling.
+- Logo (all widths, App.jsx Logo + favicon src/assets/kova-mark.svg): a sky-to-blue rounded tile with a sheen and a drawn K in dark navy, beside a bold "kova".
+- Phones: the header is position:fixed with blur (it was sticky, so it rode the iOS pull-down bounce); the workspace gets padding-top; html/body use overscroll-behavior-y:none.
+- Phones: the dock is a floating glass capsule 14px from the edges and 10px above the home bar. The open section sits in a lighter pill with icon and name; the others are icon-only (names kept for screen readers via aria-label). Page bottom padding is 92px plus the safe area.
+- Checked at iPhone 13, SE and 1440px: no sideways scroll, no console errors.
+
 ### 2026-12-12 - Depth chart with / without filters
 Owner: "better depth chart and where we can filter the trend with and without that player in game". Each teammate in the depth chart (the player's own team only, not himself) has two buttons: without (games he sat) and with (games he played). They use the server's per-game `teamPlayed` / `teamSat` ids (private-research context.game_notes; this season only), and a game with no lineup record never matches. The filter state is a Map(id -> mode) in Research.jsx. It narrows every window, the chart, filter counts and period requests, and adds to the filter badge. Active filters show as removable chips under the controls. The depth chart shows "N games match - X% over line" with a See chart button. A button is disabled when this season has no such game.
 - On phones, starter and 2nd exactly fill the width (deeper backups a swipe away), position letters aren't sticky, and long-press text selection is off on the chart.

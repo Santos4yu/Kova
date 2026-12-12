@@ -52,8 +52,20 @@ const fromHash = () => {
 function Logo() {
   return (
     <a className="logo" href="#research" aria-label="Kova home">
-      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-        <path fill="currentColor" d="M4 4h6v24H4zM13 15 23 4h8L20 16l11 12h-8L13 17z" />
+      <svg className="logo-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <defs>
+          <linearGradient id="kova-tile" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#a9cdff" />
+            <stop offset="1" stopColor="#5f7fe6" />
+          </linearGradient>
+          <linearGradient id="kova-sheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity=".45" />
+            <stop offset=".55" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="9" fill="url(#kova-tile)" />
+        <rect width="32" height="32" rx="9" fill="url(#kova-sheen)" />
+        <path d="M11.5 8.5v15M21.5 8.5 13.6 16l7.9 7.5" fill="none" stroke="#0d1424" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span>kova</span>
     </a>

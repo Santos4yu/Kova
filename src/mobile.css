@@ -599,3 +599,10 @@
   }
   html .app .page { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
+
+/* Shortcut buttons beside Save / Share (all widths): same small icon
+   buttons; the panels they open stop below the pinned header. */
+.app .research .research-actions { display: flex; align-items: center; gap: 6px; }
+.app .research .research-jump { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
+.app .research .research-jump svg { width: 16px; height: 16px; margin: 0; }
+.app :is(.depth-chart, .sv) { scroll-margin-top: 72px; }

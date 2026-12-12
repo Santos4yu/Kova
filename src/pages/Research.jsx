@@ -1,6 +1,6 @@
 import { useDesktopResearch } from "@/lib/useDesktopResearch";
 import { DepthChart } from "@/research/DepthChart";
-import { Minus, Plus, X } from "lucide-react";
+import { ListOrdered, Minus, Plus, Users, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Glass, PanelHead } from "@/components/ui/Glass";
@@ -152,6 +152,18 @@ function PlayerResearch({ player, start, onPick }) {
     const season = log.filter((g) => g.current !== false);
     return { with: season.filter((g) => g.teamPlayed?.includes(id)).length, without: season.filter((g) => g.teamSat?.includes(id)).length };
   };
+  // Shortcut buttons beside Save / Share: open a panel further down. The
+  // starters panel lives in the Matchup tab on phones, so that tab opens first.
+  const jumpTo = (selector, tab) => {
+    if (tab) setSideTab(tab);
+    let tries = 0;
+    const go = () => {
+      const target = document.querySelector(selector);
+      if (target) target.scrollIntoView({ block: "start", behavior: "smooth" });
+      else if (tries++ < 30) requestAnimationFrame(go);
+    };
+    requestAnimationFrame(go);
+  };
   const lineupChips = lineup.size ? <div className="lineup-chips" aria-label="Lineup filters">
     {[...lineup].map(([id, mode]) => {
       const name = api.player(id)?.name || "Teammate";
@@ -188,7 +200,10 @@ function PlayerResearch({ player, start, onPick }) {
         <Glass className="panel panel-main" ref={overviewRef}>
           <div className="research-hero">
             <PlayerHead player={player} line={line} statLabel={info.label} />
-            <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions">{line != null && <><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></>}</div></div>
+            <div className="research-utilities"><PlayerStatus player={player} /><div className="research-actions">
+              <button type="button" className="research-action research-jump" onClick={() => jumpTo(".depth-chart")} aria-label="Go to depth chart" title="Depth chart"><ListOrdered size={16} aria-hidden="true" /></button>
+              {player.opp && !info.research && <button type="button" className="research-action research-jump" onClick={() => jumpTo(".sv", "matchup")} aria-label="Go to comparable starters" title="Comparable starters"><Users size={16} aria-hidden="true" /></button>}
+              {line != null && <><SaveProp player={player} stat={stat} line={line} /><ShareResearch player={player} stat={stat} line={line} games={shown} caption={`${info.short} · ${label}${filtered ? " · Filtered" : ""}`} /></>}</div></div>
           </div>
           <StatChips value={stat} onChange={pickStat} />
           {info.research && <div className="stat-source" role="status">

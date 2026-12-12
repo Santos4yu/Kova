@@ -56,6 +56,9 @@ Read this before starting. Newest notes go at the top of "Log".
 
 ## Log
 
+### 2026-12-12 - Shortcut buttons beside Save / Share
+Owner asked for small buttons in the empty spot beside Save / Share for the depth chart and comparable starters. Research.jsx's research-actions now starts with two 34px icon buttons: ListOrdered goes to .depth-chart, and Users goes to .sv (Comparable starters). The Users button switches to the Matchup tab first and retries for up to 30 frames until the panel renders; it shows only with an opponent and a non-research stat, like the panel itself. scroll-margin-top 72px keeps targets below the pinned header. Checked at iPhone 13 and SE: both land at 72px, no errors.
+
 ### 2026-12-12 - Glass dock, pinned header, new logo
 Owner: "a nice glass dock like the one in the picture" (a floating YouTube-style capsule), "fix the top header, hate the current logo", and the header moved when scrolling.
 - Logo (all widths, App.jsx Logo + favicon src/assets/kova-mark.svg): a sky-to-blue rounded tile with a sheen and a drawn K in dark navy, beside a bold "kova".
